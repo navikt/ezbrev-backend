@@ -18,43 +18,43 @@ prometheus:
   path: /prometheus
 resources:
   limits:
-      cpu: 1000m
-      memory: 1024Mi
+    cpu: 1000m
+    memory: 1024Mi
   requests:
-      cpu: 250m
-      memory: 512Mi
+    cpu: 250m
+    memory: 512Mi
 fasitResources:
   used:
-    - alias: Dokumentproduksjon_v2
-      resourceType: webserviceendpoint
-      propertyMap:
-        endpointurl: dokumentproduksjon-v2.url
-    - alias: DokumenttypeInfo_v4
-      resourceType: restservice
-      propertyMap:
-        url: dokumenttypeInfo-v4.url
-    - alias: Dokumentproduksjoninfo_v1
-      resourceType: webserviceendpoint
-      propertyMap:
-        endpointurl: dokumentproduksjoninfo-v1.url
-    - alias: Journal_v2
-      resourceType: webserviceendpoint
-      propertyMap:
-        endpointurl: journal-v2.url
-    - alias: securityTokenService
-      resourceType: baseurl
-    - alias: srvdokprod
-      resourceType: credential
-      propertyMap:
-        username: SERVICEUSER.USERNAME
-        password: SERVICEUSER.PASSWORD
-    - alias: srvdokprod
-      resourceType: certificate
-      propertyMap:
-        keystore: SRVEZBREV-CERT.KEYSTORE
-        keystorealias: SRVEZBREV-CERT.KEYSTOREALIAS
-        password: SRVEZBREV-CERT.PASSWORD
+  - alias: Dokumentproduksjon_v2
+    resourceType: webserviceendpoint
+    propertyMap:
+      endpointurl: dokumentproduksjon-v2.url
+  - alias: DokumenttypeInfo_v4
+    resourceType: restservice
+    propertyMap:
+      url: dokumenttypeInfo-v4.url
+  - alias: Dokumentproduksjoninfo_v1
+    resourceType: webserviceendpoint
+    propertyMap:
+      endpointurl: dokumentproduksjoninfo-v1.url
+  - alias: Journal_v2
+    resourceType: webserviceendpoint
+    propertyMap:
+      endpointurl: journal-v2.url
+  - alias: securityTokenService
+    resourceType: baseurl
+  - alias: srvdokprod
+    resourceType: credential
+    propertyMap:
+      username: SERVICEUSER.USERNAME
+      password: SERVICEUSER.PASSWORD
+  - alias: srvdokprod
+    resourceType: certificate
+    propertyMap:
+      keystore: SRVEZBREV-CERT.KEYSTORE
+      keystorealias: SRVEZBREV-CERT.KEYSTOREALIAS
+      password: SRVEZBREV-CERT.PASSWORD
   exposed:
-    - alias: ezbrev_v4_test_endpoint
-      resourceType: restservice
-      path: /rest/dokumenttypeinfo/
+  - alias: ezbrev_v4_test_endpoint
+    resourceType: restservice
+    path: /rest/dokumenttypeinfo/
