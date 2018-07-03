@@ -1,0 +1,97 @@
+package no.nav.ezbrev.consumer;
+
+import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.domain.kode.FiltypeKode;
+import no.nav.ezbrev.domain.objects.Brevdata;
+import no.nav.ezbrev.domain.objects.Dokumentvariant;
+import no.nav.ezbrev.domain.objects.FilInfo;
+import no.nav.ezbrev.domain.to.BestillResponse;
+import no.nav.ezbrev.exception.EzbrevFunctionalException;
+import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.repository.BrevdataRepository;
+import no.nav.ezbrev.repository.DokumentVariantRepository;
+import no.nav.ezbrev.repository.FilinfoRepository;
+import no.nav.tjeneste.virksomhet.journal.v2.binding.HentDokumentDokumentIkkeFunnet;
+import no.nav.tjeneste.virksomhet.journal.v2.binding.HentDokumentSikkerhetsbegrensning;
+import no.nav.tjeneste.virksomhet.journal.v2.binding.JournalV2;
+import no.nav.tjeneste.virksomhet.journal.v2.informasjon.Variantformater;
+import no.nav.tjeneste.virksomhet.journal.v2.meldinger.HentDokumentRequest;
+import no.nav.tjeneste.virksomhet.journal.v2.meldinger.HentDokumentResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
+import org.springframework.stereotype.Component;
+
+import javax.inject.Inject;
+import java.util.List;
+
+import static java.util.stream.Collectors.toList;
+
+@Slf4j
+@Component
+public class HentDokumentConsumer {
+
+    private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
+
+    @Inject
+    private JournalV2 journalV2;
+
+    @Inject
+    private BrevdataRepository brevdataRepository;
+
+    @Inject
+    private DokumentVariantRepository dokumentVariantRepository;
+
+    @Inject
+    private FilinfoRepository filinfoRepository;
+
+    public HentDokumentConsumer() {
+
+    }
+
+    @Retryable(include = EzbrevTechnicalException.class, maxAttempts = 3, backoff = @Backoff(delay = 200, multiplier = 2), exceptionExpression = EXCEPTION_EXPRESSION_STRING)
+    public BestillResponse getDokument(String journalpostId, String dokumentId) throws EzbrevTechnicalException, EzbrevFunctionalException {
+
+        HentDokumentRequest request = new HentDokumentRequest();
+        request.setJournalpostId(journalpostId);
+        request.setDokumentId(dokumentId);
+        Variantformater vf = new Variantformater();
+        vf.setValue("ARKIV"); // PRODUKSJON if redigerbart
+        request.setVariantformat(vf);
+        HentDokumentResponse response = null;
+        try {
+            response = journalV2.hentDokument(request);
+        } catch (HentDokumentDokumentIkkeFunnet hentDokumentDokumentIkkeFunnet) {
+            hentDokumentDokumentIkkeFunnet.printStackTrace();
+            throw new EzbrevFunctionalException(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at brevet ikke er godkjent for redigerbare brev",journalpostId,dokumentId),
+                    hentDokumentDokumentIkkeFunnet, "Dokument ikke funnet", HttpStatus.BAD_REQUEST);
+        } catch (HentDokumentSikkerhetsbegrensning hentDokumentSikkerhetsbegrensning) {
+            hentDokumentSikkerhetsbegrensning.printStackTrace();
+        }
+        return BestillResponse.builder()
+                .dokumentInfoId(dokumentId)
+                .journalpostId(journalpostId)
+                .document(response.getDokument())
+                .build();
+    }
+
+    public List<byte[]> getPng(long brevdataId){
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
+        List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
+        return filInfos.stream().filter(f -> f.getFiltypeKode() == FiltypeKode.PNG).collect(toList()).stream().map(FilInfo::getFil).collect(toList());
+    }
+
+    public byte[] getPdf(long brevdataId){
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
+        List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
+        List<byte[]> pdf = filInfos.stream().filter(f -> f.getFiltypeKode() == FiltypeKode.PDF).collect(toList()).stream().map(FilInfo::getFil).collect(toList());
+        if (pdf.size() == 1){
+            return pdf.get(0);
+        } else {
+            return null;
+        }
+    }
+
+}

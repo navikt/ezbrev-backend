@@ -1,0 +1,145 @@
+package no.nav.ezbrev.pdf;
+
+import com.google.common.collect.Lists;
+import no.nav.ezbrev.domain.objects.Mask;
+import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
+//import no.nav.brevogarkiv.ezbrev.domain.object.Mask;
+//import no.nav.brevogarkiv.ezbrev.service.pdf.pngdiff.ImageMagick;
+//import no.nav.brevogarkiv.ezbrev.service.pdf.textdiff.TextComparer;
+//import no.nav.brevogarkiv.ezbrev.service.pdf.to.Diff;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.imageio.ImageIO;
+import javax.inject.Inject;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+
+import static java.util.stream.Collectors.toList;
+
+/**
+ * @author Andreas Skomedal, Visma Consulting.
+ */
+@Component
+public class PdfService {
+
+	private static final String PNG = "png";
+
+	@Inject
+	private ImageMagick imageMagick;
+
+	@Inject
+	private GhostScript ghostScript;
+
+	@Inject
+	private TextComparer textComparer;
+
+	@Inject
+	private PdfUtilService pdfUtilService;
+
+	@Inject
+	private ShellUtils shell;
+
+	public List<byte[]> pdfToPng(byte[] input) {
+		int numberOfPages = pdfUtilService.getNumberOfPages(input);
+        return ghostScript.pdfToPng(input, PdfConstants.QUALITY, 1, numberOfPages);
+	}
+
+	public Diff comparePngs(List<byte[]> original, List<byte[]> compareTo, Set<Mask> masks) throws EzbrevTechnicalException {
+		try {
+			System.out.println(masks);
+			return comparePngs0(mask(original, masks), mask(compareTo, masks));
+		} catch (Exception e) {
+			throw new EzbrevTechnicalException("Comparison failed", e);
+		}
+	}
+
+	public Diff comparePdfText(byte[] original, byte[] compareTo) {
+		return textComparer.diff(original, compareTo);
+	}
+
+	private Diff comparePngs0(List<byte[]> original, List<byte[]> compareTo) throws IOException {
+		if (original.size() < compareTo.size()) {
+			padPages(original, compareTo.size());
+		} else if (compareTo.size() < original.size()) {
+			padPages(compareTo, original.size());
+		}
+		List<Path> compareToPngs = shell.saveToFiles(compareTo);
+		List<Path> originalPngs = shell.saveToFiles(original);
+
+		Diff pngDiff = imageMagick.compareImages(originalPngs, compareToPngs);
+
+		// cleanup workarea
+		shell.delete(originalPngs);
+		shell.delete(compareToPngs);
+		return pngDiff;
+	}
+
+	void padPages(List<byte[]> pages, int size) throws IOException {
+		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(pages.get(0)));
+		int width = imagePage.getWidth();
+		int height = imagePage.getHeight();
+
+		byte[] bytes = createWhitePngPage(width, height);
+
+		int oldSize = pages.size();
+		for (int i = 0; i < size - oldSize; i++) {
+			pages.add(Arrays.copyOf(bytes, bytes.length));
+		}
+	}
+
+	private byte[] createWhitePngPage(int width, int height) throws IOException {
+		BufferedImage bufferedImage = new BufferedImage(width, height, BufferedImage.TYPE_BYTE_GRAY);
+		Graphics2D graphics = bufferedImage.createGraphics();
+		try {
+			graphics.setColor(Color.WHITE);
+			graphics.fillRect(0, 0, width, height);
+		} finally {
+			graphics.dispose();
+		}
+		ByteArrayOutputStream output = new ByteArrayOutputStream();
+		ImageIO.write(bufferedImage, PNG, output);
+		return output.toByteArray();
+	}
+
+	public List<byte[]> mask(List<byte[]> inPages, Collection<Mask> censors) throws IOException {
+		List<byte[]> processedPages = Lists.newArrayList();
+		for (int i = 0; i < inPages.size(); i++) {
+			final int finalI = i;
+			List<Mask> pageCensors = censors.stream().filter(cs -> cs.getSidenr() == (finalI)).collect(toList());
+			byte[] page = inPages.get(i);
+			if (!pageCensors.isEmpty()) {
+				byte[] censored = maskPage(page, pageCensors);
+				processedPages.add(censored);
+			} else {
+				processedPages.add(page);
+			}
+		}
+		return processedPages;
+	}
+
+	public byte[] maskPage(byte[] page, Collection<Mask> censors) throws IOException {
+		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
+		Graphics2D g = imagePage.createGraphics();
+		g.setColor(Color.YELLOW);
+		try {
+			censors.forEach(section -> g.fillRect(section.getXStart(), section.getYStart(), section.getWidth(), section.getHeight()));
+		} finally {
+			g.dispose();
+		}
+		ByteArrayOutputStream output = new ByteArrayOutputStream();
+		ImageIO.write(imagePage, PNG, output);
+		return output.toByteArray();
+	}
+}

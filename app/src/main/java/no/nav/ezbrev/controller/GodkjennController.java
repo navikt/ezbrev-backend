@@ -1,0 +1,91 @@
+package no.nav.ezbrev.controller;
+
+import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.Service.GodkjennService;
+import no.nav.ezbrev.domain.to.DokumentTo;
+import no.nav.ezbrev.consumer.HentDokumentConsumer;
+import no.nav.ezbrev.domain.Constants;
+import no.nav.ezbrev.domain.kode.FiltypeKode;
+import no.nav.ezbrev.domain.objects.Brevdata;
+import no.nav.ezbrev.domain.objects.Dokumentvariant;
+import no.nav.ezbrev.domain.objects.FilInfo;
+import no.nav.ezbrev.domain.to.BestillResponse;
+import no.nav.ezbrev.domain.to.Godkjenn;
+import no.nav.ezbrev.exception.EzbrevFunctionalException;
+import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.pdf.PdfService;
+import no.nav.ezbrev.repository.BrevdataRepository;
+import no.nav.ezbrev.repository.DokumentVariantRepository;
+import no.nav.ezbrev.repository.FilinfoRepository;
+import org.slf4j.MDC;
+import org.springframework.util.Assert;
+import org.springframework.web.bind.annotation.*;
+
+import javax.inject.Inject;
+import java.util.ArrayList;
+import java.util.List;
+
+@RestController
+@RequestMapping("rest")
+@Slf4j
+@CrossOrigin(origins = "http://localhost:3000")
+public class GodkjennController {
+
+    @Inject
+    HentDokumentConsumer hentDokumentConsumer;
+
+    @Inject
+    GodkjennService godkjennService;
+
+    @Inject
+    PdfService pdfService;
+
+    @Inject
+    DokumentVariantRepository dokumentVariantRepository;
+
+    @Inject
+    BrevdataRepository brevdataRepository;
+
+    @Inject
+    FilinfoRepository filinfoRepository;
+
+    @PostMapping(value = "/brevdata/godkjenn")
+    public @ResponseBody String godkjen(@RequestBody Godkjenn godkjenn) throws EzbrevFunctionalException, EzbrevTechnicalException {
+        MDC.put(Constants.USER_ID, "Halvor");
+
+        assertGodkjenHasNecessaryAttributes(godkjenn);
+
+        BestillResponse response = hentDokumentConsumer.getDokument(godkjenn.getJournalpostId(), godkjenn.getDokumentInfoId());
+        List<byte[]> pages = pdfService.pdfToPng(response.getDocument());
+        godkjenn.setPngPages(pages);
+        godkjenn.setPdf(response.getDocument());
+
+        godkjennService.godkjennBrevdata(godkjenn);
+
+        return "Brevdata godkjent";
+    }
+
+    @GetMapping(value = "/brevdata/hentLastGodkjent/{brevdataId}")
+    public List<byte[]> hentLastGodkjent(@PathVariable(value = "brevdataId") Long brevdataId) {
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        Assert.notNull(brevdata, "Finner ikke brevdata med ID " + brevdataId.toString());
+
+        Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
+        List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
+
+        ArrayList<byte[]> files = new ArrayList<>();
+        for (FilInfo filInfo : filInfos) {
+            if (filInfo.getFiltypeKode() == FiltypeKode.PDF)
+                files.add(filInfo.getFil());
+        }
+        return files;
+    }
+
+    private void assertGodkjenHasNecessaryAttributes(@RequestBody Godkjenn godkjenn) {
+        Assert.notNull(godkjenn.getBrevdataId(), "Kan ikke godkjenne brevdata. Mangler brevdataId");
+        Assert.hasText(godkjenn.getEnv(), "Kan ikke godkjenne brevdata. Mangler miljø");
+        Assert.hasText(godkjenn.getBeskrivelse(), "Kan ikke godkjenne brevdata. Mangler beskrivelse");
+        Assert.hasText(godkjenn.getJournalpostId(), "Kan ikke godkjenne brevdata. Mangler journalpostId");
+        Assert.hasText(godkjenn.getDokumentInfoId(), "Kan ikke godkjenne brevdata. Mangler dokumentInfoId");
+    }
+}

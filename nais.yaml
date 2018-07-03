@@ -1,0 +1,59 @@
+image: "docker.adeo.no:5000/dok/ezbrev-backend"
+replicas:
+  min: 1
+  max: 2
+  cpuThresholdPercentage: 50
+port: 8080
+healthcheck:
+  liveness:
+    path: /isAlive
+    initialDelay: 30
+    failureThreshold: 10
+  readiness:
+    path: /isReady
+    initialDelay: 30
+    timeout: 3
+prometheus:
+  enabled: true
+  path: /prometheus
+resources:
+  limits:
+      cpu: 1000m
+      memory: 1024Mi
+  requests:
+      cpu: 250m
+      memory: 512Mi
+fasitResources:
+  used:
+    - alias: "Dokumentproduksjon_v3"
+      resourceType: webserviceendpoint
+    - alias: DokumenttypeInfo_v4
+      resourceType: restservice
+    - alias: "dokumentproduksjoninfo_v1"
+      resourceType: webserviceendpoint
+    - alias: "journal_v2"
+      resourceType: webserviceendpoint
+    - alias: "ezbrevDS"
+      resourceType: datasource
+      propertyMap:
+        url: SPRING_DATASOURCE_URL
+        username: SPRING_DATASOURCE_USERNAME
+        password: SPRING_DATASOURCE_PASSWORD
+    - alias: "securityTokenService"
+      resourceType: baseurl
+
+    - alias: srvezbrev
+      resourceType: credential
+      propertyMap:
+        username: SERVICEUSER.USERNAME
+        password: SERVICEUSER.PASSWORD
+    - alias: srvezbrev
+      resourceType: certificate
+      propertyMap:
+        keystore: SRVEZBREV-CERT.KEYSTORE
+        keystorealias: SRVEZBREV-CERT.KEYSTOREALIAS
+        password: SRVEZBREV-CERT.PASSWORD
+  exposed:
+    - alias: ezbrev_v4_test_endpoint
+      resourceType: restservice
+      path: /rest/dokumenttypeinfo/

@@ -1,0 +1,33 @@
+package no.nav.ezbrev.repository;
+
+
+import no.nav.ezbrev.domain.objects.Brevdata;
+import no.nav.ezbrev.domain.objects.Dokumentmal;
+import no.nav.ezbrev.domain.objects.Dokumentvariant;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+public interface BrevdataRepository extends CrudRepository<Brevdata, Long> {
+
+    Brevdata findBrevdataByBrevdataId(Long brevdataID);
+
+    List<Brevdata> findAllByDokumentmal(Dokumentmal dokumentmal);
+
+    @Query(value = "select distinct b.BREVDATA_ID from BREVDATA b where b.DOKUMENTMAL_ID = :dokumentmalID", nativeQuery = true)
+    List<BigDecimal> getIDByDokumentmalID(@Param("dokumentmalID") Long dokumentmalID);
+
+    @Query(value = "select distinct b.LEVERANSE from Brevpakke b where b.NAVN = :pakke", nativeQuery = true)
+    List<String> getLeveranser(@Param("pakke") String pakke);
+
+    @Query(value = "select b.BREVPAKKE_VERSJON from Brevpakke b where b.LEVERANSE = :leveranse and b.NAVN = :pakke", nativeQuery = true)
+    List<String> getVersjoner(@Param("pakke") String pakke, @Param("leveranse") String leveranse);
+
+    @Query(value = "select dm.DOKUMENTTYPE_ID from DOKUMENTMAL dm " + "where dm.BREVPAKKE_ID = " +
+            "(select b.BREVPAKKE_ID from Brevpakke b " + "where b.NAVN = :pakke and b.LEVERANSE = :leveranse and b.BREVPAKKE_VERSJON = :brevpakkeVerson)",
+            nativeQuery = true)
+    List<String> getMaler(@Param("pakke") String pakke, @Param("leveranse") String leveranse, @Param("brevpakkeVerson") String brevpakkeVerson);
+}

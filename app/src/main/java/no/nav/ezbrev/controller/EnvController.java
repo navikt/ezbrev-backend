@@ -1,0 +1,96 @@
+package no.nav.ezbrev.controller;
+
+import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
+import no.nav.ezbrev.domain.to.DokumenttypeInfoTo;
+import no.nav.ezbrev.domain.to.AppInfo;
+import no.nav.ezbrev.domain.to.DokkatTo;
+import no.nav.ezbrev.domain.to.InfoFrontend;
+import no.nav.ezbrev.exception.EzbrevFunctionalException;
+import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.repository.BrevdataRepository;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
+
+import javax.inject.Inject;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * @author Ugur Alpay Cenar, Visma Consulting.
+ */
+@RestController
+@RequestMapping("rest")
+@Slf4j
+@CrossOrigin(origins = "http://localhost:3000")
+public class EnvController {
+
+	public static final String GET_ENVS_URL = "https://vera.adeo.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=dokkat";
+	public static final String DOKKAT_URL_START = "https://app-";
+	public static final String DOKKAT_URL_END = ".adeo.no/dokkat/rest/dokumenttypeinfo/v4";
+
+	@Inject
+	private DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
+
+	@Inject
+	private BrevdataRepository brevdataRepository;
+
+	@Inject
+	private RestTemplate restTemplate;
+
+
+	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}")
+	public @ResponseBody
+	DokumenttypeInfoTo getDokumenttypeInfo(@PathVariable String dokumenttypeid) throws EzbrevTechnicalException, EzbrevFunctionalException {
+		log.info(String.format("Processing request for dokumenttypeid=%s", dokumenttypeid));
+		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid);
+	}
+
+	@GetMapping(value = "/env") public @ResponseBody ArrayList<String> getVeraResponseTo() {
+		List<AppInfo> appInfoList = Arrays.asList(restTemplate.getForObject(GET_ENVS_URL, AppInfo[].class));
+		ArrayList<String> environments = new ArrayList<>();
+		appInfoList.forEach(x ->environments.add(x.getEnvironment()));
+		return environments;
+	}
+
+	@GetMapping(value ="/{env}/dokumenttypeinfo")
+	public @ResponseBody List<InfoFrontend> getBrevpakker(@PathVariable("env") String env) {
+		String DOKKAT_URL = DOKKAT_URL_START + "t8" + DOKKAT_URL_END;
+		List<DokkatTo> dokumentTypeInfo = Arrays.asList(restTemplate.getForObject(DOKKAT_URL, DokkatTo[].class));
+		ArrayList<InfoFrontend> relevantAttributes = new ArrayList<>();
+		dokumentTypeInfo.stream().filter(x -> x.getDokumentProduksjonsInfo()!=null).forEach(x-> {
+			x.setInfoFrontend();
+			relevantAttributes.add(x.getInfoFrontend());
+		});
+		return relevantAttributes;
+	}
+	/*
+	// muligens unødvendig. kall tli ezbrevdatabasen
+	@GetMapping(value ="/{brevpakke}/leveranser") public @ResponseBody
+	List<String> getLeveranser(@PathVariable("brevpakke") String brevpakke) {
+		List<String> leveranser = brevdataRepository.getLeveranser(brevpakke);
+		Collections.sort(leveranser, Collections.reverseOrder());
+		return leveranser;
+	}
+
+	// muligens unødvendig. kall tli ezbrevdatabasen
+	@GetMapping(value ="/{brevpakke}/{leveranse}/versjon") public @ResponseBody
+	List<String> getVersoner(@PathVariable("brevpakke") String brevpakke, @PathVariable("leveranse") String leveranse) {
+		List<String> versoner = brevdataRepository.getVersjoner(brevpakke, leveranse);
+		Collections.sort(versoner, Collections.reverseOrder());
+		return versoner;
+	}
+	//muligens unødvendig. se kode under kall tli ezbrevdatabasen
+	@GetMapping(value ="/{brevpakke}/{leveranse}/{versjon}/maler") public @ResponseBody
+	List<String> getMaler(@PathVariable("brevpakke") String brevpakke, @PathVariable("leveranse") String leveranse, @PathVariable("versjon") String versjon) {
+		List<String> maler = brevdataRepository.getMaler(brevpakke, leveranse, versjon);
+		Collections.sort(maler, Collections.reverseOrder());
+		return maler;
+	}*/
+
+
+
+
+
+}

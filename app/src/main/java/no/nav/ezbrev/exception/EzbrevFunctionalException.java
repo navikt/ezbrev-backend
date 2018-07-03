@@ -1,0 +1,22 @@
+package no.nav.ezbrev.exception;
+
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+/**
+ * @author Ugur Alpay Cenar, Visma Consulting.
+ */
+@ResponseStatus(value = HttpStatus.BAD_REQUEST)
+@Getter
+public class EzbrevFunctionalException extends Exception {
+
+	private String shortDescription = this.getClass().getSimpleName();
+	private HttpStatus httpStatus = HttpStatus.OK;
+
+	public EzbrevFunctionalException(String message, Throwable cause, String shortDescription, HttpStatus httpStatus) {
+		super(message, cause);
+		this.shortDescription = shortDescription;
+		this.httpStatus = httpStatus;
+	}
+}
