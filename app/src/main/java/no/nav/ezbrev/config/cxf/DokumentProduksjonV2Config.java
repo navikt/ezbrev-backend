@@ -34,7 +34,7 @@ public class DokumentProduksjonV2Config extends AbstractCxfEndpointConfig {
 		setWsdlUrl(WSDL_URL);
 		setEndpointName(DOKPROD_V2_PORT_QNAME);
 		setServiceName(DOKPROD_V2_SERVICE_QNAME);
-		setAdress(dokprodV2Alias.getEndpointurl());
+		setAdress(dokprodV2Alias.getUrl());
 		setReceiveTimeout(dokprodV2Alias.getReadtimeoutms());
 		setConnectTimeout(dokprodV2Alias.getConnecttimeoutms());
 		addFeature(new WSAddressingFeature());

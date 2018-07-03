@@ -25,27 +25,29 @@ resources:
       memory: 512Mi
 fasitResources:
   used:
-    - alias: "Dokumentproduksjon_v3"
+    - alias: Dokumentproduksjon_v2
       resourceType: webserviceendpoint
       propertyMap:
-        url: dokumenttypeInfo-v4.url
+        url: dokumentproduksjon-v2.url
     - alias: DokumenttypeInfo_v4
       resourceType: restservice
-    - alias: "dokumentproduksjoninfo_v1"
+      propertyMap:
+        url: dokumenttypeInfo-v4.url
+    - alias: dokumentproduksjoninfo_v1
       resourceType: webserviceendpoint
       propertyMap:
-         url: dokumentproduksjoninfo-v1.ur
-    - alias: "journal_v2"
+         url: dokumentproduksjoninfo-v1.url
+    - alias: journal_v2
       resourceType: webserviceendpoint
       propertyMap:
-        url: journal_v2.url
-    - alias: "ezbrevDS"
+        url: journal-v2.url
+    - alias: ezbrevDS
       resourceType: datasource
       propertyMap:
         url: SPRING.DATASOURCE.URL
         username: SPRING.DATASOURCE.USERNAME
         password: SPRING.DATASOURCE.PASSWORD
-    - alias: "securityTokenService"
+    - alias: securityTokenService
       resourceType: baseurl
     - alias: srvdokprod
       resourceType: credential

@@ -19,7 +19,7 @@ import javax.validation.constraints.Min;
 @Validated
 public class DokprodV2Alias {
 	@NotEmpty
-	private String endpointurl;
+	private String url;
 	private String description;
 	@Min(1)
 	private int readtimeoutms;

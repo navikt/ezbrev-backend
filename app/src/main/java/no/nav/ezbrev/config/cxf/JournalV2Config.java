@@ -22,7 +22,7 @@ import java.util.Map;
 public class JournalV2Config {
 
     @Bean
-    public JournalV2 journalV2(@Value("${journal-v2.endpointurl}") String endpointurl,
+    public JournalV2 journalV2(@Value("${journal-v2.url}") String endpointurl,
                                                  final ServiceuserAlias serviceuserAlias,
                                                  final DokumentproduksjonInfoV1Timeouts timeouts,
                                                  final NavAppCertAlias navAppCertAlias) {
