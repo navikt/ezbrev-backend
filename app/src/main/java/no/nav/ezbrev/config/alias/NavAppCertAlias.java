@@ -20,7 +20,7 @@ import javax.annotation.PostConstruct;
 @Getter
 @Setter
 @ToString
-@ConfigurationProperties("srezbrev-cert")
+@ConfigurationProperties("srvezbrev-cert")
 @Validated
 public class NavAppCertAlias {
 
