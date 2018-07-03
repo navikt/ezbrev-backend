@@ -41,12 +41,6 @@ fasitResources:
       resourceType: webserviceendpoint
       propertyMap:
         url: journal-v2.url
-    - alias: ezbrevDS
-      resourceType: datasource
-      propertyMap:
-        url: SPRING.DATASOURCE.URL
-        username: SPRING.DATASOURCE.USERNAME
-        password: SPRING.DATASOURCE.PASSWORD
     - alias: securityTokenService
       resourceType: baseurl
     - alias: srvdokprod
