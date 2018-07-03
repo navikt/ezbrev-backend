@@ -28,7 +28,7 @@ fasitResources:
     - alias: Dokumentproduksjon_v2
       resourceType: webserviceendpoint
       propertyMap:
-        url: dokumentproduksjon-v2.url
+        endpointurl: dokumentproduksjon-v2.url
     - alias: DokumenttypeInfo_v4
       resourceType: restservice
       propertyMap:
@@ -36,11 +36,11 @@ fasitResources:
     - alias: Dokumentproduksjoninfo_v1
       resourceType: webserviceendpoint
       propertyMap:
-         url: dokumentproduksjoninfo-v1.url
+        endpointurl: dokumentproduksjoninfo-v1.url
     - alias: Journal_v2
       resourceType: webserviceendpoint
       propertyMap:
-        url: journal-v2.url
+        endpointurl: journal-v2.url
     - alias: securityTokenService
       resourceType: baseurl
     - alias: srvdokprod
