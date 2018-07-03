@@ -48,7 +48,7 @@ fasitResources:
       propertyMap:
         username: SERVICEUSER.USERNAME
         password: SERVICEUSER.PASSWORD
-    - alias: srvezbrev
+    - alias: srvdokprod
       resourceType: certificate
       propertyMap:
         keystore: SRVEZBREV-CERT.KEYSTORE
