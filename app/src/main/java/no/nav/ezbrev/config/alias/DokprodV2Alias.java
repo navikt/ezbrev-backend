@@ -15,7 +15,7 @@ import javax.validation.constraints.Min;
 @Getter
 @Setter
 @ToString
-@ConfigurationProperties("dokumentproduksjon-v2")
+@ConfigurationProperties("dokumentproduksjonv2")
 @Validated
 public class DokprodV2Alias {
 	@NotEmpty

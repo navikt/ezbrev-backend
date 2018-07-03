@@ -22,7 +22,7 @@ import java.util.Map;
 public class DokumentProduksjonInfoConfig {
 
     @Bean
-    public DokumentproduksjonInfoV1 dokumentproduksjonInfoV1(@Value("${dokumentproduksjoninfo-v1.url}") String endpointurl,
+    public DokumentproduksjonInfoV1 dokumentproduksjonInfoV1(@Value("${dokumentproduksjoninfov1.url}") String endpointurl,
                                                              final ServiceuserAlias serviceuserAlias,
                                                              final DokumentproduksjonInfoV1Timeouts timeouts,
                                                              final NavAppCertAlias navAppCertAlias) {
