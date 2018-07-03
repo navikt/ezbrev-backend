@@ -15,11 +15,11 @@ import javax.validation.constraints.Min;
 @Getter
 @Setter
 @ToString
-@ConfigurationProperties("dokumentproduksjon-v2")
+@ConfigurationProperties("dokumentproduksjonv2")
 @Validated
 public class DokprodV2Alias {
 	@NotEmpty
-	private String endpointurl;
+	private String url;
 	private String description;
 	@Min(1)
 	private int readtimeoutms;

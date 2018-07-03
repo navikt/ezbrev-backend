@@ -18,42 +18,49 @@ prometheus:
   path: /prometheus
 resources:
   limits:
-      cpu: 1000m
-      memory: 1024Mi
+    cpu: 1000m
+    memory: 1024Mi
   requests:
-      cpu: 250m
-      memory: 512Mi
+    cpu: 250m
+    memory: 512Mi
 fasitResources:
   used:
-    - alias: "Dokumentproduksjon_v3"
-      resourceType: webserviceendpoint
-    - alias: DokumenttypeInfo_v4
-      resourceType: restservice
-    - alias: "dokumentproduksjoninfo_v1"
-      resourceType: webserviceendpoint
-    - alias: "journal_v2"
-      resourceType: webserviceendpoint
-    - alias: "ezbrevDS"
-      resourceType: datasource
-      propertyMap:
-        url: SPRING_DATASOURCE_URL
-        username: SPRING_DATASOURCE_USERNAME
-        password: SPRING_DATASOURCE_PASSWORD
-    - alias: "securityTokenService"
-      resourceType: baseurl
-
-    - alias: srvezbrev
-      resourceType: credential
-      propertyMap:
-        username: SERVICEUSER.USERNAME
-        password: SERVICEUSER.PASSWORD
-    - alias: srvezbrev
-      resourceType: certificate
-      propertyMap:
-        keystore: SRVEZBREV-CERT.KEYSTORE
-        keystorealias: SRVEZBREV-CERT.KEYSTOREALIAS
-        password: SRVEZBREV-CERT.PASSWORD
+  - alias: Dokumentproduksjon_v2
+    resourceType: webserviceendpoint
+    propertyMap:
+      endpointurl: dokumentproduksjonv2_url
+  - alias: DokumenttypeInfo_v4
+    resourceType: restservice
+    propertyMap:
+      url: dokumenttypeinfov4_url
+  - alias: Dokumentproduksjoninfo_v1
+    resourceType: webserviceendpoint
+    propertyMap:
+      endpointurl: dokumentproduksjoninfov1_url
+  - alias: Journal_v2
+    resourceType: webserviceendpoint
+    propertyMap:
+      endpointurl: journalv2_url
+  - alias: securityTokenService
+    resourceType: baseurl
+  - alias: ezbrevds
+    resourceType: datasource
+    propertyMap:
+      url: SPRING_DATASOURCE_URL
+      username: SPRING_DATASOURCE_USERNAME
+      password: SPRING_DATASOURCE_PASSWORD
+  - alias: srvdokprod
+    resourceType: credential
+    propertyMap:
+      username: SERVICEUSER_USERNAME
+      password: SERVICEUSER_PASSWORD
+  - alias: srvdokprod
+    resourceType: certificate
+    propertyMap:
+      keystore: SRVEZBREVCERT_KEYSTORE
+      keystorealias: SRVEZBREVCERT_KEYSTOREALIAS
+      password: SRVEZBREVCERT_PASSWORD
   exposed:
-    - alias: ezbrev_v4_test_endpoint
-      resourceType: restservice
-      path: /rest/dokumenttypeinfo/
+  - alias: ezbrev_v4_test_endpoint
+    resourceType: restservice
+    path: /rest/dokumenttypeinfo/

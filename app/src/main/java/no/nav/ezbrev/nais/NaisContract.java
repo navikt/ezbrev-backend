@@ -1,4 +1,4 @@
-package no.nav.dokarkiv.nais;
+package no.nav.ezbrev.nais;
 
 
 import io.micrometer.core.instrument.Gauge;
