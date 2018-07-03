@@ -190,6 +190,11 @@
             <version>RELEASE</version>
             <scope>compile</scope>
         </dependency>
+        <dependency>
+            <groupId>no.nav.brevogarkiv</groupId>
+            <artifactId>common-util-fasit</artifactId>
+            <version>1.5.10</version>
+        </dependency>
 
     </dependencies>
 </project>

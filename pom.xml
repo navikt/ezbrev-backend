@@ -170,6 +170,29 @@
 				<version>3.1.4</version>
 				<classifier>jaxws</classifier>
 			</dependency>
+
+            <dependency>
+                <groupId>org.springframework.ws</groupId>
+                <artifactId>org.springframework.xml</artifactId>
+                <version>2.1.0.RELEASE</version>
+            </dependency>
+
+			<dependency>
+				<groupId>org.springframework.ws</groupId>
+				<artifactId>org.springframework.ws</artifactId>
+				<version>2.1.0.RELEASE</version>
+			</dependency>
+            <dependency>
+                <groupId>org.springframework.ws</groupId>
+                <artifactId>spring-xml</artifactId>
+                <version>3.0.1.RELEASE</version>
+            </dependency>
+			<!--<dependency>-->
+				<!--<groupId>no.nav.brevogarkiv</groupId>-->
+				<!--<artifactId>common-util-fasit</artifactId>-->
+				<!--<version>1.5.12</version>-->
+			<!--</dependency>-->
+
 			<!-- Test dependencies -->
 			<dependency>
 				<groupId>junit</groupId>
