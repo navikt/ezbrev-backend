@@ -27,33 +27,25 @@ fasitResources:
   used:
   - alias: Dokumentproduksjon_v2
     resourceType: webserviceendpoint
-    propertyMap:
-      endpointurl: dokumentproduksjon-v2.url
   - alias: DokumenttypeInfo_v4
     resourceType: restservice
-    propertyMap:
-      url: dokumenttypeInfo-v4.url
   - alias: Dokumentproduksjoninfo_v1
     resourceType: webserviceendpoint
-    propertyMap:
-      endpointurl: dokumentproduksjoninfo-v1.url
   - alias: Journal_v2
     resourceType: webserviceendpoint
-    propertyMap:
-      endpointurl: journal-v2.url
   - alias: securityTokenService
     resourceType: baseurl
   - alias: srvdokprod
     resourceType: credential
     propertyMap:
-      username: SERVICEUSER.USERNAME
-      password: SERVICEUSER.PASSWORD
+      username: SERVICEUSER_USERNAME
+      password: SERVICEUSER_PASSWORD
   - alias: srvdokprod
     resourceType: certificate
     propertyMap:
-      keystore: SRVEZBREV-CERT.KEYSTORE
-      keystorealias: SRVEZBREV-CERT.KEYSTOREALIAS
-      password: SRVEZBREV-CERT.PASSWORD
+      keystore: CERT_KEYSTORE
+      keystorealias: CERT_KEYSTOREALIAS
+      password: CERT_PASSWORD
   exposed:
   - alias: ezbrev_v4_test_endpoint
     resourceType: restservice
