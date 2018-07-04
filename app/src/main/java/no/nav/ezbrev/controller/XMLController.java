@@ -58,6 +58,10 @@ public class XMLController {
         });
         List<Brevdata> brevdata = new ArrayList<>();
         dokumentmaler.forEach(x -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(x)));
+        brevdata.forEach(x -> {
+            x.setDokumentmal(null);
+            x.setXmlInnhold(null);
+        });
         return brevdata;
     }
 
