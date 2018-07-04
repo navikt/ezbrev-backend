@@ -52,13 +52,13 @@ fasitResources:
   - alias: ezbrev_fasit
     resourceType: credential
     propertyMap:
-      username: SRVESBREV_FASIT.USERNAME
-      password: SRVEZBREV_FASIT.PASSWORD
+      username: SRVESBREV_FASIT_USERNAME
+      password: SRVEZBREV_FASIT_PASSWORD
   - alias: srvdokprod
     resourceType: credential
     propertyMap:
-      username: SERVICEUSER.USERNAME
-      password: SERVICEUSER.PASSWORD
+      username: SERVICEUSER_USERNAME
+      password: SERVICEUSER_PASSWORD
   - alias: srvdokprod
     resourceType: certificate
     propertyMap:
