@@ -49,7 +49,7 @@ fasitResources:
       url: SPRING_DATASOURCE_URL
       username: SPRING_DATASOURCE_USERNAME
       password: SPRING_DATASOURCE_PASSWORD
-  - alias: ezbrev_fasit
+  - alias: srvezbrev_fasit
     resourceType: credential
     propertyMap:
       username: SRVESBREV_FASIT_USERNAME
