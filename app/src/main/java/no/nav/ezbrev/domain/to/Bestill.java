@@ -1,11 +1,15 @@
 package no.nav.ezbrev.domain.to;
 
 import com.google.common.base.Objects;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class Bestill {
 
 	private String brevmal;

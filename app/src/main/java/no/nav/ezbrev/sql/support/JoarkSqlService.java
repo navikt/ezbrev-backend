@@ -3,7 +3,6 @@ package no.nav.ezbrev.sql.support;
 
 import no.nav.ezbrev.sql.BestillingXmlService;
 import no.nav.ezbrev.sql.to.XmlResult;
-import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -59,31 +58,6 @@ public class JoarkSqlService extends AbstractEnvIndependentSqlService implements
 	public void ping(String env) {
 		getJdbcTemplate(env).queryForObject("SELECT COUNT(1) FROM T_BATCH_JOB_INSTANCE", BigInteger.class);
 	}
-
-//	public HentDokumentTo hentArkivDokument(String env, Long dokumentInfoId) {
-//		JdbcTemplate jdbcTemplate = getJdbcTemplate(env);
-//		String dokumentStatus = jdbcTemplate.queryForObject(
-//				"select k_dokument_s " +
-//						"FROM T_DOKUMENT_INFO " +
-//						"WHERE DOKUMENT_INFO_ID = ?", String.class, dokumentInfoId);
-//
-//		byte[] fil = null;
-//		if ("FERDIGSTILT".equals(dokumentStatus)) {
-//			try {
-//				fil = jdbcTemplate.queryForObject(
-//						"select fil " +
-//								"FROM T_DOKUMENT_INFO di " +
-//								"LEFT JOIN T_FIL_DETALJER f ON di.DOKUMENT_INFO_ID = f.DOKUMENT_INFO_ID " +
-//								"LEFT JOIN T_DOKUMENT_FIL df ON f.FIL_UUID = df.FIL_UUID " +
-//								"WHERE f.k_variant_format = 'ARKIV' " +
-//								"AND di.DOKUMENT_INFO_ID = ?", byte[].class, dokumentInfoId);
-//			} catch (IncorrectResultSizeDataAccessException e) {
-//				// not loaded blob data in a test env
-//				dokumentStatus = "FIL_IKKE_FUNNET";
-//			}
-//		}
-//		return new HentDokumentTo(dokumentStatus, fil);
-//	}
 
 	@Override
 	protected String applicationName() {

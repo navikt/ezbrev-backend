@@ -16,10 +16,5 @@ public class FasitConfig {
         return new FasitClient(FasitUtils.FASIT_BASE_URL, fasitUsername, fasitPassword);
 
     }
-    @Bean
-    public FasitClient fasitClient() {
-        return new FasitClient(FasitUtils.FASIT_BASE_URL, "hei", "ghojf");
-
-    }
 }
 
