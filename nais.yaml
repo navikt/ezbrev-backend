@@ -52,8 +52,8 @@ fasitResources:
   - alias: srvezbrev_fasit
     resourceType: credential
     propertyMap:
-      username: SRVESBREV_FASIT_USERNAME
-      password: SRVEZBREV_FASIT_PASSWORD
+      username: SRVEZBREVFASIT_USERNAME
+      password: SRVEZBREVFASIT_PASSWORD
   - alias: srvdokprod
     resourceType: credential
     propertyMap:

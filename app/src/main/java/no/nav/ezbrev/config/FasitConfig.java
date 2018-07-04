@@ -11,8 +11,8 @@ public class FasitConfig {
 
     @Bean
     public FasitClient fasitClient(
-            @Value("${SRVESBREV_FASIT.USERNAME}") String fasitUsername,
-            @Value("${SRVEZBREV_FASIT.PASSWORD}") String fasitPassword) {
+            @Value("${SRVEZBREVFASIT.USERNAME}") String fasitUsername,
+            @Value("${SRVEZBREVFASIT.PASSWORD}") String fasitPassword) {
         return new FasitClient(FasitUtils.FASIT_BASE_URL, fasitUsername, fasitPassword);
 
     }
