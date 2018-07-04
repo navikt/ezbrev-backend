@@ -2,6 +2,7 @@ package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.DokprodConsumer;
+import no.nav.ezbrev.consumer.FasitConsumer;
 import no.nav.ezbrev.domain.to.DokumentTo;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
@@ -31,12 +32,16 @@ public class BestillController {
     @Inject
     private DokprodConsumer dokprodConsumer;
 
+    @Inject
+    private FasitConsumer fasitConsumer;
+
     @GetMapping(value = "/brev/{env}/{journalpostId}/{dokumentId}")
     public BestillResponse getBrev(@PathVariable("env") String env,
                               @PathVariable("journalpostId") String journalpostId,
                               @PathVariable("dokumentId") String dokumentId)
             throws EzbrevTechnicalException, EzbrevFunctionalException {
         log.info("Environment: " + env);
+        System.out.println(fasitConsumer.getJoarkJournalUrl(env));
         return hentDokumentConsumer.getDokument(journalpostId,dokumentId);
     }
 
@@ -49,7 +54,7 @@ public class BestillController {
                 .rediger(false)
                 .brevmalIsRedigerbar(false)
                 .build();
-        return dokprodConsumer.bestill("t8",b);
+        return dokprodConsumer.bestill("t5",b);
     }
 
     @GetMapping(value = "/dokprodtestredigerbar")
@@ -61,7 +66,7 @@ public class BestillController {
                 .rediger(true)
                 .brevmalIsRedigerbar(true)
                 .build();
-        return dokprodConsumer.bestill("t8",b);
+        return dokprodConsumer.bestill("t5",b);
     }
 
     @PostMapping(value = "/bestill/{env}")

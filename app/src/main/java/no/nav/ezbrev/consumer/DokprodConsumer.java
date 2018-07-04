@@ -1,6 +1,7 @@
 package no.nav.ezbrev.consumer;
 
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.Service.fasit.DokprodVersion;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.*;
@@ -9,7 +10,9 @@ import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.informasjon.*;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserIkkeredigerbartDokumentRequest;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserIkkeredigerbartDokumentResponse;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserRedigerbartDokumentRequest;
-import no.nav.tjeneste.virksomhet.journal.v2.binding.HentDokumentDokumentIkkeFunnet;
+import org.apache.cxf.endpoint.Client;
+import org.apache.cxf.frontend.ClientProxy;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
@@ -22,9 +25,11 @@ import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
 import javax.inject.Inject;
+import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.ws.BindingProvider;
 import java.io.IOException;
 import java.io.StringReader;
 
@@ -42,6 +47,12 @@ public class DokprodConsumer {
 
     @Inject
     private DokumentproduksjonV2 dokumentproduksjonV2;
+
+    @Inject
+    private FasitConsumer fasitConsumer;
+
+    @Inject
+    private DokprodV2Client dokprodV2Client;
 
     public DokprodConsumer() {
     }
@@ -78,7 +89,7 @@ public class DokprodConsumer {
                     "Ugyldig XML", HttpStatus.BAD_REQUEST);
         }
         try {
-            return dokumentproduksjonV2.produserIkkeredigerbartDokument(request);
+            return dokprodV2Client.getClient(env).produserIkkeredigerbartDokument(request);
         } catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart produserIkkeredigerbartDokumentDokumentErRedigerbart) {
             produserIkkeredigerbartDokumentDokumentErRedigerbart.printStackTrace();
             throw new EzbrevTechnicalException();

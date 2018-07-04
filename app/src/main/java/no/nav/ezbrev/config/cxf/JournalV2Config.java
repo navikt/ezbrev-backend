@@ -34,18 +34,8 @@ public class JournalV2Config {
         clientFactory.setOutInterceptors(Arrays.asList(
                 new CxfTimeoutOutInterceptor(timeouts.getDefaultReceiveTimeoutms(), timeouts.getOperationsTimeouts()),
                 new SystemSAMLOutInterceptor())
-                //wss4JOutInterceptor(serviceuserAlias))
         );
         return (JournalV2) clientFactory.create();
-    }
-
-    private WSS4JOutInterceptor wss4JOutInterceptor(ServiceuserAlias serviceuserAlias) {
-        Map<String, Object> properties = new HashMap<>();
-        properties.put(WSHandlerConstants.ACTION, WSHandlerConstants.USERNAME_TOKEN);
-        properties.put(WSHandlerConstants.PASSWORD_TYPE, WSConstants.PW_TEXT);
-        properties.put(WSHandlerConstants.USER, serviceuserAlias.getUsername());
-        properties.put(WSHandlerConstants.PW_CALLBACK_REF, new SystemuserPasswordCallback(serviceuserAlias.getPassword()));
-        return new WSS4JOutInterceptor(properties);
     }
 
 }
