@@ -19,10 +19,11 @@ public class XMLInspeksjon {
     @Inject
     private BestillingXmlDelegatorService bestillingXmlDelegatorService;
 
-    @GetMapping(value = "/{env}/jpid/{journalpostId}")
+    @GetMapping(value = "/{env}/{brevsystem}/jpid/{journalpostId}")
     public XmlResult xmlForJpid(@PathVariable("env") String env,
                                 @PathVariable("journalpostId") Long journalpostId,
-                                @RequestParam(value = "brevsystem", required = false) Brevsystem brevsystem) {
+//                                @RequestParam(value = "brevsystem", required = false) Brevsystem brevsystem) {
+                                @PathVariable("brevsystem") Brevsystem brevsystem) {
         return getForSystem(brevsystem).getXmlForJpId(journalpostId, env);
     }
 

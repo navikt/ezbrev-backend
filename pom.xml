@@ -187,11 +187,11 @@
                 <artifactId>spring-xml</artifactId>
                 <version>3.0.1.RELEASE</version>
             </dependency>
-			<!--<dependency>-->
-				<!--<groupId>no.nav.brevogarkiv</groupId>-->
-				<!--<artifactId>common-util-fasit</artifactId>-->
-				<!--<version>1.5.12</version>-->
-			<!--</dependency>-->
+			<dependency>
+				<groupId>no.nav.brevogarkiv</groupId>
+				<artifactId>common-util-fasit</artifactId>
+				<version>1.5.12</version  >
+			</dependency>
 
 			<!-- Test dependencies -->
 			<dependency>
