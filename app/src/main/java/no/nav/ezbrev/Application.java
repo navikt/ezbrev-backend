@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Import;
 
 /**
  * @author Ugur Alpay Cenar, Visma Consulting.
+ * testing something, ignore
  */
 @Import(ApplicationConfig.class)
 @SpringBootApplication

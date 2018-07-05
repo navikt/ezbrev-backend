@@ -22,22 +22,21 @@ public class XMLInspeksjon {
     @GetMapping(value = "/{env}/{brevsystem}/jpid/{journalpostId}")
     public XmlResult xmlForJpid(@PathVariable("env") String env,
                                 @PathVariable("journalpostId") Long journalpostId,
-//                                @RequestParam(value = "brevsystem", required = false) Brevsystem brevsystem) {
                                 @PathVariable("brevsystem") Brevsystem brevsystem) {
         return getForSystem(brevsystem).getXmlForJpId(journalpostId, env);
     }
 
-    @GetMapping(value = "/{env}/dokid/{dokumentInfoId}")
+    @GetMapping(value = "/{env}/{brevsystem}/dokid/{dokumentInfoId}")
     public XmlResult xmlForDokId(@PathVariable("env") String env,
                                  @PathVariable("dokumentInfoId") Long dokumentInfoId,
-                                 @RequestParam(value = "brevsystem", required = false) Brevsystem brevsystem) {
+                                 @PathVariable("brevsystem") Brevsystem brevsystem) {
         return getForSystem(brevsystem).getXmlForDokId(dokumentInfoId, env);
     }
 
-    @GetMapping(value = "/{env}/mottaker/{mottakerId}")
+    @GetMapping(value = "/{env}/{brevsystem}/mottaker/{mottakerId}")
     public XmlResult xmlForMottakerId(@PathVariable("env") String env,
                                       @PathVariable("mottakerId") String mottakerId,
-                                      @RequestParam(value = "brevsystem", required = false) Brevsystem brevsystem) {
+                                      @PathVariable("brevsystem") Brevsystem brevsystem) {
         return getForSystem(brevsystem).getXmlForMottakerId(mottakerId, env);
     }
 
