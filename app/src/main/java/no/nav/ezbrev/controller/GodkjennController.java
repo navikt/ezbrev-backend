@@ -2,8 +2,6 @@ package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.Service.GodkjennService;
-import no.nav.ezbrev.domain.to.Bestill;
-import no.nav.ezbrev.domain.to.DokumentTo;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
@@ -51,7 +49,7 @@ public class GodkjennController {
     FilinfoRepository filinfoRepository;
 
     @PostMapping(value = "/brevdata/godkjenn")
-    public @ResponseBody String godkjen(@RequestBody Godkjenn godkjenn) throws EzbrevFunctionalException, EzbrevTechnicalException {
+    public @ResponseBody String godkjenn(@RequestBody Godkjenn godkjenn) throws EzbrevFunctionalException, EzbrevTechnicalException {
         MDC.put(Constants.USER_ID, "Halvor");
 
         assertGodkjenHasNecessaryAttributes(godkjenn);

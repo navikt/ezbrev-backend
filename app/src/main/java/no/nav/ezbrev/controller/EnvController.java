@@ -42,7 +42,6 @@ public class EnvController {
 	@Inject
 	private FasitConsumer fasitConsumer;
 
-
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}")
 	public @ResponseBody
 	DokumenttypeInfoTo getDokumenttypeInfo(@PathVariable String dokumenttypeid) throws EzbrevTechnicalException, EzbrevFunctionalException {

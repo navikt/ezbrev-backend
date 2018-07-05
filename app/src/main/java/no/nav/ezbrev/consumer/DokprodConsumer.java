@@ -33,6 +33,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.ws.BindingProvider;
 import java.io.IOException;
 import java.io.StringReader;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Component
@@ -46,6 +47,8 @@ public class DokprodConsumer {
     public static final String LANDKODE = "NO";
     public static final String POSTNUMMER = "0123";
 
+    private static final Pattern PATTERN = Pattern.compile(".+\".*leaseid=(.+?)[ \"].*");
+
     @Inject
     private FasitConsumer fasitConsumer;
 
@@ -55,15 +58,29 @@ public class DokprodConsumer {
     @Inject
     private HentDokumentConsumer hentDokumentConsumer;
 
+    @Inject
+    private MetawriteConsumer metawriteConsumer;
+
     public DokprodConsumer() {
     }
 
     public BestillResponse bestill(String env, Bestill bestill)
             throws EzbrevFunctionalException, EzbrevTechnicalException {
-        if (bestill.isRediger()){ //&& bestill.getBrevmal().endsWith("r")){
+        System.out.println(bestill);
+        if (bestill.isBrevmalIsRedigerbar()){ //&& bestill.getBrevmal().endsWith("r")){
             ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env,bestill);
-            return hentDokumentConsumer.getDokument(redigerbartDokumentResponse.getJournalpostId(),
-                    redigerbartDokumentResponse.getDokumentId(),env);
+            if (bestill.isRediger()){
+                return BestillResponse.builder()
+                        .journalpostId(redigerbartDokumentResponse.getJournalpostId())
+                        .dokumentInfoId(redigerbartDokumentResponse.getDokumentId())
+                        .metawriteUri(fixURI(redigerbartDokumentResponse.getMetaforceURI()))
+                        .build();
+            } else {
+                log.info("finalize document");
+                metawriteConsumer.finalizeMetaforceDocument(env, redigerbartDokumentResponse.getMetaforceURI());
+                return hentDokumentConsumer.getDokument(redigerbartDokumentResponse.getJournalpostId(),
+                        redigerbartDokumentResponse.getDokumentId(),env);
+            }
         } else {
             ProduserIkkeredigerbartDokumentResponse ikkeredigerbartDokumentResponse = bestillIkkeRedigertbart(env, bestill);
             return hentDokumentConsumer.getDokument(ikkeredigerbartDokumentResponse.getJournalpostId(),
@@ -143,7 +160,6 @@ public class DokprodConsumer {
         uri = uri.replace("\"","");
         return uri + " ConfigSuffix=t5";
     }
-
 
     private static Dokumentbestillingsinformasjon createBestillingsInformasjon(Aktoer aktoer, String dokumentTypeId, boolean ferdigstillForsendelse) {
         Dokumentbestillingsinformasjon info = new Dokumentbestillingsinformasjon();

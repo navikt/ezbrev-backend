@@ -74,19 +74,13 @@ public class BestillController {
         return dokprodConsumer.bestill(env, bestill);
     }
 
-    @PostMapping(value = "/bestill/{env}/{brevmal}/{brevdataId}")
+    @PostMapping(value = "/bestill/{env}/{brevdataId}")
     public BestillResponse bestillBrevdata(@PathVariable("env") String env,
-                                           @PathVariable("brevmal") String brevmal,
                                            @PathVariable("brevdataId") Long brevdataId,
-                                           @RequestParam(name = "rediger", required = false, defaultValue = "false") Boolean rediger)
+                                           @RequestBody Bestill bestill)
             throws EzbrevFunctionalException, EzbrevTechnicalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-        Bestill bestill = Bestill.builder()
-                .brevmalIsRedigerbar(false)
-                .rediger(rediger)
-                .brevmal(brevmal)
-                .xml(brevdata.getXmlInnhold())
-                .build();
+        bestill.setXml(brevdata.getXmlInnhold());
         return bestill(env, bestill);
     }
 }
