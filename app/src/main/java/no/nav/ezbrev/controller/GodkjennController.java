@@ -2,6 +2,7 @@ package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.Service.GodkjennService;
+import no.nav.ezbrev.domain.to.Bestill;
 import no.nav.ezbrev.domain.to.DokumentTo;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.domain.Constants;
@@ -67,7 +68,7 @@ public class GodkjennController {
     }
 
     @GetMapping(value = "/brevdata/hentLastGodkjent/{brevdataId}")
-    public List<byte[]> hentLastGodkjent(@PathVariable(value = "brevdataId") Long brevdataId) {
+    public BestillResponse hentLastGodkjent(@PathVariable(value = "brevdataId") Long brevdataId) {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         Assert.notNull(brevdata, "Finner ikke brevdata med ID " + brevdataId.toString());
 
@@ -79,7 +80,9 @@ public class GodkjennController {
             if (filInfo.getFiltypeKode() == FiltypeKode.PDF)
                 files.add(filInfo.getFil());
         }
-        return files;
+        return BestillResponse.builder()
+                .document(files.get(0))
+                .build();
     }
 
     private void assertGodkjenHasNecessaryAttributes(@RequestBody Godkjenn godkjenn) {
