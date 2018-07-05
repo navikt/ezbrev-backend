@@ -1,6 +1,11 @@
 package no.nav.ezbrev.consumer;
 
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.config.alias.NavAppCertAlias;
+import no.nav.ezbrev.config.alias.ServiceuserAlias;
+import no.nav.ezbrev.config.cxf.CxfTimeoutOutInterceptor;
+import no.nav.ezbrev.config.cxf.DokumentproduksjonInfoV1Timeouts;
+import no.nav.ezbrev.config.cxf.JournalV2Config;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Dokumentvariant;
@@ -11,18 +16,23 @@ import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
+import no.nav.modig.security.ws.SystemSAMLOutInterceptor;
 import no.nav.tjeneste.virksomhet.journal.v2.binding.HentDokumentDokumentIkkeFunnet;
 import no.nav.tjeneste.virksomhet.journal.v2.binding.HentDokumentSikkerhetsbegrensning;
 import no.nav.tjeneste.virksomhet.journal.v2.binding.JournalV2;
 import no.nav.tjeneste.virksomhet.journal.v2.informasjon.Variantformater;
 import no.nav.tjeneste.virksomhet.journal.v2.meldinger.HentDokumentRequest;
 import no.nav.tjeneste.virksomhet.journal.v2.meldinger.HentDokumentResponse;
+import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
+import org.apache.cxf.ws.addressing.WSAddressingFeature;
 import org.springframework.http.HttpStatus;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Component;
 
 import javax.inject.Inject;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static java.util.stream.Collectors.toList;
@@ -34,9 +44,6 @@ public class HentDokumentConsumer {
     private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
 
     @Inject
-    private JournalV2 journalV2;
-
-    @Inject
     private BrevdataRepository brevdataRepository;
 
     @Inject
@@ -45,13 +52,25 @@ public class HentDokumentConsumer {
     @Inject
     private FilinfoRepository filinfoRepository;
 
+    @Inject
+    private ServiceuserAlias serviceuserAlias;
+
+    @Inject
+    private DokumentproduksjonInfoV1Timeouts timeouts;
+
+    @Inject
+    private NavAppCertAlias navAppCertAlias;
+
+    @Inject
+    private FasitConsumer fasitConsumer;
+
     public HentDokumentConsumer() {
 
     }
 
     @Retryable(include = EzbrevTechnicalException.class, maxAttempts = 3, backoff = @Backoff(delay = 200, multiplier = 2), exceptionExpression = EXCEPTION_EXPRESSION_STRING)
-    public BestillResponse getDokument(String journalpostId, String dokumentId) throws EzbrevTechnicalException, EzbrevFunctionalException {
-
+    public BestillResponse getDokument(String journalpostId, String dokumentId, String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
+        JournalV2 journalV2 = getjournalV2(env);
         HentDokumentRequest request = new HentDokumentRequest();
         request.setJournalpostId(journalpostId);
         request.setDokumentId(dokumentId);
@@ -73,6 +92,21 @@ public class HentDokumentConsumer {
                 .journalpostId(journalpostId)
                 .document(response.getDokument())
                 .build();
+    }
+
+    public JournalV2 getjournalV2(String env) {
+        String endpointurl = fasitConsumer.getJoarkJournalUrl(env) + "/v2";
+        System.out.println(endpointurl);
+        navAppCertAlias.postConstruct();
+        JaxWsProxyFactoryBean clientFactory = new JaxWsProxyFactoryBean();
+        clientFactory.setServiceClass(JournalV2.class);
+        clientFactory.setAddress(endpointurl);
+        clientFactory.setFeatures(Collections.singletonList(new WSAddressingFeature()));
+        clientFactory.setOutInterceptors(Arrays.asList(
+                new CxfTimeoutOutInterceptor(timeouts.getDefaultReceiveTimeoutms(), timeouts.getOperationsTimeouts()),
+                new SystemSAMLOutInterceptor())
+        );
+        return (JournalV2) clientFactory.create();
     }
 
     public List<byte[]> getPng(long brevdataId){

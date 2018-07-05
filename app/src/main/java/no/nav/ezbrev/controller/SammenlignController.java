@@ -46,7 +46,7 @@ public class SammenlignController {
         String dokumentInfoId = sammenlign.getDokumentInfoId();
         String env = sammenlign.getEnv();
 
-        BestillResponse response = hentDokumentConsumer.getDokument(journalpostId,dokumentInfoId);
+        BestillResponse response = hentDokumentConsumer.getDokument(journalpostId,dokumentInfoId,env);
 
         SammenlignReply sp = sammenlignService.sammenlign(response.getDocument(), sammenlign);
 

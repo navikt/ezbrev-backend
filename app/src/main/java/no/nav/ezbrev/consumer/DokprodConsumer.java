@@ -10,6 +10,7 @@ import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.informasjon.*;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserIkkeredigerbartDokumentRequest;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserIkkeredigerbartDokumentResponse;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserRedigerbartDokumentRequest;
+import no.nav.tjeneste.virksomhet.journal.v2.HentDokument;
 import org.apache.cxf.endpoint.Client;
 import org.apache.cxf.frontend.ClientProxy;
 import org.springframework.core.io.ClassPathResource;
@@ -46,13 +47,13 @@ public class DokprodConsumer {
     public static final String POSTNUMMER = "0123";
 
     @Inject
-    private DokumentproduksjonV2 dokumentproduksjonV2;
-
-    @Inject
     private FasitConsumer fasitConsumer;
 
     @Inject
     private DokprodV2Client dokprodV2Client;
+
+    @Inject
+    private HentDokumentConsumer hentDokumentConsumer;
 
     public DokprodConsumer() {
     }
@@ -61,17 +62,12 @@ public class DokprodConsumer {
             throws EzbrevFunctionalException, EzbrevTechnicalException {
         if (bestill.isRediger()){ //&& bestill.getBrevmal().endsWith("r")){
             ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env,bestill);
-            return BestillResponse.builder()
-                    .dokumentInfoId(redigerbartDokumentResponse.getDokumentId())
-                    .journalpostId(redigerbartDokumentResponse.getJournalpostId())
-                    .metawriteUri(fixURI(redigerbartDokumentResponse.getMetaforceURI()))
-                    .build();
+            return hentDokumentConsumer.getDokument(redigerbartDokumentResponse.getJournalpostId(),
+                    redigerbartDokumentResponse.getDokumentId(),env);
         } else {
             ProduserIkkeredigerbartDokumentResponse ikkeredigerbartDokumentResponse = bestillIkkeRedigertbart(env, bestill);
-            return BestillResponse.builder()
-                    .dokumentInfoId(ikkeredigerbartDokumentResponse.getDokumentId())
-                    .journalpostId(ikkeredigerbartDokumentResponse.getJournalpostId())
-                    .build();
+            return hentDokumentConsumer.getDokument(ikkeredigerbartDokumentResponse.getJournalpostId(),
+                    ikkeredigerbartDokumentResponse.getDokumentId(),env);
         }
     }
 
@@ -114,7 +110,7 @@ public class DokprodConsumer {
                             "Ugyldig XML", HttpStatus.BAD_REQUEST);
         }
         try {
-            return dokumentproduksjonV2.produserRedigerbartDokument(request);
+            return dokprodV2Client.getClient(env).produserRedigerbartDokument(request);
         } catch (ProduserRedigerbartDokumentDokumentIkkeRedigerbart produserRedigerbartDokumentDokumentIkkeRedigerbart) {
             produserRedigerbartDokumentDokumentIkkeRedigerbart.printStackTrace();
             throw new EzbrevTechnicalException();

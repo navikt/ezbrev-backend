@@ -32,17 +32,13 @@ public class BestillController {
     @Inject
     private DokprodConsumer dokprodConsumer;
 
-    @Inject
-    private FasitConsumer fasitConsumer;
 
     @GetMapping(value = "/brev/{env}/{journalpostId}/{dokumentId}")
     public BestillResponse getBrev(@PathVariable("env") String env,
                               @PathVariable("journalpostId") String journalpostId,
                               @PathVariable("dokumentId") String dokumentId)
             throws EzbrevTechnicalException, EzbrevFunctionalException {
-        log.info("Environment: " + env);
-        System.out.println(fasitConsumer.getJoarkJournalUrl(env));
-        return hentDokumentConsumer.getDokument(journalpostId,dokumentId);
+        return hentDokumentConsumer.getDokument(journalpostId,dokumentId,env);
     }
 
     @GetMapping(value = "/dokprodtest")
