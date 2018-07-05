@@ -2,6 +2,7 @@ package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
+import no.nav.ezbrev.consumer.FasitConsumer;
 import no.nav.ezbrev.domain.to.DokumenttypeInfoTo;
 import no.nav.ezbrev.domain.to.AppInfo;
 import no.nav.ezbrev.domain.to.DokkatTo;
@@ -39,6 +40,9 @@ public class EnvController {
 	@Inject
 	private RestTemplate restTemplate;
 
+	@Inject
+	private FasitConsumer fasitConsumer;
+
 
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}")
 	public @ResponseBody
@@ -57,6 +61,7 @@ public class EnvController {
 	@GetMapping(value ="/{env}/dokumenttypeinfo")
 	public @ResponseBody List<InfoFrontend> getBrevpakker(@PathVariable("env") String env) {
 		String DOKKAT_URL = DOKKAT_URL_START + "t8" + DOKKAT_URL_END;
+		//log.info(fasitConsumer.getDokumentproduksjonInfoV1Url(env));
 		List<DokkatTo> dokumentTypeInfo = Arrays.asList(restTemplate.getForObject(DOKKAT_URL, DokkatTo[].class));
 		ArrayList<InfoFrontend> relevantAttributes = new ArrayList<>();
 		dokumentTypeInfo.stream().filter(x -> x.getDokumentProduksjonsInfo()!=null).forEach(x-> {

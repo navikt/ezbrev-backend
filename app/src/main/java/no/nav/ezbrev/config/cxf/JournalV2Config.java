@@ -2,6 +2,7 @@ package no.nav.ezbrev.config.cxf;
 
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
+import no.nav.ezbrev.consumer.FasitConsumer;
 import no.nav.modig.security.ws.SystemSAMLOutInterceptor;
 import no.nav.tjeneste.virksomhet.journal.v2.binding.JournalV2;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
@@ -13,19 +14,29 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import javax.inject.Inject;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-@Configuration
 public class JournalV2Config {
 
-    @Bean
-    public JournalV2 journalV2(@Value("${journalv2.url}") String endpointurl,
-                                                 final ServiceuserAlias serviceuserAlias,
-                                                 final DokumentproduksjonInfoV1Timeouts timeouts,
-                                                 final NavAppCertAlias navAppCertAlias) {
+    @Inject
+    private ServiceuserAlias serviceuserAlias;
+
+    @Inject
+    private DokumentproduksjonInfoV1Timeouts timeouts;
+
+    @Inject
+    private NavAppCertAlias navAppCertAlias;
+
+    @Inject
+    private FasitConsumer fasitConsumer;
+
+    public JournalV2 getjournalV2(String env) {
+        String endpointurl = fasitConsumer.getJoarkJournalUrl(env) + "/v2";
+        System.out.println(endpointurl);
         navAppCertAlias.postConstruct();
         JaxWsProxyFactoryBean clientFactory = new JaxWsProxyFactoryBean();
         clientFactory.setServiceClass(JournalV2.class);
@@ -34,18 +45,8 @@ public class JournalV2Config {
         clientFactory.setOutInterceptors(Arrays.asList(
                 new CxfTimeoutOutInterceptor(timeouts.getDefaultReceiveTimeoutms(), timeouts.getOperationsTimeouts()),
                 new SystemSAMLOutInterceptor())
-                //wss4JOutInterceptor(serviceuserAlias))
         );
         return (JournalV2) clientFactory.create();
-    }
-
-    private WSS4JOutInterceptor wss4JOutInterceptor(ServiceuserAlias serviceuserAlias) {
-        Map<String, Object> properties = new HashMap<>();
-        properties.put(WSHandlerConstants.ACTION, WSHandlerConstants.USERNAME_TOKEN);
-        properties.put(WSHandlerConstants.PASSWORD_TYPE, WSConstants.PW_TEXT);
-        properties.put(WSHandlerConstants.USER, serviceuserAlias.getUsername());
-        properties.put(WSHandlerConstants.PW_CALLBACK_REF, new SystemuserPasswordCallback(serviceuserAlias.getPassword()));
-        return new WSS4JOutInterceptor(properties);
     }
 
 }

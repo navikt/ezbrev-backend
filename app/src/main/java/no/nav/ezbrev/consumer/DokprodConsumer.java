@@ -1,6 +1,7 @@
 package no.nav.ezbrev.consumer;
 
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.Service.fasit.DokprodVersion;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.*;
@@ -9,7 +10,10 @@ import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.informasjon.*;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserIkkeredigerbartDokumentRequest;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserIkkeredigerbartDokumentResponse;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserRedigerbartDokumentRequest;
-import no.nav.tjeneste.virksomhet.journal.v2.binding.HentDokumentDokumentIkkeFunnet;
+import no.nav.tjeneste.virksomhet.journal.v2.HentDokument;
+import org.apache.cxf.endpoint.Client;
+import org.apache.cxf.frontend.ClientProxy;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
@@ -22,9 +26,11 @@ import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
 import javax.inject.Inject;
+import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.ws.BindingProvider;
 import java.io.IOException;
 import java.io.StringReader;
 
@@ -41,7 +47,13 @@ public class DokprodConsumer {
     public static final String POSTNUMMER = "0123";
 
     @Inject
-    private DokumentproduksjonV2 dokumentproduksjonV2;
+    private FasitConsumer fasitConsumer;
+
+    @Inject
+    private DokprodV2Client dokprodV2Client;
+
+    @Inject
+    private HentDokumentConsumer hentDokumentConsumer;
 
     public DokprodConsumer() {
     }
@@ -50,17 +62,12 @@ public class DokprodConsumer {
             throws EzbrevFunctionalException, EzbrevTechnicalException {
         if (bestill.isRediger()){ //&& bestill.getBrevmal().endsWith("r")){
             ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env,bestill);
-            return BestillResponse.builder()
-                    .dokumentInfoId(redigerbartDokumentResponse.getDokumentId())
-                    .journalpostId(redigerbartDokumentResponse.getJournalpostId())
-                    .metawriteUri(fixURI(redigerbartDokumentResponse.getMetaforceURI()))
-                    .build();
+            return hentDokumentConsumer.getDokument(redigerbartDokumentResponse.getJournalpostId(),
+                    redigerbartDokumentResponse.getDokumentId(),env);
         } else {
             ProduserIkkeredigerbartDokumentResponse ikkeredigerbartDokumentResponse = bestillIkkeRedigertbart(env, bestill);
-            return BestillResponse.builder()
-                    .dokumentInfoId(ikkeredigerbartDokumentResponse.getDokumentId())
-                    .journalpostId(ikkeredigerbartDokumentResponse.getJournalpostId())
-                    .build();
+            return hentDokumentConsumer.getDokument(ikkeredigerbartDokumentResponse.getJournalpostId(),
+                    ikkeredigerbartDokumentResponse.getDokumentId(),env);
         }
     }
 
@@ -78,7 +85,7 @@ public class DokprodConsumer {
                     "Ugyldig XML", HttpStatus.BAD_REQUEST);
         }
         try {
-            return dokumentproduksjonV2.produserIkkeredigerbartDokument(request);
+            return dokprodV2Client.getClient(env).produserIkkeredigerbartDokument(request);
         } catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart produserIkkeredigerbartDokumentDokumentErRedigerbart) {
             produserIkkeredigerbartDokumentDokumentErRedigerbart.printStackTrace();
             throw new EzbrevTechnicalException();
@@ -103,7 +110,7 @@ public class DokprodConsumer {
                             "Ugyldig XML", HttpStatus.BAD_REQUEST);
         }
         try {
-            return dokumentproduksjonV2.produserRedigerbartDokument(request);
+            return dokprodV2Client.getClient(env).produserRedigerbartDokument(request);
         } catch (ProduserRedigerbartDokumentDokumentIkkeRedigerbart produserRedigerbartDokumentDokumentIkkeRedigerbart) {
             produserRedigerbartDokumentDokumentIkkeRedigerbart.printStackTrace();
             throw new EzbrevTechnicalException();

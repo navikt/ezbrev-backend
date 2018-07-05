@@ -103,6 +103,10 @@ public class FasitConsumer {
 		return getDokprod(env).getWebservice("DokumentproduksjonInfo_v1");
 	}
 
+	public String getDokumentproduksjonInfoV4Url(String env) {
+		return getDokprod(env).getWebservice("DokumentproduksjonInfo_v4");
+	}
+
 	public String getJoarkJournalUrl(String env) {
 		return getJoarkBaseUrl(env) + "/joark/Journal";
 	}

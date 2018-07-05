@@ -55,7 +55,8 @@ public class GodkjennController {
 
         assertGodkjenHasNecessaryAttributes(godkjenn);
 
-        BestillResponse response = hentDokumentConsumer.getDokument(godkjenn.getJournalpostId(), godkjenn.getDokumentInfoId());
+        BestillResponse response = hentDokumentConsumer.getDokument(godkjenn.getJournalpostId(),
+                godkjenn.getDokumentInfoId(), godkjenn.getEnv());
         List<byte[]> pages = pdfService.pdfToPng(response.getDocument());
         godkjenn.setPngPages(pages);
         godkjenn.setPdf(response.getDocument());

@@ -2,6 +2,10 @@ package no.nav.ezbrev.config;
 
 import no.nav.brevogarkiv.common.fasit.FasitClient;
 import no.nav.brevogarkiv.common.fasit.FasitUtils;
+import no.nav.ezbrev.Service.fasit.to.Credential;
+import no.nav.ezbrev.consumer.DokprodV2Client;
+import no.nav.ezbrev.consumer.FasitConsumer;
+import no.nav.ezbrev.util.Environment;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,7 +18,26 @@ public class FasitConfig {
             @Value("${SRVEZBREVFASIT.USERNAME}") String fasitUsername,
             @Value("${SRVEZBREVFASIT.PASSWORD}") String fasitPassword) {
         return new FasitClient(FasitUtils.FASIT_BASE_URL, fasitUsername, fasitPassword);
-
     }
-}
 
+    @Bean
+    public DokprodV2Client dokprodV2Client() {
+        return new DokprodV2Client();
+    }
+
+    @Bean
+    public Credential srvEzbrevU(FasitConsumer fasitConsumer) {
+        return fasitConsumer.getCredentialAndCert(Environment.U);
+    }
+
+    @Bean
+    public Credential srvEzbrevT(FasitConsumer fasitConsumer) {
+        return fasitConsumer.getCredentialAndCert(Environment.T);
+    }
+
+    @Bean
+    public Credential srvEzbrevQ(FasitConsumer fasitConsumer) {
+        return fasitConsumer.getCredentialAndCert(Environment.Q);
+    }
+
+}
