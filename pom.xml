@@ -103,11 +103,11 @@
 			</dependency>
 
 			<!--Spring retry-->
-			<!--<dependency>-->
-			<!--<groupId>org.springframework.boot</groupId>-->
-			<!--<artifactId>spring-boot-starter-aop</artifactId>-->
-			<!--<version>${spring.parent.version}</version>-->
-			<!--</dependency>-->
+			<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-aop</artifactId>
+			<version>${spring.parent.version}</version>
+			</dependency>
 			<dependency>
 				<groupId>org.springframework.retry</groupId>
 				<artifactId>spring-retry</artifactId>

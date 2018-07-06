@@ -44,6 +44,8 @@ public class MetawriteConsumer {
 		String malfil = instance.getInstance().getMetaLogic();
 		Object data = instance.getInstance().getData().getAny();
 
+		log.info(String.format("brevmal:%s, malfil:%s", brevmal,malfil));
+
 		UpdateDocReturn loadInArchive = client.getClient(env).mwLoadInArchive(malfil, brevmal, EMPTY_STRING, new MWLoadInArchive.Data().withAny(data), null, instanceId, leaseId);
 		Integer jobID = loadInArchive.getJobID();
 		Integer docID = loadInArchive.getDocID();

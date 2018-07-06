@@ -5,6 +5,7 @@ import no.nav.ezbrev.domain.to.Bestill;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.RedigerDokumentResponse;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserIkkeredigerbartDokumentDokumentErRedigerbart;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserIkkeredigerbartDokumentDokumentErVedlegg;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserRedigerbartDokumentDokumentErVedlegg;
@@ -15,6 +16,8 @@ import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserIkkere
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserRedigerbartDokumentRequest;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserRedigerbartDokumentResponse;
 import org.springframework.http.HttpStatus;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Component;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -68,14 +71,25 @@ public class DokprodConsumer {
             } else {
                 log.info("finalize document");
                 metawriteConsumer.finalizeMetaforceDocument(env, redigerbartDokumentResponse.getMetaforceURI());
-                return hentDokumentConsumer.getDokument(redigerbartDokumentResponse.getJournalpostId(),
-                        redigerbartDokumentResponse.getDokumentId(),env);
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+                return hentRedigerbartDokument(redigerbartDokumentResponse,env);
             }
         } else {
             ProduserIkkeredigerbartDokumentResponse ikkeredigerbartDokumentResponse = bestillIkkeRedigertbart(env, bestill);
             return hentDokumentConsumer.getDokument(ikkeredigerbartDokumentResponse.getJournalpostId(),
                     ikkeredigerbartDokumentResponse.getDokumentId(),env);
         }
+    }
+
+    @Retryable(include = Exception.class, maxAttempts = 3, backoff = @Backoff(delay = 500, multiplier = 1))
+    private BestillResponse hentRedigerbartDokument (ProduserRedigerbartDokumentResponse redigerbartDokumentResponse, String env) throws EzbrevFunctionalException, EzbrevTechnicalException {
+        log.info("Trying");
+        return hentDokumentConsumer.getDokument(redigerbartDokumentResponse.getJournalpostId(),
+                redigerbartDokumentResponse.getDokumentId(),env);
     }
 
     private ProduserIkkeredigerbartDokumentResponse bestillIkkeRedigertbart(String env, Bestill bestill)
