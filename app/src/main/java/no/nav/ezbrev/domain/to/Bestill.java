@@ -14,11 +14,9 @@ public class Bestill {
 
 	private String brevmal;
 	private String xml;
-	private boolean brevmalIsRedigerbar;
 
 	private boolean rediger;
 
-	// vedlegg
 	private String journalpostId;
 
 	@Override

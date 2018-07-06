@@ -48,7 +48,6 @@ public class BestillController {
                 .xml(brevdataRepository.findById((long) 71).get().getXmlInnhold())
                 .brevmal("000029")
                 .rediger(false)
-                .brevmalIsRedigerbar(false)
                 .build();
         return dokprodConsumer.bestill("t5",b);
     }
@@ -60,7 +59,6 @@ public class BestillController {
                 .xml(brevdataRepository.findById((long) 4).get().getXmlInnhold())
                 .brevmal("000064")
                 .rediger(true)
-                .brevmalIsRedigerbar(true)
                 .build();
         return dokprodConsumer.bestill("t5",b);
     }

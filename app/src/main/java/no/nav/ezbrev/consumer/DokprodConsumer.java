@@ -1,39 +1,32 @@
 package no.nav.ezbrev.consumer;
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.Service.fasit.DokprodVersion;
+import no.nav.ezbrev.domain.to.Bestill;
+import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.*;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserRedigerbartDokumentResponse;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserIkkeredigerbartDokumentDokumentErRedigerbart;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserIkkeredigerbartDokumentDokumentErVedlegg;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserRedigerbartDokumentDokumentErVedlegg;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserRedigerbartDokumentDokumentIkkeRedigerbart;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.informasjon.*;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserIkkeredigerbartDokumentRequest;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserIkkeredigerbartDokumentResponse;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserRedigerbartDokumentRequest;
-import no.nav.tjeneste.virksomhet.journal.v2.HentDokument;
-import org.apache.cxf.endpoint.Client;
-import org.apache.cxf.frontend.ClientProxy;
-import org.springframework.core.io.ClassPathResource;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserRedigerbartDokumentResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-
-import no.nav.ezbrev.domain.to.BestillResponse;
-
-import no.nav.ezbrev.domain.to.Bestill;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
 import javax.inject.Inject;
-import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.ws.BindingProvider;
 import java.io.IOException;
 import java.io.StringReader;
-import java.util.regex.Pattern;
 
 @Slf4j
 @Component
@@ -47,11 +40,6 @@ public class DokprodConsumer {
     public static final String LANDKODE = "NO";
     public static final String POSTNUMMER = "0123";
 
-    private static final Pattern PATTERN = Pattern.compile(".+\".*leaseid=(.+?)[ \"].*");
-
-    @Inject
-    private FasitConsumer fasitConsumer;
-
     @Inject
     private DokprodV2Client dokprodV2Client;
 
@@ -61,19 +49,21 @@ public class DokprodConsumer {
     @Inject
     private MetawriteConsumer metawriteConsumer;
 
+    @Inject
+    private DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
+
     public DokprodConsumer() {
     }
 
     public BestillResponse bestill(String env, Bestill bestill)
             throws EzbrevFunctionalException, EzbrevTechnicalException {
-        System.out.println(bestill);
-        if (bestill.isBrevmalIsRedigerbar()){ //&& bestill.getBrevmal().endsWith("r")){
+        if (dokumentkatalogAdmin.getDokumenttypeInfo(bestill.getBrevmal()).getRedigerbarMalId() != null){
             ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env,bestill);
             if (bestill.isRediger()){
                 return BestillResponse.builder()
                         .journalpostId(redigerbartDokumentResponse.getJournalpostId())
                         .dokumentInfoId(redigerbartDokumentResponse.getDokumentId())
-                        .metawriteUri(fixURI(redigerbartDokumentResponse.getMetaforceURI()))
+                        .metawriteUri(fixURI(redigerbartDokumentResponse.getMetaforceURI(),env))
                         .build();
             } else {
                 log.info("finalize document");
@@ -155,10 +145,10 @@ public class DokprodConsumer {
         }
     }
 
-    private String fixURI(String uri){
+    private String fixURI(String uri, String env){
         uri = uri.replace("\\","");
         uri = uri.replace("\"","");
-        return uri + " ConfigSuffix=t5";
+        return String.format("%s ConfigSuffix=%s", uri, env);
     }
 
     private static Dokumentbestillingsinformasjon createBestillingsInformasjon(Aktoer aktoer, String dokumentTypeId, boolean ferdigstillForsendelse) {
