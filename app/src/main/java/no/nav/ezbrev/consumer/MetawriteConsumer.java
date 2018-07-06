@@ -1,5 +1,6 @@
 package no.nav.ezbrev.consumer;
 
+import lombok.extern.slf4j.Slf4j;
 import org.datacontract.schemas._2004._07.metaforce_common.InitInstanceReturn;
 import org.datacontract.schemas._2004._07.metaforce_common.InstanceReturn;
 import org.datacontract.schemas._2004._07.metaforce_common.InstanceStatus;
@@ -16,6 +17,7 @@ import java.util.regex.Pattern;
 /**
  * @author Andreas Skomedal, Visma Consulting.
  */
+@Slf4j
 @Component
 public class MetawriteConsumer {
 
@@ -31,6 +33,8 @@ public class MetawriteConsumer {
 
 	public void finalizeMetaforceDocument(String env, String url) {
 		String leaseId = mapLeaseUrlToId(url);
+
+		log.info(String.format("Finalize document with id %s", leaseId));
 
 		InitInstanceReturn leasedInstanceInfo = client.getClient(env).mwGetLeasedInstanceInfo(leaseId);
 		Integer instanceId = leasedInstanceInfo.getInstanceId();

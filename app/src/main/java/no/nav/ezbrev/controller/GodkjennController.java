@@ -10,6 +10,7 @@ import no.nav.ezbrev.domain.objects.Dokumentvariant;
 import no.nav.ezbrev.domain.objects.FilInfo;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.Godkjenn;
+import no.nav.ezbrev.domain.to.GodkjennResponse;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.pdf.PdfService;
@@ -49,7 +50,8 @@ public class GodkjennController {
     FilinfoRepository filinfoRepository;
 
     @PostMapping(value = "/brevdata/godkjenn")
-    public @ResponseBody String godkjenn(@RequestBody Godkjenn godkjenn) throws EzbrevFunctionalException, EzbrevTechnicalException {
+    public @ResponseBody
+    GodkjennResponse godkjenn(@RequestBody Godkjenn godkjenn) throws EzbrevFunctionalException, EzbrevTechnicalException {
         MDC.put(Constants.USER_ID, "Halvor");
 
         assertGodkjenHasNecessaryAttributes(godkjenn);
@@ -62,7 +64,7 @@ public class GodkjennController {
 
         godkjennService.godkjennBrevdata(godkjenn);
 
-        return "Brevdata godkjent";
+        return GodkjennResponse.builder().message("Brevdata godkjent").build();
     }
 
     @GetMapping(value = "/brevdata/hentLastGodkjent/{brevdataId}")
