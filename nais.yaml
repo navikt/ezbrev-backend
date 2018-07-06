@@ -64,7 +64,19 @@ fasitResources:
     propertyMap:
       keystore: SRVEZBREVCERT_KEYSTORE
       keystorealias: SRVEZBREVCERT_KEYSTOREALIAS
-      password: SRVEZBREVCERT_PASSWORD
+      password:
+  - alias: ldap
+    resourceType: ldap
+    propertyMap:
+      url: ldap_url
+      username: ldap_username
+      password: ldap_password
+      domain: ldap_domain
+      baseDn: ldap_basedn
+      userBaseDn: ldap_user_basedn
+      serviceuserBaseDn: ldap_serviceuser_basedn
+  - alias: ezbrevsecurityprops
+    resourceType: applicationproperties
   exposed:
   - alias: ezbrev_v4_test_endpoint
     resourceType: restservice

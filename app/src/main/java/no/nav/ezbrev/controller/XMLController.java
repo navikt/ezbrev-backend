@@ -16,10 +16,9 @@ import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
 
 import javax.inject.Inject;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+
 
 @RestController
 @RequestMapping("rest")
@@ -36,6 +35,7 @@ public class XMLController {
 
     @GetMapping(value ="/brevdatatest")
     public @ResponseBody Brevdata brevdatatest(){
+        log.error("yoooooooooooooooooooooooooooo");
         return brevdataRepository.findBrevdataByBrevdataId((long) 1);
     }
 

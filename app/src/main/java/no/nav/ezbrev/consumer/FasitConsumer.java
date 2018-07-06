@@ -127,7 +127,7 @@ public class FasitConsumer {
 	}
 
 	private Credential map(FasitClient.Credential credential, FasitClient.Certificate certificate, Environment env) {
-		return Credential.CredentialBuilder.with()
+		return Credential.builder()
 				.username(credential.getUser())
 				.password(credential.getPwd())
 				.name(certificate.getName())
