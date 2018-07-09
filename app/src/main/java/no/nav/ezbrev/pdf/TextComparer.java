@@ -45,9 +45,9 @@ public class TextComparer {
 		Patch<String> diff = DiffUtils.diff(originalList, compareToList);
 		List<String> unifiedDiff = unifiedDiff(originalList, diff);
 
-		return new Diff()
-				.withTextErrorCount(diff.getDeltas().size())
-				.withUnifiedDiff(unifiedDiff);
+		return Diff.builder().textErrorCount(diff.getDeltas().size())
+				.unifiedDiff(unifiedDiff)
+				.build();
 	}
 
 	public Diff diff(byte[] original, byte[] compareTo) {

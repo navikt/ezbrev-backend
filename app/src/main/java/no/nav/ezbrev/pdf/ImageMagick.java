@@ -6,7 +6,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 
+import javax.imageio.ImageIO;
 import javax.inject.Inject;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -74,10 +77,13 @@ public class ImageMagick {
 			}
 			errorCount += errorCallback.getImageMagickErrorCount();
 		}
-		return new Diff()
-				.withPngDiffs(pngDiffs)
-				.withPngErrorCount(errorCount);
+		return Diff.builder()
+				.pngDiffs(pngDiffs)
+				.pngErrorCount(errorCount)
+				.build();
 	}
+
+
 
 	/**
 	 * Convenience overload for {@link #compareImages(List, List)}

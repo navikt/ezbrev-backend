@@ -1,5 +1,8 @@
 package no.nav.ezbrev.pdf;
 
+import lombok.Builder;
+import lombok.Data;
+
 import java.util.List;
 
 /**
@@ -7,35 +10,18 @@ import java.util.List;
  *
  * @author Andreas Berg Skomedal, Visma Consulting.
  */
+@Builder
+@Data
 public class Diff {
 
 	private List<String> unifiedDiff;
 	private List<byte[]> pngDiffs;
+	private int pngSize;
 	/**
 	 * At png quality 200, all pixels can be off in a 500+ page document to overflow the int
 	 */
 	private Integer pngErrorCount;
 	private Integer textErrorCount;
-
-	public Diff withTextErrorCount(Integer textErrorCount) {
-		this.textErrorCount = textErrorCount;
-		return this;
-	}
-
-	public Diff withUnifiedDiff(List<String> unifiedDiff) {
-		this.unifiedDiff = unifiedDiff;
-		return this;
-	}
-
-	public Diff withPngErrorCount(Integer pngErrorCount) {
-		this.pngErrorCount = pngErrorCount;
-		return this;
-	}
-
-	public Diff withPngDiffs(List<byte[]> pngDiff) {
-		this.pngDiffs = pngDiff;
-		return this;
-	}
 
 	/**
 	 * Merge non-null fields from other diff
@@ -59,19 +45,4 @@ public class Diff {
 		return this;
 	}
 
-	public Integer getTextErrorCount() {
-		return textErrorCount;
-	}
-
-	public List<String> getUnifiedDiff() {
-		return unifiedDiff;
-	}
-
-	public Integer getPngErrorCount() {
-		return pngErrorCount;
-	}
-
-	public List<byte[]> getPngDiffs() {
-		return pngDiffs;
-	}
 }
