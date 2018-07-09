@@ -1,17 +1,19 @@
-package no.nav.ezbrev.pdf;
+package no.nav.ezbrev.pdf.service;
 
 import com.google.common.collect.Lists;
 import no.nav.ezbrev.domain.objects.Mask;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.pdf.*;
+import no.nav.ezbrev.pdf.converter.GhostScript;
+import no.nav.ezbrev.pdf.pngdiff.ImageMagick;
+import no.nav.ezbrev.pdf.textdiff.TextComparer;
+import no.nav.ezbrev.pdf.to.Diff;
+import no.nav.ezbrev.util.ShellUtils;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
 //import no.nav.brevogarkiv.ezbrev.domain.object.Mask;
 //import no.nav.brevogarkiv.ezbrev.service.pdf.pngdiff.ImageMagick;
 //import no.nav.brevogarkiv.ezbrev.service.pdf.textdiff.TextComparer;
 //import no.nav.brevogarkiv.ezbrev.service.pdf.to.Diff;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.imageio.ImageIO;
 import javax.inject.Inject;

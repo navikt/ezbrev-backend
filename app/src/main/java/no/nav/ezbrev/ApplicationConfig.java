@@ -8,6 +8,7 @@ import no.nav.ezbrev.metrics.DokTimedAspect;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.retry.annotation.EnableRetry;
 
 /**
  * @author Ugur Alpay Cenar, Visma Consulting.
@@ -19,6 +20,7 @@ import org.springframework.context.annotation.Configuration;
 })
 
 @Configuration
+@EnableRetry
 public class ApplicationConfig {
 	@Bean
 	public DokTimedAspect timedAspect(MeterRegistry meterRegistry) {

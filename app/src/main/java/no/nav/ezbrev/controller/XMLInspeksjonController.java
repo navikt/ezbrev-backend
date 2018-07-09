@@ -15,7 +15,7 @@ import javax.inject.Inject;
 
 @RestController
 @RequestMapping("/rest/inspect")
-public class XMLInspeksjon {
+public class XMLInspeksjonController {
     @Inject
     private BestillingXmlDelegatorService bestillingXmlDelegatorService;
 

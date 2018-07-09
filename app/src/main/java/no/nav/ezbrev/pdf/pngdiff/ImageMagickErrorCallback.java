@@ -1,5 +1,7 @@
-package no.nav.ezbrev.pdf;
+package no.nav.ezbrev.pdf.pngdiff;
 
+
+import no.nav.ezbrev.util.ErrorCallback;
 
 /**
  * @author Andreas Berg Skomedal, Visma Consulting.

@@ -1,7 +1,7 @@
 package no.nav.ezbrev.config;
 
-import no.nav.ezbrev.Service.GodkjennService;
-import no.nav.ezbrev.Service.XMLTransformerService;
+import no.nav.ezbrev.service.GodkjennService;
+import no.nav.ezbrev.service.XMLTransformerService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

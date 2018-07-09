@@ -1,10 +1,12 @@
-package no.nav.ezbrev.pdf;
+package no.nav.ezbrev.pdf.textdiff;
 
 
 import com.google.common.base.Splitter;
 import com.google.common.io.CharStreams;
 import difflib.DiffUtils;
 import difflib.Patch;
+import no.nav.ezbrev.pdf.PdfConstants;
+import no.nav.ezbrev.pdf.to.Diff;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
 import org.apache.pdfbox.lucene.LucenePDFDocument;
@@ -45,9 +47,9 @@ public class TextComparer {
 		Patch<String> diff = DiffUtils.diff(originalList, compareToList);
 		List<String> unifiedDiff = unifiedDiff(originalList, diff);
 
-		return new Diff()
-				.withTextErrorCount(diff.getDeltas().size())
-				.withUnifiedDiff(unifiedDiff);
+		return Diff.builder().textErrorCount(diff.getDeltas().size())
+				.unifiedDiff(unifiedDiff)
+				.build();
 	}
 
 	public Diff diff(byte[] original, byte[] compareTo) {

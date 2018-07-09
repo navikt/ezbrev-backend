@@ -1,6 +1,6 @@
 package no.nav.ezbrev.consumer;
 
-import no.nav.ezbrev.Service.fasit.DokprodVersion;
+import no.nav.ezbrev.service.fasit.DokprodVersion;
 import no.nav.modig.security.ws.SystemSAMLOutInterceptor;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.DokumentproduksjonV2;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.DokumentproduksjonV2_Service;
