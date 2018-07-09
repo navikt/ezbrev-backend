@@ -3,7 +3,7 @@ package no.nav.ezbrev.controller;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import no.nav.ezbrev.Service.XMLTransformerService;
+import no.nav.ezbrev.service.XMLTransformerService;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 

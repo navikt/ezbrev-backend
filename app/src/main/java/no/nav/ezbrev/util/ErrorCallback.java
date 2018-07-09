@@ -1,4 +1,4 @@
-package no.nav.ezbrev.pdf;
+package no.nav.ezbrev.util;
 
 /**
  * Callback for errors given when executing shell commands.

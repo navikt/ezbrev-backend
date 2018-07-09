@@ -1,4 +1,4 @@
-package no.nav.ezbrev.Service;
+package no.nav.ezbrev.service;
 
 import com.ctc.wstx.stax.WstxEventFactory;
 import com.ctc.wstx.stax.WstxInputFactory;

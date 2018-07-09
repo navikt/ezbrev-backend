@@ -1,7 +1,7 @@
 package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.Service.GodkjennService;
+import no.nav.ezbrev.service.GodkjennService;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
@@ -13,7 +13,7 @@ import no.nav.ezbrev.domain.to.Godkjenn;
 import no.nav.ezbrev.domain.to.GodkjennResponse;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
-import no.nav.ezbrev.pdf.PdfService;
+import no.nav.ezbrev.pdf.service.PdfService;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;

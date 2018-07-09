@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Sql Service aimed at Joark
+ * Sql service aimed at Joark
  *
  * @author Andreas Skomedal, Visma Consulting.
  */

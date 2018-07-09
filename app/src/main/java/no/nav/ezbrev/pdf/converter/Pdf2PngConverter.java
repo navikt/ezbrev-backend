@@ -1,4 +1,4 @@
-package no.nav.ezbrev.pdf;
+package no.nav.ezbrev.pdf.converter;
 
 
 import java.util.List;

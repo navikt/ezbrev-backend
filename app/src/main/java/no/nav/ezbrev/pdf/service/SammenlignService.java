@@ -1,4 +1,4 @@
-package no.nav.ezbrev.pdf;
+package no.nav.ezbrev.pdf.service;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
@@ -6,6 +6,7 @@ import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.to.Sammenlign;
 import no.nav.ezbrev.domain.to.SammenlignReply;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.pdf.to.Diff;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.MaskRepository;
 import org.springframework.stereotype.Component;

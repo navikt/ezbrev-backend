@@ -1,4 +1,4 @@
-package no.nav.ezbrev.Service.fasit;
+package no.nav.ezbrev.service.fasit;
 
 /**
  * @author Andreas Skomedal, Visma Consulting.
