@@ -63,8 +63,6 @@ public class SammenlignController {
 
         SammenlignReply sp = sammenlignService.sammenlign(response.getDocument(), sammenlign);
 
-        log.info(sp.getPercentage().toString());
-
         return sp;
     }
 
@@ -79,9 +77,10 @@ public class SammenlignController {
     }
 
     @PostMapping(value = "/sammenligndataliste/{env}")
-    public List<SammenlignReply> sammenlignDataliste(@PathVariable("env") String env,
+    public List<RegtestTo> sammenlignDataliste(@PathVariable("env") String env,
                                                      @Valid @RequestBody SammenlignListe list)
             throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+        List<RegtestTo> regtestTos = new ArrayList<>();
         for (int i = 0; i<list.getDataList().length; i++){
             Long brevdataId = list.getDataList()[i];
             String brevmal = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdataRepository
@@ -98,9 +97,13 @@ public class SammenlignController {
                     .env(env)
                     .build();
             SammenlignReply sp = sammenlign(sammenlign);
-            log.info(brevmal);
+            regtestTos.add(RegtestTo.builder()
+                    .brevdataId(brevdataId)
+                    .brevmal(bestill.getBrevmal())
+                    .percentage(sp.getPercentage())
+                    .build());
         }
-        return null;
+        return regtestTos;
     }
 
     JpDokId bestillUtenDokument(String env, Bestill bestill) throws EzbrevFunctionalException, EzbrevTechnicalException {

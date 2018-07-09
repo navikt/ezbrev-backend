@@ -16,5 +16,5 @@ public class SammenlignReply {
 	private String godkjentDato;
 	private Integer errors;
 	private Integer textErrorCount;
-	private Integer percentage;
+	private double percentage;
 }

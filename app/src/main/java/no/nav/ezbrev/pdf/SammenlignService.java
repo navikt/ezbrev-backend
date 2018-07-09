@@ -1,5 +1,6 @@
 package no.nav.ezbrev.pdf;
 
+import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.to.Sammenlign;
@@ -19,6 +20,7 @@ import java.util.List;
 /**
  * @author Andreas Skomedal, Visma Consulting.
  */
+@Slf4j
 @Component
 public class SammenlignService {
 
@@ -57,12 +59,14 @@ public class SammenlignService {
             pngSize += pageSize(diff.getPngDiffs().get(i));
         }
 
+        log.info(diff.getPngErrorCount().toString());
+
 		return SammenlignReply.builder()
                 .sider(diff.getPngDiffs())
                 .unifiedDiff(diff.getUnifiedDiff())
                 .errors(diff.getPngErrorCount())
                 .textErrorCount(diff.getTextErrorCount())
-                .percentage(diff.getPngErrorCount()/pngSize)
+                .percentage(100-diff.getPngErrorCount()*100.0/pngSize)
                 .build();
 
         //sp.setGodkjentMalversjon(dv.getGodkjentMalversjon());
@@ -82,12 +86,10 @@ public class SammenlignService {
 		 */
 	}
 
-
     private int pageSize(byte[] page) throws IOException {
         BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
         int width = imagePage.getWidth();
         int height = imagePage.getHeight();
         return width*height;
     }
-
 }
