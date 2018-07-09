@@ -9,7 +9,10 @@ import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.MaskRepository;
 import org.springframework.stereotype.Component;
 
+import javax.imageio.ImageIO;
 import javax.inject.Inject;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.List;
 
@@ -49,11 +52,17 @@ public class SammenlignService {
                 maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
 				.merge(pdfService.comparePdfText(godkjentPdf, dokument));
 
-		return SammenlignReply.builder().ny(ny).godkjent(godkjent)
+		int pngSize = 0;
+		for(int i = 0; i<diff.getPngDiffs().size(); i++){
+            pngSize += pageSize(diff.getPngDiffs().get(i));
+        }
+
+		return SammenlignReply.builder()
                 .sider(diff.getPngDiffs())
                 .unifiedDiff(diff.getUnifiedDiff())
                 .errors(diff.getPngErrorCount())
                 .textErrorCount(diff.getTextErrorCount())
+                .percentage(diff.getPngErrorCount()/pngSize)
                 .build();
 
         //sp.setGodkjentMalversjon(dv.getGodkjentMalversjon());
@@ -72,4 +81,13 @@ public class SammenlignService {
                 .build();
 		 */
 	}
+
+
+    private int pageSize(byte[] page) throws IOException {
+        BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
+        int width = imagePage.getWidth();
+        int height = imagePage.getHeight();
+        return width*height;
+    }
+
 }
