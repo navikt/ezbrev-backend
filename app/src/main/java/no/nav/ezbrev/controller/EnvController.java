@@ -1,6 +1,7 @@
 package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.Service.fasit.DokkatVersion;
 import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
 import no.nav.ezbrev.consumer.FasitConsumer;
 import no.nav.ezbrev.domain.to.DokumenttypeInfoTo;
@@ -28,8 +29,6 @@ import java.util.List;
 public class EnvController {
 
 	public static final String GET_ENVS_URL = "https://vera.adeo.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=dokkat";
-	public static final String DOKKAT_URL_START = "https://app-";
-	public static final String DOKKAT_URL_END = ".adeo.no/dokkat/rest/dokumenttypeinfo/v4";
 
 	@Inject
 	private DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
@@ -42,7 +41,6 @@ public class EnvController {
 
 	@Inject
 	private FasitConsumer fasitConsumer;
-
 
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}")
 	public @ResponseBody
@@ -60,9 +58,8 @@ public class EnvController {
 
 	@GetMapping(value ="/{env}/dokumenttypeinfo")
 	public @ResponseBody List<InfoFrontend> getBrevpakker(@PathVariable("env") String env) {
-		String DOKKAT_URL = DOKKAT_URL_START + "t8" + DOKKAT_URL_END;
-		//log.info(fasitConsumer.getDokumentproduksjonInfoV1Url(env));
-		List<DokkatTo> dokumentTypeInfo = Arrays.asList(restTemplate.getForObject(DOKKAT_URL, DokkatTo[].class));
+		log.info(fasitConsumer.getDokkatRest(env, DokkatVersion.V4));
+		List<DokkatTo> dokumentTypeInfo = Arrays.asList(restTemplate.getForObject(fasitConsumer.getDokkatRest(env, DokkatVersion.V4), DokkatTo[].class));
 		ArrayList<InfoFrontend> relevantAttributes = new ArrayList<>();
 		dokumentTypeInfo.stream().filter(x -> x.getDokumentProduksjonsInfo()!=null).forEach(x-> {
 			x.setInfoFrontend();
@@ -95,9 +92,4 @@ public class EnvController {
 		Collections.sort(maler, Collections.reverseOrder());
 		return maler;
 	}*/
-
-
-
-
-
 }

@@ -77,6 +77,8 @@ public class FasitConsumer {
 				return client.getApplication(env, "dokkat").getRestservice("DokumenttypeInfo_v2");
 			case V3:
 				return client.getApplication(env, "dokkat").getRestservice("DokumenttypeInfo_v3");
+			case V4:
+				return client.getApplication(env, "dokkat").getRestservice("DokumenttypeInfo_v4");
 			default:
 				throw new IllegalStateException("impossible");
 		}

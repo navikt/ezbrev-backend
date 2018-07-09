@@ -75,6 +75,11 @@
 			<artifactId>dokkat-api</artifactId>
 		</dependency>
 
+        <dependency>
+            <groupId>no.nav.tjenester.metaforce</groupId>
+            <artifactId>metaforce-metawrite-service-tjenestespesifikasjon</artifactId>
+        </dependency>
+
 		<!--Spring retry-->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
