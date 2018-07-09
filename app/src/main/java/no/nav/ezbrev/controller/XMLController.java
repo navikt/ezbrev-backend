@@ -6,6 +6,7 @@ import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Brevpakke;
 import no.nav.ezbrev.domain.objects.Dokumentmal;
+import no.nav.ezbrev.domain.to.Brevmals;
 import no.nav.ezbrev.domain.to.LagreNyBrevdataFormat;
 import no.nav.ezbrev.domain.to.UpdateBrevdataFormat;
 import no.nav.ezbrev.repository.BrevdataRepository;
@@ -45,24 +46,41 @@ public class XMLController {
         return brevdataRepository.findBrevdataByBrevdataId(brevdataID);
     }
 
+    @PostMapping(value = "/{brevpakke}/getBrevdatasByDokumentmalIds") public @ResponseBody ArrayList<Brevdata> getBrevdatasByDokumentmals(@PathVariable("brevpakke") String brevpakkeNavn, @RequestBody Brevmals brevmals) {
+        List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
+        List<Dokumentmal> dokumentmaler = new ArrayList<>();
+        brevmals.getBrevmalIds().forEach(brevmal -> dokumentmaler.addAll(getDokumentmalsByBrevpakkelist(brevmal, brevpakker)));
+        ArrayList<Brevdata> brevdata = new ArrayList<>();
+        dokumentmaler.forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
+        brevdata.forEach(x -> {
+            x.setXmlInnhold(null);
+        });
+        return brevdata;
+    }
+
     @GetMapping(value ="/{brevpakke}/{mal}/brevdata")
     public @ResponseBody
-    List<Brevdata> getAllLogiskeIDer(@PathVariable("mal") String mal, @PathVariable("brevpakke") String brevpakke) {
-        List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakke);
-        List<Dokumentmal> dokumentmaler = new ArrayList<>();
-        brevpakker.stream().forEach(x -> {
-            Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumenttypeIdAndBrevpakke(mal, x);
-            if (dokumentmal != null) {
-                dokumentmaler.add(dokumentmal);
-            }
-        });
+    List<Brevdata> getAllLogiskeIDer(@PathVariable("mal") String mal, @PathVariable("brevpakke") String brevpakkeNavn) {
+        List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
+        List<Dokumentmal> dokumentmaler = getDokumentmalsByBrevpakkelist(mal, brevpakker);
         List<Brevdata> brevdata = new ArrayList<>();
-        dokumentmaler.forEach(x -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(x)));
+        dokumentmaler.forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
         brevdata.forEach(x -> {
             x.setDokumentmal(null);
             x.setXmlInnhold(null);
         });
         return brevdata;
+    }
+
+    private List<Dokumentmal> getDokumentmalsByBrevpakkelist(@PathVariable("mal") String mal, List<Brevpakke> brevpakker) {
+        List<Dokumentmal> dokumentmaler = new ArrayList<>();
+        brevpakker.stream().forEach(brevpakke -> {
+            Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumenttypeIdAndBrevpakke(mal, brevpakke);
+            if (dokumentmal != null) {
+                dokumentmaler.add(dokumentmal);
+            }
+        });
+        return dokumentmaler;
     }
 
     @PostMapping(value ="/postbrevdata")

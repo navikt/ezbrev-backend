@@ -70,6 +70,8 @@ public class EnvController {
 		});
 		return relevantAttributes;
 	}
+
+
 	/*
 	// muligens unødvendig. kall tli ezbrevdatabasen
 	@GetMapping(value ="/{brevpakke}/leveranser") public @ResponseBody
