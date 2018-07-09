@@ -1,4 +1,4 @@
-package no.nav.ezbrev.Service;
+package no.nav.ezbrev.service;
 
 import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
@@ -10,7 +10,6 @@ import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
-import org.hibernate.Hibernate;
 import org.slf4j.MDC;
 import org.springframework.util.Assert;
 

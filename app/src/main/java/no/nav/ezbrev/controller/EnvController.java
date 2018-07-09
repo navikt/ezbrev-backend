@@ -1,7 +1,7 @@
 package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.Service.fasit.DokkatVersion;
+import no.nav.ezbrev.service.fasit.DokkatVersion;
 import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
 import no.nav.ezbrev.consumer.FasitConsumer;
 import no.nav.ezbrev.domain.to.DokumenttypeInfoTo;

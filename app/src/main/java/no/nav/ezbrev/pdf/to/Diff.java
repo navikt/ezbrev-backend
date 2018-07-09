@@ -1,4 +1,4 @@
-package no.nav.ezbrev.pdf;
+package no.nav.ezbrev.pdf.to;
 
 import lombok.Builder;
 import lombok.Data;

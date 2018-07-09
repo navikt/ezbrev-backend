@@ -1,9 +1,9 @@
 package no.nav.ezbrev.consumer;
 
 import no.nav.brevogarkiv.common.fasit.FasitClient;
-import no.nav.ezbrev.Service.fasit.DokkatVersion;
-import no.nav.ezbrev.Service.fasit.DokprodVersion;
-import no.nav.ezbrev.Service.fasit.to.Credential;
+import no.nav.ezbrev.service.fasit.DokkatVersion;
+import no.nav.ezbrev.service.fasit.DokprodVersion;
+import no.nav.ezbrev.service.fasit.to.Credential;
 import no.nav.ezbrev.util.Environment;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;

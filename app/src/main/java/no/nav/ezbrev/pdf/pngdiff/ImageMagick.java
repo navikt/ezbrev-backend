@@ -1,15 +1,14 @@
-package no.nav.ezbrev.pdf;
+package no.nav.ezbrev.pdf.pngdiff;
 
 import com.google.common.collect.Lists;
+import no.nav.ezbrev.util.ShellUtils;
+import no.nav.ezbrev.pdf.to.Diff;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 
-import javax.imageio.ImageIO;
 import javax.inject.Inject;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

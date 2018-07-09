@@ -1,9 +1,8 @@
-package no.nav.ezbrev.pdf;
+package no.nav.ezbrev.pdf.converter;
 
 import com.google.common.collect.Lists;
+import no.nav.ezbrev.util.ShellUtils;
 import org.apache.commons.exec.OS;
-import org.springframework.beans.factory.InitializingBean;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 import javax.inject.Inject;

@@ -1,10 +1,12 @@
-package no.nav.ezbrev.pdf;
+package no.nav.ezbrev.pdf.textdiff;
 
 
 import com.google.common.base.Splitter;
 import com.google.common.io.CharStreams;
 import difflib.DiffUtils;
 import difflib.Patch;
+import no.nav.ezbrev.pdf.PdfConstants;
+import no.nav.ezbrev.pdf.to.Diff;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
 import org.apache.pdfbox.lucene.LucenePDFDocument;
