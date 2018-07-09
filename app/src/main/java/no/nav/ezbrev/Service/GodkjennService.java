@@ -15,9 +15,11 @@ import org.slf4j.MDC;
 import org.springframework.util.Assert;
 
 import javax.inject.Inject;
+import javax.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Transactional
 public class GodkjennService {
 
     @Inject
