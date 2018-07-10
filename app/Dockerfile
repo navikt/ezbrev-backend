@@ -1,10 +1,10 @@
 FROM navikt/java:8
 
-RUN apk add --no-cache curl
-
-RUN apk add --no-cache imagemagick
+RUN apk add --no-cache curl tar file xz-utils build-essential
 
 RUN apk add --no-cache ghostscript
+
+RUN apk add --no-cache imagemagick
 
 COPY app/target/app.jar /app/app.jar
 
