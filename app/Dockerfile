@@ -1,8 +1,8 @@
 FROM navikt/java:8
 
-RUN apk add --no-cache curl tar file xz-utils build-essential
-
 RUN apk add --no-cache ghostscript
+
+RUN apk add --no-cache curl tar file xz-utils build-essential
 
 RUN apk add --no-cache imagemagick
 
