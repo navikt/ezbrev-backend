@@ -1,5 +1,6 @@
-package no.nav.ezbrev.pdf;
+package no.nav.ezbrev.pdf.service;
 
+import no.nav.ezbrev.pdf.service.PdfService;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.slf4j.Logger;
@@ -13,7 +14,7 @@ import java.io.IOException;
 import static java.lang.Integer.parseInt;
 
 /**
- * Service that exposes PDF operations
+ * service that exposes PDF operations
  *
  * @author Andreas Skomedal, Visma Consulting.
  */

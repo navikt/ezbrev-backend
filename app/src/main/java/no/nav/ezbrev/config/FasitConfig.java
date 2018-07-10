@@ -2,7 +2,7 @@ package no.nav.ezbrev.config;
 
 import no.nav.brevogarkiv.common.fasit.FasitClient;
 import no.nav.brevogarkiv.common.fasit.FasitUtils;
-import no.nav.ezbrev.Service.fasit.to.Credential;
+import no.nav.ezbrev.service.fasit.to.Credential;
 import no.nav.ezbrev.consumer.DokprodV2Client;
 import no.nav.ezbrev.consumer.FasitConsumer;
 import no.nav.ezbrev.consumer.MetawriteClient;

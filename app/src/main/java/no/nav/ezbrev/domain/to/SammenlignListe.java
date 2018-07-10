@@ -13,4 +13,5 @@ import java.util.List;
 @AllArgsConstructor
 public class SammenlignListe {
     private List<Sammenlign> sammenlignList;
+    private Long[] dataList;
 }
