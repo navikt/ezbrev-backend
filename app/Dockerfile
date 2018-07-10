@@ -1,19 +1,7 @@
 FROM navikt/java:8
 
 RUN apk upgrade --update && \
-   apk add bash curl git mercurial subversion bzr ca-certificates
-
-RUN curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
-
-RUN apk add --update curl
-
-RUN apk add --update tar
-
-RUN apk add --no-cache file
-
-RUN apk add --no-cache xz-utils
-
-RUN apk add --no-cache build-essential
+   apk add bash curl tar file xz-utils build-essential
 
 RUN \
 curl -sfLO http://www.imagemagick.org/download/ImageMagick-6.9.0-4.tar.gz && \
