@@ -1,10 +1,8 @@
 FROM navikt/java:8
 
-RUN apk add --no-cache curl
+RUN apk add --update curl
 
-RUN apk add --no-cache curl
-
-RUN apk add --no-cache tar
+RUN apk add --update tar
 
 RUN apk add --no-cache file
 
