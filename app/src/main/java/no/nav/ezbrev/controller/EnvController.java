@@ -8,6 +8,7 @@ import no.nav.ezbrev.consumer.FasitConsumer;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
@@ -67,8 +68,12 @@ public class EnvController {
 	}
 
     @GetMapping(value ="/brevpakkeversjon/{brevpakke}/{env}")
-    public @ResponseBody String getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke, @PathVariable("env") String env){
+    public @ResponseBody String getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke, @PathVariable("env") String env)
+            throws EzbrevFunctionalException {
         List<BrevpakkeVersion> version = Arrays.asList(restTemplate.getForObject(String.format(VERA_VERSION_URL,brevpakke,env), BrevpakkeVersion[].class));
+        if(version.size() == 0){
+            throw new EzbrevFunctionalException("No brevpakkeversjon found", null, "Could not find the given brevpakke", HttpStatus.BAD_REQUEST);
+        }
         return version.get(0).getVersion();
     }
 
