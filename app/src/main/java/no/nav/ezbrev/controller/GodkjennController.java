@@ -1,8 +1,7 @@
 package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.Service.GodkjennService;
-import no.nav.ezbrev.domain.to.DokumentTo;
+import no.nav.ezbrev.service.GodkjennService;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
@@ -11,9 +10,10 @@ import no.nav.ezbrev.domain.objects.Dokumentvariant;
 import no.nav.ezbrev.domain.objects.FilInfo;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.Godkjenn;
+import no.nav.ezbrev.domain.to.GodkjennResponse;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
-import no.nav.ezbrev.pdf.PdfService;
+import no.nav.ezbrev.pdf.service.PdfService;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
@@ -50,7 +50,8 @@ public class GodkjennController {
     FilinfoRepository filinfoRepository;
 
     @PostMapping(value = "/brevdata/godkjenn")
-    public @ResponseBody String godkjen(@RequestBody Godkjenn godkjenn) throws EzbrevFunctionalException, EzbrevTechnicalException {
+    public @ResponseBody
+    GodkjennResponse godkjenn(@RequestBody Godkjenn godkjenn) throws EzbrevFunctionalException, EzbrevTechnicalException {
         MDC.put(Constants.USER_ID, "Halvor");
 
         assertGodkjenHasNecessaryAttributes(godkjenn);
@@ -63,11 +64,11 @@ public class GodkjennController {
 
         godkjennService.godkjennBrevdata(godkjenn);
 
-        return "Brevdata godkjent";
+        return GodkjennResponse.builder().message("Brevdata godkjent").build();
     }
 
     @GetMapping(value = "/brevdata/hentLastGodkjent/{brevdataId}")
-    public List<byte[]> hentLastGodkjent(@PathVariable(value = "brevdataId") Long brevdataId) {
+    public BestillResponse hentLastGodkjent(@PathVariable(value = "brevdataId") Long brevdataId) {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         Assert.notNull(brevdata, "Finner ikke brevdata med ID " + brevdataId.toString());
 
@@ -79,7 +80,9 @@ public class GodkjennController {
             if (filInfo.getFiltypeKode() == FiltypeKode.PDF)
                 files.add(filInfo.getFil());
         }
-        return files;
+        return BestillResponse.builder()
+                .document(files.get(0))
+                .build();
     }
 
     private void assertGodkjenHasNecessaryAttributes(@RequestBody Godkjenn godkjenn) {

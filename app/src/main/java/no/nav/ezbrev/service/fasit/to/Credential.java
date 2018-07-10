@@ -1,4 +1,4 @@
-package no.nav.ezbrev.Service.fasit.to;
+package no.nav.ezbrev.service.fasit.to;
 
 import lombok.Builder;
 import lombok.Data;

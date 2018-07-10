@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Sql Service aimed at Dokprod
+ * Sql service aimed at Dokprod
  *
  * @author Andreas Skomedal, Visma Consulting.
  */

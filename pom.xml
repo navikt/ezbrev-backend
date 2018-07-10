@@ -78,6 +78,11 @@
 				<version>${modig-security.version}</version>
 			</dependency>
 
+            <dependency>
+                <groupId>no.nav.tjenester.metaforce</groupId>
+                <artifactId>metaforce-metawrite-service-tjenestespesifikasjon</artifactId>
+                <version>7.2.1-alpha007</version>
+            </dependency>
 
 			<dependency>
 				<groupId>com.github.ben-manes.caffeine</groupId>
@@ -98,11 +103,11 @@
 			</dependency>
 
 			<!--Spring retry-->
-			<!--<dependency>-->
-			<!--<groupId>org.springframework.boot</groupId>-->
-			<!--<artifactId>spring-boot-starter-aop</artifactId>-->
-			<!--<version>${spring.parent.version}</version>-->
-			<!--</dependency>-->
+			<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-aop</artifactId>
+			<version>${spring.parent.version}</version>
+			</dependency>
 			<dependency>
 				<groupId>org.springframework.retry</groupId>
 				<artifactId>spring-retry</artifactId>

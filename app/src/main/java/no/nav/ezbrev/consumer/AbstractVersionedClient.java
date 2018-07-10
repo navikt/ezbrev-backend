@@ -3,9 +3,9 @@ package no.nav.ezbrev.consumer;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import no.nav.ezbrev.Service.fasit.DokkatVersion;
-import no.nav.ezbrev.Service.fasit.DokprodVersion;
-import no.nav.ezbrev.Service.fasit.WebVersion;
+import no.nav.ezbrev.service.fasit.DokkatVersion;
+import no.nav.ezbrev.service.fasit.DokprodVersion;
+import no.nav.ezbrev.service.fasit.WebVersion;
 
 import java.util.concurrent.TimeUnit;
 
