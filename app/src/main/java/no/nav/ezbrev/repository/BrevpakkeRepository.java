@@ -11,7 +11,11 @@ import java.util.List;
 public interface BrevpakkeRepository extends CrudRepository<Brevpakke, Long> {
     Brevpakke findBrevpakkeByNavnAndLeveranseAndBrevpakkeVersjon(String navn, String leveranse, String brevpakkeVersjon);
 
+
+
     Brevpakke findBrevpakkeByBrevpakkeId(Long id);
+
+    void deleteBrevpakkeByBrevpakkeId(Long brevpakkeId);
 
     List<Brevpakke> findAllByNavn(String navn);
 

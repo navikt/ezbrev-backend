@@ -9,4 +9,12 @@ import java.util.Set;
 public interface MaskRepository extends CrudRepository<Mask,Long> {
     //Mask findMaskByDokumentmal(Dokumentmal dokumentmal);
     Set<Mask> findAllByDokumentmal(Dokumentmal dokumentmal);
+
+    void deleteMaskByMaskId(Long maskId);
+
+    void deleteMasksByDokumentmal(Dokumentmal dokumentmal);
+
+    Mask save(Mask mask);
+
+    Mask findMaskByMaskId(Long maskId);
 }
