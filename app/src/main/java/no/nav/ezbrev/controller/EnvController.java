@@ -1,13 +1,10 @@
 package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.domain.to.*;
 import no.nav.ezbrev.service.fasit.DokkatVersion;
 import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
 import no.nav.ezbrev.consumer.FasitConsumer;
-import no.nav.ezbrev.domain.to.DokumenttypeInfoTo;
-import no.nav.ezbrev.domain.to.AppInfo;
-import no.nav.ezbrev.domain.to.DokkatTo;
-import no.nav.ezbrev.domain.to.InfoFrontend;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
@@ -30,7 +27,9 @@ public class EnvController {
 
 	public static final String GET_ENVS_URL = "https://vera.adeo.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=dokkat";
 
-	@Inject
+    private final String VERA_VERSION_URL = "https://vera.adeo.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=%s&environment=%s";
+
+    @Inject
 	private DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
 
 	@Inject
@@ -63,11 +62,17 @@ public class EnvController {
 		ArrayList<InfoFrontend> relevantAttributes = new ArrayList<>();
 		dokumentTypeInfo.stream().filter(x -> x.getDokumentProduksjonsInfo()!=null).forEach(x-> {
 			x.setInfoFrontend();
+			//x.getInfoFrontend().setBrevpakkeversjon(getBrevpakkeVersion(x.getInfoFrontend().getBrevpakkenavn(),env));
 			relevantAttributes.add(x.getInfoFrontend());
 		});
 		return relevantAttributes;
 	}
 
+    @GetMapping(value ="/brevpakkeversjon/{brevpakke}/{env}")
+    public @ResponseBody String getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke, @PathVariable("env") String env){
+        List<BrevpakkeVersion> version = Arrays.asList(restTemplate.getForObject(String.format(VERA_VERSION_URL,brevpakke,env), BrevpakkeVersion[].class));
+        return version.get(0).getVersion();
+    }
 
 	/*
 	// muligens unødvendig. kall tli ezbrevdatabasen

@@ -15,6 +15,7 @@ public class DokumentProduksjonsInfo {
     private String malLogikkFil;
     private boolean vedlegg;
     private String redigerbarMalId;
+    private String malXsdReferanse;
 
     public boolean isRedigerbar(){
         return redigerbarMalId!=null;

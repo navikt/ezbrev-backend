@@ -14,4 +14,5 @@ public class InfoFrontend {
     private String redigerbarMalId;
     private boolean hasVedlegg;
     private String brevPakke;
+    private String brevpakkenavn;
 }

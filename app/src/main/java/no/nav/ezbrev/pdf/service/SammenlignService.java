@@ -3,7 +3,6 @@ package no.nav.ezbrev.pdf.service;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
-import no.nav.ezbrev.domain.objects.Dokumentmal;
 import no.nav.ezbrev.domain.to.Sammenlign;
 import no.nav.ezbrev.domain.to.SammenlignReply;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
@@ -19,9 +18,6 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.List;
 
-/**
- * @author Andreas Skomedal, Visma Consulting.
- */
 @Slf4j
 @Component
 public class SammenlignService {
@@ -41,16 +37,16 @@ public class SammenlignService {
 	public SammenlignReply sammenlign(byte[] dokument,
 									  Sammenlign request) throws EzbrevTechnicalException, IOException {
 
-        List<byte[]> godkjent = hentDokumentConsumer.getPng(Long.parseLong(request.getBrevdataId()));
+        List<byte[]> godkjent = hentDokumentConsumer.getPng(request.getBrevdataId());
         List<byte[]> ny = pdfService.pdfToPng(dokument);
 
-		byte[] godkjentPdf = hentDokumentConsumer.getPdf(Long.parseLong(request.getBrevdataId()));
+		byte[] godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
 
         if(godkjent == null || godkjentPdf == null){
-            throw new EzbrevTechnicalException(request.getBrevdataId());
+            throw new EzbrevTechnicalException(request.getBrevdataId().toString());
         }
 
-        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(Long.parseLong(request.getBrevdataId()));
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
 
 		Diff diff = pdfService.comparePngs(godkjent, ny,
                 maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
@@ -72,35 +68,19 @@ public class SammenlignService {
                 .textErrorCount(diff.getTextErrorCount())
                 .percentage(100-diff.getPngErrorCount()*100.0/pngSize)
                 .build();
-
-        //sp.setGodkjentMalversjon(dv.getGodkjentMalversjon());
-        // set the rest of the parameters
-		/*
-
-        return SammenlignReply.Builder.with()
-                .godkjentMalversjon(dokumentvariant.getGodkjentMalversjon())
-                .sider(diff.getPngDiffs())
-                .errors(diff.getPngErrorCount())
-                .unifiedDiff(diff.getUnifiedDiff())
-                .textErrorCount(diff.getTextErrorCount())
-                .godkjentMiljoe(dokumentvariant.getGodkjentMiljoe())
-                .godkjentAv(dokumentvariant.getGodkjentAv())
-                .godkjentDato(ToUtils.format(dokumentvariant.getGodkjentDato()))
-                .build();
-		 */
 	}
 
     public SammenlignReply sammenlignPercentage(byte[] dokument,
                                                 Sammenlign request) throws EzbrevTechnicalException, IOException {
 
-        List<byte[]> godkjent = hentDokumentConsumer.getPng(Long.parseLong(request.getBrevdataId()));
+        List<byte[]> godkjent = hentDokumentConsumer.getPng(request.getBrevdataId());
         List<byte[]> ny = pdfService.pdfToPng(dokument);
 
         if(godkjent == null){
-            throw new EzbrevTechnicalException(request.getBrevdataId());
+            throw new EzbrevTechnicalException(request.getBrevdataId().toString());
         }
 
-        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(Long.parseLong(request.getBrevdataId()));
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
 
         Diff diff = pdfService.comparePngs(godkjent, ny,
                 maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()));
@@ -113,22 +93,6 @@ public class SammenlignService {
         return SammenlignReply.builder()
                 .percentage(100-diff.getPngErrorCount()*100.0/pngSize)
                 .build();
-
-        //sp.setGodkjentMalversjon(dv.getGodkjentMalversjon());
-        // set the rest of the parameters
-		/*
-
-        return SammenlignReply.Builder.with()
-                .godkjentMalversjon(dokumentvariant.getGodkjentMalversjon())
-                .sider(diff.getPngDiffs())
-                .errors(diff.getPngErrorCount())
-                .unifiedDiff(diff.getUnifiedDiff())
-                .textErrorCount(diff.getTextErrorCount())
-                .godkjentMiljoe(dokumentvariant.getGodkjentMiljoe())
-                .godkjentAv(dokumentvariant.getGodkjentAv())
-                .godkjentDato(ToUtils.format(dokumentvariant.getGodkjentDato()))
-                .build();
-		 */
     }
 
     private int pageSize(byte[] page) throws IOException {
