@@ -35,7 +35,6 @@ public class XMLController {
 
     @GetMapping(value ="/brevdatatest")
     public @ResponseBody Brevdata brevdatatest(){
-        log.error("yoooooooooooooooooooooooooooo");
         return brevdataRepository.findBrevdataByBrevdataId((long) 1);
     }
 
@@ -70,7 +69,7 @@ public class XMLController {
     Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat){
         MDC.put(Constants.USER_ID, "Halvor");
 
-        assertLagreNyBrevpakkeFormatHasNessisaryAttributes(lagreNyBrevdataFormat);
+        assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
 
         String navn = lagreNyBrevdataFormat.getBrevpakkenavn();
         Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByNavnAndLeveranseAndBrevpakkeVersjon(lagreNyBrevdataFormat.brevpakkenavn, "1", "1");
@@ -132,7 +131,7 @@ public class XMLController {
         return brevpakke;
     }
 
-    private void assertLagreNyBrevpakkeFormatHasNessisaryAttributes(LagreNyBrevdataFormat lagreNyBrevdataFormat){
+    private void assertLagreNyBrevdataFormatHasNecessaryAttributes(LagreNyBrevdataFormat lagreNyBrevdataFormat){
         Assert.notNull(lagreNyBrevdataFormat.getDokumentmal(), "Kan ikke lagre brevdata. Mangler dokumentmal");
         Assert.hasText(lagreNyBrevdataFormat.getBeskrivelse(), "Kan ikke lagre brevdata. Mangler beskrivelse");
         Assert.hasText(lagreNyBrevdataFormat.getXml(), "Kan ikke lagre brevdata. Mangler XML");
