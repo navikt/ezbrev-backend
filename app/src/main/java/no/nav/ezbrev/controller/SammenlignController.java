@@ -11,6 +11,7 @@ import no.nav.ezbrev.pdf.service.SammenlignService;
 import no.nav.ezbrev.util.ShellUtils;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
+import org.springframework.dao.NonTransientDataAccessException;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -84,25 +85,59 @@ public class SammenlignController {
             Long brevdataId = list.getDataList()[i];
             String brevmal = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdataRepository
                     .findBrevdataByBrevdataId(brevdataId)).getDokumentmal().getDokumenttypeId();
-            Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-            Bestill bestill = Bestill.builder().xml(brevdata.getXmlInnhold())
-                    .brevmal(brevmal)
-                    .rediger(false)
-                    .build();
-            JpDokId jpDokId = bestillUtenDokument(env, bestill);
-            Sammenlign sammenlign = Sammenlign.builder().brevdataId(brevdataId.toString())
-                    .dokumentInfoId(jpDokId.getDokId())
-                    .journalpostId(jpDokId.getJpId())
-                    .env(env)
-                    .build();
-            SammenlignReply sp = sammenlign(sammenlign);
-            regtestTos.add(RegtestTo.builder()
-                    .brevdataId(brevdataId)
-                    .brevmal(bestill.getBrevmal())
-                    .percentage(sp.getPercentage())
-                    .build());
+            try {
+                Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+                Bestill bestill = Bestill.builder().xml(brevdata.getXmlInnhold())
+                        .brevmal(brevmal)
+                        .rediger(false)
+                        .build();
+                BestillResponse response = dokprodConsumer.bestill(env, bestill);
+                Sammenlign sammenlign = Sammenlign.builder().brevdataId(brevdataId.toString())
+                        .dokumentInfoId(response.getDokumentInfoId())
+                        .journalpostId(response.getJournalpostId())
+                        .env(env)
+                        .build();
+                SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), sammenlign);
+
+                //SammenlignReply sp = sammenlign(sammenlign);
+                regtestTos.add(RegtestTo.builder()
+                        .brevdataId(brevdataId)
+                        .brevmal(bestill.getBrevmal())
+                        .percentage(sp.getPercentage())
+                        .build());
+            } catch (Exception e){
+                regtestTos.add(RegtestTo.builder()
+                        .brevdataId(brevdataId)
+                        .brevmal(null)
+                        .percentage(0)
+                        .build());
+            }
         }
         return regtestTos;
+    }
+
+    @PostMapping(value = "/sammenlignprosent/{env}")
+    public RegtestTo sammenlignPercentage(@PathVariable("env") String env,
+                                               @Valid @RequestBody SammenlignPercentage request) throws IOException, EzbrevTechnicalException, EzbrevFunctionalException {
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
+        Bestill bestill = Bestill.builder().xml(brevdata.getXmlInnhold())
+                .brevmal(request.getBrevmal())
+                .rediger(false)
+                .build();
+        BestillResponse response = dokprodConsumer.bestill(env, bestill);
+        Sammenlign sammenlign = Sammenlign.builder().brevdataId(request.getBrevdataId().toString())
+                .dokumentInfoId(response.getDokumentInfoId())
+                .journalpostId(response.getJournalpostId())
+                .env(env)
+                .build();
+        SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), sammenlign);
+
+        //SammenlignReply sp = sammenlign(sammenlign);
+        return RegtestTo.builder()
+                .brevdataId(request.getBrevdataId())
+                .brevmal(bestill.getBrevmal())
+                .percentage(sp.getPercentage())
+                .build();
     }
 
     JpDokId bestillUtenDokument(String env, Bestill bestill) throws EzbrevFunctionalException, EzbrevTechnicalException {
