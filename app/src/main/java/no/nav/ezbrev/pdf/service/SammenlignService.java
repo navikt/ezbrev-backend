@@ -64,6 +64,8 @@ public class SammenlignService {
         log.info(diff.getPngErrorCount().toString());
 
 		return SammenlignReply.builder()
+                .ny(ny)
+                .godkjent(godkjent)
                 .sider(diff.getPngDiffs())
                 .unifiedDiff(diff.getUnifiedDiff())
                 .errors(diff.getPngErrorCount())
