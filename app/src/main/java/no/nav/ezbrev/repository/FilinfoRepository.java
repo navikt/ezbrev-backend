@@ -10,5 +10,7 @@ import java.util.List;
 public interface FilinfoRepository extends CrudRepository<FilInfo, Long> {
     List<FilInfo> findAllByDokumentvariant(Dokumentvariant dokumentvariant);
 
+    FilInfo findByFilInfoId(Long filinfoId);
+
     void deleteAllByDokumentvariant(Dokumentvariant dokumentvariant);
 }
