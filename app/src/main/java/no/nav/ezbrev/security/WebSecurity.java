@@ -63,6 +63,7 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
 		provider.setUserDetailsContextMapper(userDetailsMapper());
 		provider.setUseAuthenticationRequestCredentials(true);
 		provider.setConvertSubErrorCodesToExceptions(true);
+        provider.setSearchFilter("(&(objectClass=user)(|(sAMAccountName={1})(userPrincipalName={0})(mail={0})))");
 		return provider;
 	}
 

@@ -16,6 +16,8 @@ public interface BrevpakkeRepository extends CrudRepository<Brevpakke, Long> {
 
     Brevpakke findBrevpakkeByBrevpakkeId(Long id);
 
+    List<Brevpakke> findAll();
+
     void deleteBrevpakkeByBrevpakkeId(Long brevpakkeId);
 
     List<Brevpakke> findAllByNavn(String navn);

@@ -48,18 +48,18 @@ public class AdminController {
 
     // Brevpakke
 
+    @SecureAdmin
     @GetMapping(value = "/brevpakke")
     public List<Brevpakke> listBrevpakker() {
-        List<Brevpakke> brevpakkeListe = new ArrayList<>();
-        brevpakkeRepository.findAll().forEach(item -> brevpakkeListe.add(item));
-        return brevpakkeListe;
+        return brevpakkeRepository.findAll();
     }
 
     @GetMapping(value = "/brevpakke/{navn}/{leveranse}")
     public List<Brevpakke> listBrevpakkerMedNavnForLeveranse(@PathVariable("navn") String navn,
                                                              @PathVariable("leveranse") String leveranse) {
-        return brevpakkeRepository.findAllByNavnAndLeveranse(navn, leveranse);
-
+        List<Brevpakke> brevpakkeList = brevpakkeRepository.findAllByNavnAndLeveranse(navn, leveranse);
+        Assert.notEmpty(brevpakkeList, "Finner ingen brevpakker med det navnet og leveransen");
+        return brevpakkeList;
     }
 
     @GetMapping(value = "/brevpakke/{brevpakkeId}")
