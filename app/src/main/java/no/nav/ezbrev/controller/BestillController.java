@@ -70,7 +70,7 @@ public class BestillController {
         return dokprodConsumer.bestill(env, bestill);
     }
 
-    @PostMapping(value = "/bestillutendokument/{env}/{brevdataId}") /// fikse denne
+    @PostMapping(value = "/bestillutendokument/{env}/{brevdataId}")
     public @ResponseBody
     JpDokId bestillUtenDokument(@PathVariable("env") String env,
                                 @PathVariable("brevdataId") Long brevdataId,

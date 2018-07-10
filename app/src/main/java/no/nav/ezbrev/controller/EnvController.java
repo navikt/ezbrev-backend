@@ -57,12 +57,10 @@ public class EnvController {
 
 	@GetMapping(value ="/{env}/dokumenttypeinfo")
 	public @ResponseBody List<InfoFrontend> getBrevpakker(@PathVariable("env") String env) {
-		log.info(fasitConsumer.getDokkatRest(env, DokkatVersion.V4));
 		List<DokkatTo> dokumentTypeInfo = Arrays.asList(restTemplate.getForObject(fasitConsumer.getDokkatRest(env, DokkatVersion.V4), DokkatTo[].class));
 		ArrayList<InfoFrontend> relevantAttributes = new ArrayList<>();
 		dokumentTypeInfo.stream().filter(x -> x.getDokumentProduksjonsInfo()!=null).forEach(x-> {
 			x.setInfoFrontend();
-			//x.getInfoFrontend().setBrevpakkeversjon(getBrevpakkeVersion(x.getInfoFrontend().getBrevpakkenavn(),env));
 			relevantAttributes.add(x.getInfoFrontend());
 		});
 		return relevantAttributes;
