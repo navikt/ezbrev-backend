@@ -1,4 +1,4 @@
-FROM alpine:3.7
+FROM navikt/java:8
 
 RUN apk upgrade --update && \
    apk add bash curl tar file xz-utils build-essential
@@ -12,8 +12,6 @@ cd ImageMagick-6.9.0-4 && \
 make install && \
 cd .. && \
 rm -rf  ImageMagick*
-
-FROM navikt/java:8
 
 COPY app/target/app.jar /app/app.jar
 
