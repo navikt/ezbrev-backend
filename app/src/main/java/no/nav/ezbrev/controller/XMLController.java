@@ -68,7 +68,7 @@ public class XMLController {
     Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat){
         MDC.put(Constants.USER_ID, "Halvor");
 
-        assertLagreNyBrevdataFormatHasNessisaryAttributes(lagreNyBrevdataFormat);
+        assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
 
         String navn = lagreNyBrevdataFormat.getBrevpakkenavn();
         Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByNavnAndLeveranseAndBrevpakkeVersjon(lagreNyBrevdataFormat.brevpakkenavn, "1", "1");
@@ -130,7 +130,7 @@ public class XMLController {
         return brevpakke;
     }
 
-    private void assertLagreNyBrevdataFormatHasNessisaryAttributes(LagreNyBrevdataFormat lagreNyBrevdataFormat){
+    private void assertLagreNyBrevdataFormatHasNecessaryAttributes(LagreNyBrevdataFormat lagreNyBrevdataFormat){
         Assert.notNull(lagreNyBrevdataFormat.getDokumentmal(), "Kan ikke lagre brevdata. Mangler dokumentmal");
         Assert.hasText(lagreNyBrevdataFormat.getBeskrivelse(), "Kan ikke lagre brevdata. Mangler beskrivelse");
         Assert.hasText(lagreNyBrevdataFormat.getXml(), "Kan ikke lagre brevdata. Mangler XML");

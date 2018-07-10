@@ -2,9 +2,7 @@ package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.Constants;
-import no.nav.ezbrev.domain.objects.Brevpakke;
-import no.nav.ezbrev.domain.objects.Dokumentmal;
-import no.nav.ezbrev.domain.objects.Mask;
+import no.nav.ezbrev.domain.objects.*;
 import no.nav.ezbrev.repository.*;
 import no.nav.ezbrev.security.internal.SecureAdmin;
 import org.slf4j.MDC;
@@ -16,6 +14,10 @@ import org.springframework.web.bind.annotation.*;
 import javax.inject.Inject;
 import javax.transaction.Transactional;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import static java.util.stream.Collectors.groupingBy;
 
 @RestController
 @RequestMapping("rest/admin")
@@ -39,37 +41,104 @@ public class AdminController {
     @Inject
     private DokumentmalRepository dokumentmalRepository;
 
+    @Inject
+    private FilinfoRepository filinfoRepository;
 
-    @SecureAdmin
-    @DeleteMapping(value = "/brevdata/{brevdataId}")
-    public void deleteBrevdata(@PathVariable("brevdataId") Long brevdataId) {
-        Assert.notNull(brevdataRepository.findBrevdataByBrevdataId(brevdataId), "Finner ikke brevdata med denne ID");
-        brevdataRepository.deleteBrevdataByBrevdataId(brevdataId);
+
+
+    // Brevpakke
+
+    @GetMapping(value = "/brevpakke")
+    public List<Brevpakke> listBrevpakker() {
+        List<Brevpakke> brevpakkeListe = new ArrayList<>();
+        brevpakkeRepository.findAll().forEach(item -> brevpakkeListe.add(item));
+        return brevpakkeListe;
     }
 
-    @SecureAdmin
-    @DeleteMapping(value = "/brevpakke/{brevpakkeId}")
-    public void deleteBrevpakke(@PathVariable("brevpakkeId") Long brevpakkeId) {
-        Assert.notNull(brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId), "Finner ikke brevpakke med denne ID");
-        brevpakkeRepository.deleteBrevpakkeByBrevpakkeId(brevpakkeId);
+    @GetMapping(value = "/brevpakke/{navn}/{leveranse}")
+    public List<Brevpakke> listBrevpakkerMedNavnForLeveranse(@PathVariable("navn") String navn,
+                                                             @PathVariable("leveranse") String leveranse) {
+        return brevpakkeRepository.findAllByNavnAndLeveranse(navn, leveranse);
+
     }
 
-    @SecureAdmin
-    @DeleteMapping(value = "/mask/{maskId}")
-    public void deleteMask(@PathVariable("maskId") Long maskId) {
-        Assert.notNull(maskRepository.findMaskByMaskId(maskId), "Finner ikke maskering med denne ID");
-        maskRepository.deleteMaskByMaskId(maskId);
+    @GetMapping(value = "/brevpakke/{brevpakkeId}")
+    public Brevpakke findBrevpakke(@PathVariable("brevpakkeId") Long brevpakkeId) {
+        Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId);
+        Assert.notNull(brevpakke, "fant ikke brevpakkeId=" + brevpakkeId);
+        return brevpakke;
     }
 
-    @SecureAdmin
-    @DeleteMapping(value = "/brevdata/{brevdataId}/masks")
-    public void deleteMasksForBrevdata(@PathVariable("brevdataId") Long brevdataId) {
-        Assert.notNull(dokumentVariantRepository.findDokumentIdByBrevdataId(brevdataId), "Finner ikke brevdata med denne IDen");
+    @GetMapping(value = "/brevpakke/{brevpakkeId}/dokumentmals")
+    public List<Dokumentmal> findDokumentmalsForBrevpakke(@PathVariable("brevpakkeId") Long brevpakkeId) {
+        Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId);
+        return dokumentmalRepository.findAllByBrevpakke(brevpakke);
+    }
+
+//     Dokumentmal
+
+    @GetMapping(value = "/dokumentmal/{dokumentmalId}")
+    public Dokumentmal findDokumentmal(@PathVariable("dokumentmalId") Long dokumentmalId) {
+        return dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
+    }
+
+    @GetMapping(value = "/dokumentmal/{dokumentmalId}/dokumentvariants")
+    public List<Dokumentvariant> findDokumentvariantsForDokumentmal(@PathVariable("dokumentmalId") Long dokumentmalId) {
+        return dokumentVariantRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId));
+    }
+
+    @GetMapping(value = "/dokumentmal/{dokumentmalId}/brevdatas")
+    public List<Brevdata> findBrevdatasForDokumentmal(@PathVariable("dokumentmalId") Long dokumentmalId) {
+        return brevdataRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId));
+    }
+
+    @GetMapping(value = "/dokumentmal/{dokumentmalId}/masks")
+    public List<Mask> findMasksForDokumentmal(@PathVariable("dokumentmalId") Long dokumentmalId) {
+        List<Mask> maskList= new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)));
+        return maskList;
+    }
+
+    @GetMapping(value = "/brevdata/{brevdataId}/masks")
+    public Map<Integer, List<Mask>> findMasksForBrevdataAndGroupBySideNr(@PathVariable("brevdataId") Long brevdataId) {
         Long dokumentmalId = dokumentVariantRepository.findDokumentIdByBrevdataId(brevdataId);
-        Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
-        Assert.notNull(maskRepository.findAllByDokumentmal(dokumentmal), "Denne brevdataen har ingen maskeringer");
-        maskRepository.deleteMasksByDokumentmal(dokumentmal);
+        List<Mask> maskList = new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)));
+        Assert.notEmpty(maskList, "Brevdatas dokumentmal har ingen maskeringer");
+        return maskList.stream().collect(groupingBy(Mask::getSidenr));
     }
+
+    // Brevdata
+
+    @GetMapping(value = "/brevdata/{brevdataId}")
+    public Brevdata findBrevdata(@PathVariable("brevdataId") Long brevdataId) {
+        return brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+    }
+
+    @GetMapping(value = "/brevdata/{brevdataId}/dokumentvariant")
+    public Dokumentvariant findDokumentvariantsForBrevdata(@PathVariable("brevdataId") Long brevdataId) {
+        return dokumentVariantRepository.findDokumentvariantByBrevdata(brevdataRepository.findBrevdataByBrevdataId(brevdataId));
+    }
+
+    // Dokumentvariant
+
+    @GetMapping(value = "/dokumentvariant/{dokumentvariantId}")
+    public Dokumentvariant findDokumentvariant(@PathVariable("dokumentvariantId") Long dokumentvariantId) {
+        return dokumentVariantRepository.findAllByDokumentvariantId(dokumentvariantId);
+    }
+
+    @GetMapping(value = "/dokumentvariant/{dokumentvariantId}/filInfos")
+    public List<FilInfo> findFilInfosForDokumentvariant(@PathVariable("dokumentvariantId") Long dokumentvariantId) {
+        return filinfoRepository.findAllByDokumentvariant(dokumentVariantRepository.findAllByDokumentvariantId(dokumentvariantId));
+    }
+
+//    // FilInfo
+
+    @GetMapping(value = "/filInfo/{filInfoId}")
+    public FilInfo findFilInfo(@PathVariable("filInfoId") Long filInfoId) throws Exception{
+        Assert.notNull(filinfoRepository.findByFilInfoId(filInfoId), "Finner ikke filinfo med den IDen");
+        return filinfoRepository.findByFilInfoId(filInfoId);
+    }
+
+//    // POST
 
     @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
@@ -109,6 +178,57 @@ public class AdminController {
         brevpakke.setLeveranse(leveransenavn);
         brevpakkeRepository.save(brevpakke);
     }
+
+    // PUT
+
+//    @PutMapping(value = "/brevdata/{brevdataId}")
+//    public Brevdata putBrevdata(@RequestBody Brevdata brevdata, @PathVariable("brevdataId") Long brevdataId) {
+//        Assert.isTrue(Objects.equals(brevdata.getBrevdataId(), brevdataId));
+//        Brevdata brevdataRepo = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+////        if (brevdataRepo.isGodkjent()) {
+////            User.assertAdmin(); FIX ETTER LDAP ER COMPLETE
+////        }
+//        // Can't simply update, the references are ignored in json
+//        brevdataRepo.setBeskrivelse(brevdata.getBeskrivelse());
+//        brevdataRepo.setXmlInnhold(brevdata.getXmlInnhold());
+//        // clear any godkjenning
+//        brevdataRepo.setDokumentvariant(null);
+//        return brevdataRepository.save(brevdataRepo);
+//    }
+
+    // DELETE
+
+    @SecureAdmin
+    @DeleteMapping(value = "/brevdata/{brevdataId}")
+    public void deleteBrevdata(@PathVariable("brevdataId") Long brevdataId) {
+        Assert.notNull(brevdataRepository.findBrevdataByBrevdataId(brevdataId), "Finner ikke brevdata med denne ID");
+        brevdataRepository.deleteBrevdataByBrevdataId(brevdataId);
+    }
+
+    @SecureAdmin
+    @DeleteMapping(value = "/brevpakke/{brevpakkeId}")
+    public void deleteBrevpakke(@PathVariable("brevpakkeId") Long brevpakkeId) {
+        Assert.notNull(brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId), "Finner ikke brevpakke med denne ID");
+        brevpakkeRepository.deleteBrevpakkeByBrevpakkeId(brevpakkeId);
+    }
+
+    @SecureAdmin
+    @DeleteMapping(value = "/mask/{maskId}")
+    public void deleteMask(@PathVariable("maskId") Long maskId) {
+        Assert.notNull(maskRepository.findMaskByMaskId(maskId), "Finner ikke maskering med denne ID");
+        maskRepository.deleteMaskByMaskId(maskId);
+    }
+
+    @SecureAdmin
+    @DeleteMapping(value = "/brevdata/{brevdataId}/masks")
+    public void deleteMasksForBrevdata(@PathVariable("brevdataId") Long brevdataId) {
+        Assert.notNull(dokumentVariantRepository.findDokumentIdByBrevdataId(brevdataId), "Finner ikke brevdata med denne IDen");
+        Long dokumentmalId = dokumentVariantRepository.findDokumentIdByBrevdataId(brevdataId);
+        Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
+        Assert.notNull(maskRepository.findAllByDokumentmal(dokumentmal), "Denne brevdataen har ingen maskeringer");
+        maskRepository.deleteMasksByDokumentmal(dokumentmal);
+    }
+
 
 
 }

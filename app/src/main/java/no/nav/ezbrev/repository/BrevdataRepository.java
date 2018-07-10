@@ -19,6 +19,8 @@ public interface BrevdataRepository extends CrudRepository<Brevdata, Long> {
 
     void deleteBrevdataByBrevdataId(Long brevdataId);
 
+
+
     @Query(value = "select distinct b.BREVDATA_ID from BREVDATA b where b.DOKUMENTMAL_ID = :dokumentmalID", nativeQuery = true)
     List<BigDecimal> getIDByDokumentmalID(@Param("dokumentmalID") Long dokumentmalID);
 
