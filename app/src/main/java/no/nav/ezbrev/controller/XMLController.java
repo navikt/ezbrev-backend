@@ -17,10 +17,8 @@ import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
 
 import javax.inject.Inject;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("rest")
@@ -88,7 +86,7 @@ public class XMLController {
     Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat){
         MDC.put(Constants.USER_ID, "Halvor");
 
-        assertLagreNyBrevpakkeFormatHasNessisaryAttributes(lagreNyBrevdataFormat);
+        assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
 
         String navn = lagreNyBrevdataFormat.getBrevpakkenavn();
         Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByNavnAndLeveranseAndBrevpakkeVersjon(lagreNyBrevdataFormat.brevpakkenavn, "1", "1");
@@ -150,7 +148,7 @@ public class XMLController {
         return brevpakke;
     }
 
-    private void assertLagreNyBrevpakkeFormatHasNessisaryAttributes(LagreNyBrevdataFormat lagreNyBrevdataFormat){
+    private void assertLagreNyBrevdataFormatHasNecessaryAttributes(LagreNyBrevdataFormat lagreNyBrevdataFormat){
         Assert.notNull(lagreNyBrevdataFormat.getDokumentmal(), "Kan ikke lagre brevdata. Mangler dokumentmal");
         Assert.hasText(lagreNyBrevdataFormat.getBeskrivelse(), "Kan ikke lagre brevdata. Mangler beskrivelse");
         Assert.hasText(lagreNyBrevdataFormat.getXml(), "Kan ikke lagre brevdata. Mangler XML");
