@@ -1,5 +1,10 @@
 FROM navikt/java:8
 
+RUN apk upgrade --update && \
+   apk add bash curl git mercurial subversion bzr ca-certificates
+
+RUN curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
+
 RUN apk add --update curl
 
 RUN apk add --update tar
