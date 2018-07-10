@@ -109,10 +109,13 @@ public class HentDokumentConsumer {
         return (JournalV2) clientFactory.create();
     }
 
-    public List<byte[]> getPng(long brevdataId){
+    public List<byte[]> getPng(long brevdataId) {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        if(brevdata == null) return null;
         Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
+        if(dokumentvariant == null) return null;
         List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
+        if(filInfos == null) return null;
         return filInfos.stream().filter(f -> f.getFiltypeKode() == FiltypeKode.PNG).collect(toList()).stream().map(FilInfo::getFil).collect(toList());
     }
 

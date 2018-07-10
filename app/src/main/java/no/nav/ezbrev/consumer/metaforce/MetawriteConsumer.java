@@ -1,4 +1,4 @@
-package no.nav.ezbrev.consumer;
+package no.nav.ezbrev.consumer.metaforce;
 
 import lombok.extern.slf4j.Slf4j;
 import org.datacontract.schemas._2004._07.metaforce_common.InitInstanceReturn;

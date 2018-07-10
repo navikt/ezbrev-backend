@@ -90,7 +90,7 @@ public class FasitConsumer {
 
 	public String getMetaforceMetawriteUrl(String env) {
 		return getMetaforceBaseUrl(env) +
-				"/metaforce/Metaforce.Interact.MW_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingMetaWriteService";
+				"/metaforce/metaforce.Interact.MW_Webservice/metaforce.Interact.Webservice.svc/ws2007HttpBindingMetaWriteService";
 	}
 
 	/**
@@ -98,7 +98,7 @@ public class FasitConsumer {
 	 */
 	public String getMetaforceMetawriteClientUrl(String env) {
 		return getMetaforceBaseUrl(env) +
-				"/metaforce/Metaforce.Interact.MW_Webservice/Metaforce.Interact.Webservice.svc/Ws2007HttpBindingConfigurationService";
+				"/metaforce/metaforce.Interact.MW_Webservice/metaforce.Interact.Webservice.svc/Ws2007HttpBindingConfigurationService";
 	}
 
 	public String getDokumentproduksjonInfoV1Url(String env) {

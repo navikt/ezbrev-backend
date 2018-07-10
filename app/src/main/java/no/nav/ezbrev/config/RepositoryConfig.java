@@ -39,7 +39,7 @@ public class RepositoryConfig {
 		// Optimizing UCP behaviour https://docs.oracle.com/database/121/JJUCP/optimize.htm#JJUCP8143
 		poolDataSource.setInitialPoolSize(5);
 		poolDataSource.setMinPoolSize(2);
-		poolDataSource.setMaxPoolSize(20);
+		poolDataSource.setMaxPoolSize(10);
 		poolDataSource.setMaxConnectionReuseTime(300); // 5min
 		poolDataSource.setMaxConnectionReuseCount(100);
 		poolDataSource.setConnectionProperties(connProperties);
