@@ -1,5 +1,6 @@
-package no.nav.ezbrev.consumer;
+package no.nav.ezbrev.consumer.metaforce;
 
+import no.nav.ezbrev.consumer.AbstractWebserviceClient;
 import org.apache.cxf.endpoint.Client;
 import org.apache.cxf.frontend.ClientProxy;
 import org.springframework.core.io.ClassPathResource;

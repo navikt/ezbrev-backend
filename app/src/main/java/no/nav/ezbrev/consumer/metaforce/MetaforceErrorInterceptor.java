@@ -1,5 +1,6 @@
-package no.nav.ezbrev.consumer;
+package no.nav.ezbrev.consumer.metaforce;
 
+import no.nav.ezbrev.exception.MetaforceException;
 import org.apache.cxf.interceptor.Fault;
 import org.apache.cxf.message.Message;
 import org.apache.cxf.phase.AbstractPhaseInterceptor;
