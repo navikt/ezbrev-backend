@@ -3,7 +3,7 @@ FROM navikt/java:8
 RUN apk --update add imagemagick && \
     rm -rf /var/cache/apk/*
 
-RUN apk --update addghostscript && rm -rf /var/cache/apk/*
+RUN apk --update add ghostscript && rm -rf /var/cache/apk/*
 
 COPY app/target/app.jar /app/app.jar
 
