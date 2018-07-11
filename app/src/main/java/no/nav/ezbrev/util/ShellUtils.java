@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.*;
@@ -48,7 +49,7 @@ public class ShellUtils {
 
 			executor.setStreamHandler(new PumpStreamHandler(out, err, inputStream));
 			executor.setWatchdog(watchdog);
-			//executor.setWorkingDirectory(new File("C:\\Program Files\\gs\\gs9.15\\bin"));
+			executor.setWorkingDirectory(new File("/usr/lib/"));
 
 			try {
 				executor.execute(cmdLine);
