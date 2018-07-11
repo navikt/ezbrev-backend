@@ -37,9 +37,9 @@ public class SelftestController {
 	// Application is up but refusing connections
 	public static final String APPLICATION_DOWN = "application: DOWN";
 
-	//@Value("${applicationName}")
-	//private String applicationName;
-	@Value("${APP_VERSION}")
+	@Value("${applicationName}")
+	private String applicationName;
+	@Value("${applicationVersion}")
 	private String applicationVersion;
 	@Inject
 	private EzbrevDsSelfTest ezbrevDsSelfTest;
@@ -106,7 +106,7 @@ public class SelftestController {
 
 	private SelftestResponse performSelftest(String env) {
 		SelftestResponse response = new SelftestResponse();
-		//response.setApplication(applicationName);
+		response.setApplication(applicationName);
 		response.setVersion(applicationVersion);
 		response.setNode(getServerAddress());
 
@@ -138,23 +138,7 @@ public class SelftestController {
 				envController.getEnvs();
 			}
 		}.check());
-		/*
-		if (dokkatV1Client.isActive(env)) {
-			response.addCheck(new AbstractSelftest("dokkat DokumentkatalogInfo_v1", env) {
-				@Override
-				protected void doCheck() throws Exception {
-					dokkatV1Client.getClient(env).ping();
-				}
-			}.check());
-		} else {
-			response.addCheck(new AbstractSelftest("dokkat DokumentkatalogInfo_v2", env) {
-				@Override
-				protected void doCheck() throws Exception {
-					dokkatV2Client.getClient(env).ping();
-				}
-			}.check());
-		}
-		*/
+
 		response.addCheck(new AbstractSelftest("dokkat DokumentkatalogAdmin", env) {
 			@Override
 			protected void doCheck() throws Exception {
@@ -167,8 +151,6 @@ public class SelftestController {
 				metawriteClient.getClient(env).mwGetInfoAndFonts("Arena");
 			}
 		}.check());
-
-
 		response.addCheck(new AbstractSelftest("Journal, joark", env) {
 			@Override
 			protected void doCheck() throws Exception {
