@@ -9,7 +9,7 @@ ENV HTTP_PROXY "http://webproxy-internett.nav.no:8088"
 ENV HTTPS_PROXY "https://webproxy-internett.nav.no:8088"
 
 COPY --from=im_and_gs /usr/share/ghostscript/ /usr/share/ghostscript/
-COPY --from=im_and_gs /usr/lib/ImageMagick-7.0.7/ /usr/lib/ImageMagick-7.0.7/
+COPY --from=im_and_gs /usr/lib/ /usr/lib/
 
 COPY target/app.jar /app/app.jar
 
