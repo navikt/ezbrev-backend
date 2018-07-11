@@ -4,9 +4,11 @@ FROM navikt/java:8
 
 COPY --from=im_and_gs /usr/share/ghostscript/ /usr/share/ghostscript/
 COPY --from=im_and_gs /usr/share/ImageMagick-7/ /usr/share/ImageMagick-7/
-COPY --from=im_and_gs "/usr/lib/ImageMagick-7.0.7" "/usr/lib/ImageMagick-7.0.7"
+COPY --from=im_and_gs "/usr/lib/" "/usr/lib/"
 COPY --from=im_and_gs /usr/bin/gs /usr/bin/gs
 ENV PATH=$PATH:"/usr/bin/gs"
+
+RUN echo $PATH
 
 COPY target/app.jar /app/app.jar
 
