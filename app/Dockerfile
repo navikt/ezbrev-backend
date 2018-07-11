@@ -1,10 +1,6 @@
 FROM navikt/java:8
 
-RUN apk update
-
-RUN apk add --no-cache ghostscript
-
-RUN apk add --no-cache imagemagick
+RUN apk add --no-cache bash inotify-tools imagemagick ghostscript
 
 COPY target/app.jar /app/app.jar
 
