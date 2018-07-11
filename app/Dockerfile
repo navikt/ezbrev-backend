@@ -6,12 +6,7 @@ COPY --from=im_and_gs /usr/share/ghostscript/ /usr/share/ghostscript/
 COPY --from=im_and_gs /usr/share/ImageMagick-7/ /usr/share/ImageMagick-7/
 COPY --from=im_and_gs "/usr/lib/ImageMagick-7.0.7" "/usr/lib/ImageMagick-7.0.7"
 COPY --from=im_and_gs /usr/bin/gs /usr/bin/gs
-ENV PATH="/usr/bin/gs:${PATH}"
-
-RUN ls -la /usr/bin/gs
-RUN ls -la /usr/lib
-RUN ls -la /usr/share/ghostscript/
-RUN ls -la /usr/share/ImageMagick-7/
+ENV PATH=$PATH:"/usr/bin/gs"
 
 COPY target/app.jar /app/app.jar
 
