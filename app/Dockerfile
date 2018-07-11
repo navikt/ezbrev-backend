@@ -7,7 +7,9 @@ COPY --from=im_and_gs /usr/share/ImageMagick-7/ /usr/share/ImageMagick-7/
 COPY --from=im_and_gs "/usr/lib/" "/usr/lib/"
 COPY --from=im_and_gs /usr/bin/gs /usr/bin/gs
 COPY --from=im_and_gs /usr/bin/compare /usr/bin/compare
-RUN rm -rf /usr/lib/cairo/
+
+RUN du -h /usr/lib
+RUN rm -rf /usr/lib/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-svg.so
 
 ENV PATH=$PATH:"/usr/bin/gs"
 ENV PATH=$PATH:"/usr/bin/compare"
