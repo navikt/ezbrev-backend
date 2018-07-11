@@ -10,6 +10,7 @@ ENV HTTPS_PROXY "https://webproxy-internett.nav.no:8088"
 
 COPY --from=im_and_gs /usr/share/ghostscript/ /usr/share/ghostscript/
 COPY --from=im_and_gs /usr/lib/ /usr/lib/
+COPY --from=im_and_gs /usr/bin/gs /usr/bin/gs
 
 COPY target/app.jar /app/app.jar
 

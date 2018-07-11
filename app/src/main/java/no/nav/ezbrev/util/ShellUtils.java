@@ -49,7 +49,7 @@ public class ShellUtils {
 
 			executor.setStreamHandler(new PumpStreamHandler(out, err, inputStream));
 			executor.setWatchdog(watchdog);
-			executor.setWorkingDirectory(new File("/usr/share/ghostscript/"));
+			executor.setWorkingDirectory(new File("/usr/bin"));
 
 			try {
 				executor.execute(cmdLine);
