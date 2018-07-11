@@ -1,6 +1,6 @@
 package no.nav.ezbrev.consumer.config;
 
-import no.nav.ezbrev.consumer.attributes.SAMLAttributes;
+import no.nav.ezbrev.security.attributes.SAMLAttributes;
 import org.apache.wss4j.common.saml.SAMLCallback;
 import org.apache.wss4j.common.saml.bean.*;
 import org.apache.wss4j.common.saml.builder.SAML2Constants;

@@ -1,21 +1,16 @@
-package no.nav.ezbrev.consumer.attributes;
+package no.nav.ezbrev.security.attributes;
 
+import no.nav.modig.core.domain.ConsumerId;
 import no.nav.modig.core.domain.IdentType;
 
 /**
  * @author Roar Bjurstrom, Visma Consulting.
  */
-public class EnvironmentSystemSAMLAttributes implements SAMLAttributes {
-
-	private String uuid;
-
-	public EnvironmentSystemSAMLAttributes(String uuid) {
-		this.uuid = uuid;
-	}
+public class SystemSAMLAttributes implements SAMLAttributes {
 
 	@Override
 	public String getUid() {
-		return uuid;
+		return new ConsumerId().getConsumerId();
 	}
 
 	@Override
@@ -30,7 +25,6 @@ public class EnvironmentSystemSAMLAttributes implements SAMLAttributes {
 
 	@Override
 	public String getConsumerId() {
-		return uuid;
+		return new ConsumerId().getConsumerId();
 	}
-
 }
