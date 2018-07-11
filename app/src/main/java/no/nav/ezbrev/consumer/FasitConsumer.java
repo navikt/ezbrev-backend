@@ -66,6 +66,8 @@ public class FasitConsumer {
 				return getDokprod(env).getWebservice("DokumentkatalogInfo_v1");
 			case V2:
 				return getDokprod(env).getWebservice("DokumentkatalogInfo_v2");
+            case V4:
+                return getDokprod(env).getWebservice("DokumentkatalogInfo_v4");
 			default:
 				throw new IllegalStateException("impossible");
 		}

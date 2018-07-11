@@ -34,19 +34,5 @@ public class JournalV2Config {
     @Inject
     private FasitConsumer fasitConsumer;
 
-    public JournalV2 getjournalV2(String env) {
-        String endpointurl = fasitConsumer.getJoarkJournalUrl(env) + "/v2";
-        System.out.println(endpointurl);
-        navAppCertAlias.postConstruct();
-        JaxWsProxyFactoryBean clientFactory = new JaxWsProxyFactoryBean();
-        clientFactory.setServiceClass(JournalV2.class);
-        clientFactory.setAddress(endpointurl);
-        clientFactory.setFeatures(Collections.singletonList(new WSAddressingFeature()));
-        clientFactory.setOutInterceptors(Arrays.asList(
-                new CxfTimeoutOutInterceptor(timeouts.getDefaultReceiveTimeoutms(), timeouts.getOperationsTimeouts()),
-                new SystemSAMLOutInterceptor())
-        );
-        return (JournalV2) clientFactory.create();
-    }
 
 }

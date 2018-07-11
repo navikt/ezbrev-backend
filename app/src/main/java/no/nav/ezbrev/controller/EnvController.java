@@ -1,14 +1,14 @@
 package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.domain.to.*;
-import no.nav.ezbrev.service.fasit.DokkatVersion;
 import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
 import no.nav.ezbrev.consumer.FasitConsumer;
+import no.nav.ezbrev.domain.to.*;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
-import no.nav.ezbrev.repository.BrevdataRepository;
+import no.nav.ezbrev.service.fasit.DokkatVersion;
 import org.springframework.http.HttpStatus;
+import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
@@ -34,9 +34,6 @@ public class EnvController {
 	private DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
 
 	@Inject
-	private BrevdataRepository brevdataRepository;
-
-	@Inject
 	private RestTemplate restTemplate;
 
 	@Inject
@@ -49,15 +46,15 @@ public class EnvController {
 		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid);
 	}
 
-	@GetMapping(value = "/env") public @ResponseBody ArrayList<String> getVeraResponseTo() {
+	@GetMapping(value = "/env") public @ResponseBody ArrayList<String> getEnvs() {
 		List<AppInfo> appInfoList = Arrays.asList(restTemplate.getForObject(GET_ENVS_URL, AppInfo[].class));
 		ArrayList<String> environments = new ArrayList<>();
 		appInfoList.forEach(x ->environments.add(x.getEnvironment()));
 		return environments;
 	}
 
-	@GetMapping(value ="/{env}/dokumenttypeinfo")
-	public @ResponseBody List<InfoFrontend> getBrevpakker(@PathVariable("env") String env) {
+	@GetMapping(value ="brevmaler/{env}")
+	public @ResponseBody List<InfoFrontend> getBrevmaler(@PathVariable("env") String env) {
 		List<DokkatTo> dokumentTypeInfo = Arrays.asList(restTemplate.getForObject(fasitConsumer.getDokkatRest(env, DokkatVersion.V4), DokkatTo[].class));
 		ArrayList<InfoFrontend> relevantAttributes = new ArrayList<>();
 		dokumentTypeInfo.stream().filter(x -> x.getDokumentProduksjonsInfo()!=null).forEach(x-> {
@@ -70,11 +67,9 @@ public class EnvController {
     @GetMapping(value ="/brevpakkeversjon/{brevpakke}/{env}")
     public @ResponseBody String getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke, @PathVariable("env") String env)
             throws EzbrevFunctionalException {
-        List<BrevpakkeVersion> version = Arrays.asList(restTemplate.getForObject(String.format(VERA_VERSION_URL,brevpakke,env), BrevpakkeVersion[].class));
-        if(version.size() == 0){
-            throw new EzbrevFunctionalException("No brevpakkeversjon found", null, "Could not find the given brevpakke", HttpStatus.BAD_REQUEST);
-        }
-        return version.get(0).getVersion();
+        List<BrevpakkeVersion> versions = Arrays.asList(restTemplate.getForObject(String.format(VERA_VERSION_URL,brevpakke,env), BrevpakkeVersion[].class));
+        Assert.isTrue(versions.size() == 1, "Fant ikke brevpakkeversjon");
+        return versions.get(0).getVersion();
     }
 
 	/*
