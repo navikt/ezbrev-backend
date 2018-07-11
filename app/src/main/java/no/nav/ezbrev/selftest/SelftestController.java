@@ -47,10 +47,6 @@ public class SelftestController {
 	@Inject
 	private DokprodV2Client dokprodV2Client;
 
-	/*
-	@Inject
-	private DokkatV2Client dokkatV2Client;
-	*/
 	@Inject
 	private MetawriteClient metawriteClient;
 
