@@ -7,7 +7,6 @@ COPY --from=im_and_gs /usr/share/ImageMagick-7/ /usr/share/ImageMagick-7/
 COPY --from=im_and_gs "/usr/lib/" "/usr/lib/"
 COPY --from=im_and_gs /usr/bin/gs /usr/bin/gs
 COPY --from=im_and_gs /usr/bin/compare /usr/bin/compare
-RUN sudo rm -r /usr/lib/cairo
 
 ENV PATH=$PATH:"/usr/bin/gs"
 ENV PATH=$PATH:"/usr/bin/compare"
