@@ -9,6 +9,8 @@ import no.nav.ezbrev.selftest.support.AbstractSelftest;
 import no.nav.ezbrev.selftest.support.SelftestResponse;
 import no.nav.ezbrev.selftest.test.EzbrevDsSelfTest;
 import no.nav.ezbrev.service.fasit.DokkatVersion;
+import no.nav.ezbrev.sql.support.DokprodSqlService;
+import no.nav.ezbrev.sql.support.JoarkSqlService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -35,12 +37,10 @@ public class SelftestController {
 	// Application is up but refusing connections
 	public static final String APPLICATION_DOWN = "application: DOWN";
 
-	/*
-	@Value("${applicationName}")
-	private String applicationName;
-	@Value("${applicationVersion}")
+	//@Value("${applicationName}")
+	//private String applicationName;
+	@Value("${APP_VERSION}")
 	private String applicationVersion;
-*/
 	@Inject
 	private EzbrevDsSelfTest ezbrevDsSelfTest;
 
@@ -50,16 +50,11 @@ public class SelftestController {
 	@Inject
 	private MetawriteClient metawriteClient;
 
-	/*
-	@Inject
-	private DokumentproduksjoninfoClient dokumentproduksjoninfoClient;
-
 	@Inject
 	private JoarkSqlService joarkSqlService;
 
 	@Inject
 	private DokprodSqlService dokprodSqlService;
-	*/
 
 	@Inject
 	private EnvController envController;
@@ -112,7 +107,7 @@ public class SelftestController {
 	private SelftestResponse performSelftest(String env) {
 		SelftestResponse response = new SelftestResponse();
 		//response.setApplication(applicationName);
-		//response.setVersion(applicationVersion);
+		response.setVersion(applicationVersion);
 		response.setNode(getServerAddress());
 
 		if (env != null) {
@@ -181,7 +176,6 @@ public class SelftestController {
 				//dokumentproduksjoninfoClient.getClient(env).ping();
 			}
 		}.check());
-		/*
 		response.addCheck(new AbstractSelftest("joark oracle database", env) {
 			@Override
 			protected void doCheck() throws Exception {
@@ -193,7 +187,7 @@ public class SelftestController {
 			protected void doCheck() throws Exception {
 				dokprodSqlService.ping(env);
 			}
-		}.check());*/
+		}.check());
 	}
 
 	private String getServerAddress() {
