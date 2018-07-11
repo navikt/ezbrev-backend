@@ -1,4 +1,4 @@
-FROM konjak/imagemagick-ghostscript as im_and_gs
+FROM philasearch/java-imagemagick as im_and_gs
 
 ENV HTTP_PROXY "http://webproxy-internett.nav.no:8088"
 ENV HTTPS_PROXY "https://webproxy-internett.nav.no:8088"
@@ -9,7 +9,7 @@ ENV HTTP_PROXY "http://webproxy-internett.nav.no:8088"
 ENV HTTPS_PROXY "https://webproxy-internett.nav.no:8088"
 
 COPY --from=im_and_gs /usr/share/ghostscript/ /usr/share/ghostscript/
-COPY --from=im_and_gs /etc/ImageMagick-7/ /etc/ImageMagick-7/
+COPY --from=im_and_gs /usr/lib/ImageMagick-7.0.7/ /usr/lib/ImageMagick-7.0.7/
 
 COPY target/app.jar /app/app.jar
 
