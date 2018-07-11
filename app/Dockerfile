@@ -1,9 +1,12 @@
-FROM navikt/java:8
-
 ENV HTTP_PROXY "http://webproxy-internett.nav.no:8088"
 ENV HTTPS_PROXY "https://webproxy-internett.nav.no:8088"
 
-RUN apk add --no-cache imagemagick ghostscript
+FROM konjak/imagemagick-ghostscript as im_and_gs
+
+FROM navikt/java:8
+
+COPY --from=im_and_gs /usr/share/ghostscript/ /usr/share/ghostscript/
+COPY --from=im_and_gs /etc/ImageMagick-7/ /etc/ImageMagick-7/
 
 COPY target/app.jar /app/app.jar
 
