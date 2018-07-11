@@ -1,4 +1,4 @@
-FROM philasearch/java-imagemagick as im_and_gs
+FROM philasearch/java-imagemagick:8-jdk as im_and_gs
 
 ENV HTTP_PROXY "http://webproxy-internett.nav.no:8088"
 ENV HTTPS_PROXY "https://webproxy-internett.nav.no:8088"
