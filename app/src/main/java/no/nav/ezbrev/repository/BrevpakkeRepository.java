@@ -14,8 +14,6 @@ public interface BrevpakkeRepository extends CrudRepository<Brevpakke, Long> {
 
     List<Brevpakke> findAllByNavnAndLeveranse(String navn, String leveranse);
 
-    List<Brevpakke> findAll();
-
     Brevpakke findBrevpakkeByBrevpakkeId(Long id);
 
     List<Brevpakke> findAll();
