@@ -77,6 +77,7 @@ public class BestillController {
                                 @RequestBody Bestill bestill)
             throws EzbrevTechnicalException, EzbrevFunctionalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        Assert.isTrue(brevdata != null, "Fant ikke brevdata med gitt id.");
         bestill.setXml(brevdata.getXmlInnhold());
         return dokprodConsumer.produserBrev(bestill,env);
     }
