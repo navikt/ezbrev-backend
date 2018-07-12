@@ -10,6 +10,7 @@ import no.nav.ezbrev.domain.to.JpDokId;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
+import no.nav.ezbrev.security.internal.User;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,6 +31,13 @@ public class BestillController {
     @Inject
     private DokprodConsumer dokprodConsumer;
 
+    @GetMapping(value = "/logintest")
+    public @ResponseBody
+    String loginTest() {
+        User.assertAdmin();
+        log.info(String.valueOf(User.getUser().getRoles()));
+        return null;
+    }
 
     @GetMapping(value = "/brev/{env}/{journalpostId}/{dokumentId}")
     public BestillResponse getBrev(@PathVariable("env") String env,
@@ -47,7 +55,7 @@ public class BestillController {
                 .brevmal("000029")
                 .rediger(false)
                 .build();
-        return dokprodConsumer.bestill("t5",b);
+        return dokprodConsumer.bestill("t5", b);
     }
 
     @GetMapping(value = "/dokprodtestredigerbar")

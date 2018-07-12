@@ -1,4 +1,4 @@
-package no.nav.ezbrev.consumer.attributes;
+package no.nav.ezbrev.security.attributes;
 
 /**
  * @author Roar Bjurstrom, Visma Consulting.

@@ -130,7 +130,16 @@
 				<artifactId>spring-boot-starter-security</artifactId>
 				<version>${spring.parent.version}</version>
 			</dependency>
-
+            <dependency>
+                <groupId>org.springframework.security</groupId>
+                <artifactId>org.springframework.security.ldap</artifactId>
+                <version>4.2.6.RELEASE</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.security</groupId>
+                <artifactId>org.springframework.security.web</artifactId>
+                <version>4.2.6.RELEASE</version>
+            </dependency>
 			<dependency>
 				<groupId>javax.inject</groupId>
 				<artifactId>javax.inject</artifactId>
@@ -200,6 +209,7 @@
 			</dependency>
 
 			<!-- Test dependencies -->
+
 			<dependency>
 				<groupId>junit</groupId>
 				<artifactId>junit</artifactId>
