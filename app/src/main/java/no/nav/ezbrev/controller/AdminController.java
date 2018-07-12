@@ -48,7 +48,6 @@ public class AdminController {
 
     // Brevpakke
 
-    @SecureAdmin
     @GetMapping(value = "/brevpakke")
     public List<Brevpakke> listBrevpakker() {
         return brevpakkeRepository.findAll();
