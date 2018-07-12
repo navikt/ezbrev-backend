@@ -68,8 +68,6 @@ fasitResources:
       password:
   - alias: ldap
     resourceType: ldap
-  - alias: ezbrevsecurityprops
-    resourceType: applicationproperties
   exposed:
   - alias: ezbrev_v4_test_endpoint
     resourceType: restservice
