@@ -72,9 +72,9 @@ fasitResources:
       password: ldap_password
       username: ldap_username
       domain: ldap_domain
-      baseDN: ldap_basedn
-      userBaseDN: ldap_userbasedn
-      serviceuserBaseDN: ldap_serviceuserbasedn
+      basedn: ldap_basedn
+      user.basedn: ldap_userbasedn
+      serviceuser.basedn: ldap_serviceuserbasedn
   exposed:
   - alias: ezbrev_v4_test_endpoint
     resourceType: restservice
