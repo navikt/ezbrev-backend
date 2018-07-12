@@ -45,7 +45,7 @@ public class ImageMagick {
 				String.format("PDFs do not have the same amount of pages, <%d> vs <%d>",
 						originalPngs.size(), compareToPngs.size()));
 
-		logger.debug("Comparing {} pages.", originalPngs.size());
+		logger.info("Comparing {} pages.", originalPngs.size());
 
 		int errorCount = 0;
 		List<byte[]> pngDiffs = Lists.newArrayList();

@@ -48,6 +48,8 @@ public class SammenlignService {
 
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
 
+        log.info(String.format("Number of pages: %s", godkjent.size()));
+
 		Diff diff = pdfService.comparePngs(godkjent, ny,
                 maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
 				.merge(pdfService.comparePdfText(godkjentPdf, dokument));
