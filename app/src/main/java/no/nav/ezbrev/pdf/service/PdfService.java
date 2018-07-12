@@ -1,6 +1,7 @@
 package no.nav.ezbrev.pdf.service;
 
 import com.google.common.collect.Lists;
+import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.objects.Mask;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.pdf.*;
@@ -33,6 +34,7 @@ import static java.util.stream.Collectors.toList;
 /**
  * @author Andreas Skomedal, Visma Consulting.
  */
+@Slf4j
 @Component
 public class PdfService {
 
@@ -63,6 +65,7 @@ public class PdfService {
 			System.out.println(masks);
 			return comparePngs0(mask(original, masks), mask(compareTo, masks));
 		} catch (Exception e) {
+			log.info("Comparison failed", e);
 			throw new EzbrevTechnicalException("Comparison failed", e);
 		}
 	}
