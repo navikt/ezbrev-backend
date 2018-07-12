@@ -64,7 +64,7 @@ fasitResources:
     propertyMap:
       keystore: SRVEZBREVCERT_KEYSTORE
       keystorealias: SRVEZBREVCERT_KEYSTOREALIAS
-      password:
+      password: SRVEZBREVCERT_PASSWORD
   - alias: ldap
     resourceType: ldap
   exposed:
