@@ -65,7 +65,7 @@ public class PdfService {
 			System.out.println(masks);
 			return comparePngs0(mask(original, masks), mask(compareTo, masks));
 		} catch (Exception e) {
-			log.info("Comparison failed", e);
+			log.error("Comparison failed", e);
 			throw new EzbrevTechnicalException("Comparison failed", e);
 		}
 	}
