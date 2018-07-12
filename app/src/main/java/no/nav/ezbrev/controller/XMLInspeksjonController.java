@@ -15,6 +15,7 @@ import javax.inject.Inject;
 
 @RestController
 @RequestMapping("/rest/inspect")
+@CrossOrigin(origins = "http://localhost:3000")
 public class XMLInspeksjonController {
     @Inject
     private BestillingXmlDelegatorService bestillingXmlDelegatorService;
