@@ -50,6 +50,11 @@
 			<groupId>no.nav.modig</groupId>
 			<artifactId>modig-security-ws</artifactId>
 		</dependency>
+        <dependency>
+            <groupId>no.nav.modig</groupId>
+            <artifactId>modig-testcertificates</artifactId>
+            <version>[1.2.2,)</version>
+        </dependency>
 
 		<dependency>
 			<groupId>com.github.ben-manes.caffeine</groupId>
