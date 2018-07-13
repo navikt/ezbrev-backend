@@ -68,13 +68,14 @@ public class EnvController {
     public @ResponseBody BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke, @PathVariable("env") String env)
             throws EzbrevFunctionalException {
         String brevpakkeNavn = getBrevpakkeNavn(brevpakke, env);
+        log.info(brevpakkeNavn);
         List<BrevpakkeVersion> versions = Arrays.asList(restTemplate.getForObject(String.format(VERA_VERSION_URL,brevpakkeNavn,env), BrevpakkeVersion[].class));
         Assert.isTrue(versions.size() == 1, "Fant ikke brevpakkeversjon");
         return BrevpakkeVersion.builder().version(versions.get(0).getVersion()).build();
     }
 
     private String getBrevpakkeNavn (String brevpakke, String env){
-	    for (InfoFrontend brevmal : getBrevmaler(env)) if(brevmal.getBrevPakke() == brevpakke) return brevmal.getBrevpakkenavn();
+	    for (InfoFrontend brevmal : getBrevmaler(env)) if(brevmal.getBrevPakke().equals(brevpakke)) return brevmal.getBrevpakkenavn();
 	    return null;
     }
 
