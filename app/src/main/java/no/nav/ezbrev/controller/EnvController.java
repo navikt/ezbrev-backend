@@ -65,10 +65,8 @@ public class EnvController {
 	}
 
     @GetMapping(value ="/brevpakkeversjon/{brevpakke}/{env}")
-    public @ResponseBody BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke, @PathVariable("env") String env)
-            throws EzbrevFunctionalException {
+    public @ResponseBody BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke, @PathVariable("env") String env) {
         String brevpakkeNavn = getBrevpakkeNavn(brevpakke, env);
-        log.info(brevpakkeNavn);
         List<BrevpakkeVersion> versions = Arrays.asList(restTemplate.getForObject(String.format(VERA_VERSION_URL,brevpakkeNavn,env), BrevpakkeVersion[].class));
         Assert.isTrue(versions.size() == 1, "Fant ikke brevpakkeversjon");
         return BrevpakkeVersion.builder().version(versions.get(0).getVersion()).build();
