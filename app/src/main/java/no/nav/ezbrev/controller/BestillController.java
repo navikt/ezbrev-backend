@@ -4,17 +4,28 @@ import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
+import no.nav.ezbrev.domain.objects.Mask;
 import no.nav.ezbrev.domain.to.Bestill;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.JpDokId;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.pdf.service.PdfService;
 import no.nav.ezbrev.repository.BrevdataRepository;
+import no.nav.ezbrev.repository.MaskRepository;
 import no.nav.ezbrev.security.internal.User;
+import no.nav.ezbrev.util.ShellUtils;
+import org.springframework.http.MediaType;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
 
 import javax.inject.Inject;
+import java.io.IOException;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+import static java.util.stream.Collectors.toSet;
 
 @RestController
 @RequestMapping("rest")
@@ -30,6 +41,15 @@ public class BestillController {
 
     @Inject
     private DokprodConsumer dokprodConsumer;
+
+    @Inject
+    private PdfService pdfService;
+
+    @Inject
+    private ShellUtils shellUtils;
+
+    @Inject
+    private MaskRepository maskRepository;
 
     @GetMapping(value = "/logintest")
     public @ResponseBody
@@ -55,7 +75,7 @@ public class BestillController {
                 .brevmal("000029")
                 .rediger(false)
                 .build();
-        return dokprodConsumer.bestill("t5", b);
+        return dokprodConsumer.bestill("t4", b);
     }
 
     @GetMapping(value = "/dokprodtestredigerbar")
@@ -98,6 +118,29 @@ public class BestillController {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         bestill.setXml(brevdata.getXmlInnhold());
         return bestill(env, bestill);
+    }
+
+    @GetMapping(value = "/bestill/pngpages/{env}/{brevdataId}")
+    public List<byte[]> pngpages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId)
+            throws EzbrevTechnicalException, EzbrevFunctionalException{
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        Bestill bestill = Bestill.builder()
+                .xml(brevdata.getXmlInnhold())
+                .brevmal(brevdata.getDokumentmal().getDokumenttypeId())
+                .rediger(false)
+                .build();
+        BestillResponse bestillResponse = bestill(env, bestill);
+        return pdfService.pdfToPng(bestillResponse.getDocument());
+    }
+
+//    @GetMapping(value = "/bestill/masked/{brevdataId}/{page}", produces = MediaType.IMAGE_PNG_VALUE)
+
+    @GetMapping(value = "/bestill/masked/{brevdataId}/{page}")
+    public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId, @PathVariable("page") Integer page) throws IOException {
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        Set<Mask> masks = maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()).stream().filter(m -> Objects.equals(m.getSidenr(), page)).collect(toSet());
+        byte[] fil = hentDokumentConsumer.getPng(brevdataId).get(page);
+        return pdfService.maskPage(fil, masks);
     }
 
 }
