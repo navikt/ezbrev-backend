@@ -72,8 +72,9 @@ public class DokprodConsumer {
                         .metawriteUri(fixURI(redigerbartDokumentResponse.getMetaforceURI(),env))
                         .build();
             } else {
-                // throw exception
-                return null;
+                    throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar",
+                            new Throwable("Kan ikke redigere en ikkeredigerbar mal"), "Kan ikke produsere brev",
+                            HttpStatus.FORBIDDEN);
             }
         } else {
             JpDokId jpDokId = produserBrev(bestill, env);
@@ -129,10 +130,17 @@ public class DokprodConsumer {
             return dokprodV2Client.getClient(env).produserIkkeredigerbartDokument(request);
         } catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart produserIkkeredigerbartDokumentDokumentErRedigerbart) {
             produserIkkeredigerbartDokumentDokumentErRedigerbart.printStackTrace();
-            throw new EzbrevTechnicalException();
+            throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar",
+                    new Throwable("Kan ikke redigere en ikkeredigerbar mal"), "Kan ikke produsere brev",
+                    HttpStatus.FORBIDDEN);
         } catch (ProduserIkkeredigerbartDokumentDokumentErVedlegg produserIkkeredigerbartDokumentDokumentErVedlegg) {
             produserIkkeredigerbartDokumentDokumentErVedlegg.printStackTrace();
             throw new EzbrevTechnicalException();
+        } catch (Exception e ){
+            e.printStackTrace();
+            throw new EzbrevTechnicalException(
+                    "Dokprod feilet. Kan skyldes feil ved databasen til Dokprod.", e,
+                    "Feil med dokprod", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 

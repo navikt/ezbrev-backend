@@ -75,7 +75,7 @@ public class BestillController {
                 .brevmal("000029")
                 .rediger(false)
                 .build();
-        return dokprodConsumer.bestill("t4", b);
+        return dokprodConsumer.bestill("t5", b);
     }
 
     @GetMapping(value = "/dokprodtestredigerbar")
