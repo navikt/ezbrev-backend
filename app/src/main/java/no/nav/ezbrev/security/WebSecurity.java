@@ -46,13 +46,22 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
 		http.csrf().disable();
 		if (!disable) {
 			http.authorizeRequests()
-					.antMatchers(HttpMethod.OPTIONS, "/rest/**").permitAll()
-					.antMatchers("/rest/**").hasRole("READ")
-						.and().httpBasic()
+					.antMatchers(HttpMethod.OPTIONS, "/donna/**").permitAll()
+					.antMatchers("/donna/**").hasRole("READ")
+					.and().httpBasic()
 					.and().anonymous()
-						.principal(User.anonPrincipal())
-						.authorities(User.anonRoles());
+					.principal(User.anonPrincipal())
+					.authorities(User.anonRoles());
 		}
+//		if (!disable) {
+//			http.authorizeRequests()
+//					.antMatchers(HttpMethod.OPTIONS, "/rest/**").permitAll()
+//					.antMatchers("/rest/**").hasRole("READ")
+//						.and().httpBasic()
+//					.and().anonymous()
+//						.principal(User.anonPrincipal())
+//						.authorities(User.anonRoles());
+//		}
 	}
 
 	@Bean
