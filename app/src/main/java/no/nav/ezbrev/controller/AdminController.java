@@ -22,7 +22,7 @@ import static java.util.stream.Collectors.groupingBy;
 @RestController
 @RequestMapping("rest/admin")
 @Slf4j
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "*")
 @Transactional
 public class AdminController {
 
