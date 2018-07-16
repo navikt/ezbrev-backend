@@ -5,6 +5,7 @@ import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.objects.*;
 import no.nav.ezbrev.repository.*;
 import no.nav.ezbrev.security.internal.SecureAdmin;
+import no.nav.ezbrev.security.internal.User;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.util.Assert;
@@ -150,7 +151,7 @@ public class AdminController {
         Assert.notNull(mask.getSidenr(), "Mangler sidenummer");
 
         mask.arrange();
-        MDC.put(Constants.USER_ID, "JMJ");
+        MDC.put(Constants.USER_ID, User.getUser().getDisplayName());
 
         Dokumentmal censorDokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
         Assert.notNull(censorDokumentmal, "Couldn't find dokumentmal");

@@ -71,11 +71,11 @@ public class BestillController {
     public @ResponseBody
     BestillResponse getDokprodV3() throws Exception {
         Bestill b = Bestill.builder()
-                .xml(brevdataRepository.findById((long) 71).get().getXmlInnhold())
-                .brevmal("000029")
+                .xml(brevdataRepository.findById((long) 4).get().getXmlInnhold()) //71
+                .brevmal("000064")//.brevmal("000029")
                 .rediger(false)
                 .build();
-        return dokprodConsumer.bestill("t5", b);
+        return dokprodConsumer.bestill("t4", b);
     }
 
     @GetMapping(value = "/dokprodtestredigerbar")
@@ -86,7 +86,7 @@ public class BestillController {
                 .brevmal("000064")
                 .rediger(true)
                 .build();
-        return dokprodConsumer.bestill("t5",b);
+        return dokprodConsumer.bestill("t4",b);
     }
 
     @PostMapping(value = "/bestill/{env}")
