@@ -24,4 +24,7 @@ public interface BrevpakkeRepository extends CrudRepository<Brevpakke, Long> {
 
     @Query(value = "select distinct b.leveranse from Brevpakke b", nativeQuery = true)
     List<String> getDistinctLeveranser();
+
+    @Query(value = "select * FROM BREVPAKKE", nativeQuery = true)
+    List<Brevpakke> getAll();
 }
