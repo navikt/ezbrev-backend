@@ -12,6 +12,7 @@ import no.nav.ezbrev.domain.to.UpdateBrevdataFormat;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentmalRepository;
+import no.nav.ezbrev.security.internal.User;
 import org.slf4j.MDC;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
@@ -85,7 +86,7 @@ public class XMLController {
     @PostMapping(value ="/postbrevdata")
     public @ResponseBody
     Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat){
-        MDC.put(Constants.USER_ID, "Halvor");
+        MDC.put(Constants.USER_ID, User.getUser().getUsername() + " - " + User.getUser().getDisplayName());
 
         assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
 
@@ -107,7 +108,7 @@ public class XMLController {
     @PostMapping(value ="/updatebrevdata")
     public @ResponseBody
     Brevdata postBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat) {
-        MDC.put(Constants.USER_ID, "Halvor");
+        MDC.put(Constants.USER_ID, User.getUser().getUsername() + " - " + User.getUser().getDisplayName());
 
         Assert.notNull(updateBrevdataFormat.getBrevdataId(), "Kan ikke oppdatatere brevdata, må ha brevdataId");
         Assert.hasText(updateBrevdataFormat.getXml(), "Kan ikke oppdatatere brevdata, må ha Xml");

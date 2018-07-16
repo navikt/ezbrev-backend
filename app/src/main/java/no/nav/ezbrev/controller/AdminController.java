@@ -151,7 +151,7 @@ public class AdminController {
         Assert.notNull(mask.getSidenr(), "Mangler sidenummer");
 
         mask.arrange();
-        MDC.put(Constants.USER_ID, User.getUser().getUsername() + "-" + User.getUser().getDisplayName());
+        MDC.put(Constants.USER_ID, User.getUser().getUsername() + " - " + User.getUser().getDisplayName());
 
         Dokumentmal censorDokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
         Assert.notNull(censorDokumentmal, "Couldn't find dokumentmal");
