@@ -30,7 +30,7 @@ import static java.util.stream.Collectors.toSet;
 @RestController
 @RequestMapping("rest")
 @Slf4j
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "*")
 public class BestillController {
 
     @Inject

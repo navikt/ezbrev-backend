@@ -23,7 +23,7 @@ import java.util.List;
 @RestController
 @RequestMapping("rest")
 @Slf4j
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "*")
 public class EnvController {
 
 	public static final String GET_ENVS_URL = "https://vera.adeo.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=dokkat";

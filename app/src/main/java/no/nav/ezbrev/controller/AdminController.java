@@ -7,6 +7,7 @@ import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.repository.*;
 import no.nav.ezbrev.security.internal.SecureAdmin;
+import no.nav.ezbrev.security.internal.User;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.util.Assert;
@@ -24,7 +25,7 @@ import static java.util.stream.Collectors.groupingBy;
 @RestController
 @RequestMapping("rest/admin")
 @Slf4j
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "*")
 @Transactional
 public class AdminController {
 
@@ -141,7 +142,7 @@ public class AdminController {
 
 //    // POST
 
-    @SecureAdmin
+//    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/dokumentmal/{dokumentmalId}/masks")
     public @ResponseBody Mask postMask(@RequestBody Mask mask, @PathVariable("dokumentmalId") Long dokumentmalId)  {
@@ -152,7 +153,7 @@ public class AdminController {
         Assert.notNull(mask.getSidenr(), "Kan ikke lagre maskering. Mangler sidenummer");
 
         mask.arrange();
-        MDC.put(Constants.USER_ID, "JMJ");
+        MDC.put(Constants.USER_ID, User.getUser().getUsername() + "-" + User.getUser().getDisplayName());
 
         Dokumentmal censorDokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
         Assert.notNull(censorDokumentmal, "Couldn't find dokumentmal");
@@ -206,16 +207,22 @@ public class AdminController {
 @DeleteMapping(value = "/brevdata/{brevdataId}")
     public void deleteBrevdata(@PathVariable("brevdataId") Long brevdataId) {
         Assert.notNull(brevdataRepository.findBrevdataByBrevdataId(brevdataId), "Finner ikke brevdata med denne ID");
+        Dokumentvariant godkjent = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdataRepository.findBrevdataByBrevdataId(brevdataId));
+        if (godkjent != null){
+            dokumentVariantRepository.delete(godkjent);
+        }
+        if (filinfoRepository.findAllByDokumentvariant(godkjent) != null){
+            filinfoRepository.deleteAllByDokumentvariant(godkjent);
+        }
         brevdataRepository.deleteBrevdataByBrevdataId(brevdataId);
     }
 
-//    @SecureAdmin
-    @ResponseStatus(HttpStatus.OK)
-    @DeleteMapping(value = "/brevpakke/{brevpakkeId}")
-    public void deleteBrevpakke(@PathVariable("brevpakkeId") Long brevpakkeId) {
-        Assert.notNull(brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId), "Finner ikke brevpakke med denne ID");
-        brevpakkeRepository.deleteBrevpakkeByBrevpakkeId(brevpakkeId);
-    }
+//    @SecureAdmin // Brukes ikke
+//    @DeleteMapping(value = "/brevpakke/{brevpakkeId}")
+//    public void deleteBrevpakke(@PathVariable("brevpakkeId") Long brevpakkeId) {
+//        Assert.notNull(brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId), "Finner ikke brevpakke med denne ID");
+//        brevpakkeRepository.deleteBrevpakkeByBrevpakkeId(brevpakkeId);
+//    }
 
 //    @SecureAdmin
 @ResponseStatus(HttpStatus.OK)

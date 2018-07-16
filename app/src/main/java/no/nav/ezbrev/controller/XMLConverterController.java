@@ -11,7 +11,7 @@ import javax.inject.Inject;
 
 @RestController
 @RequestMapping(value = "/rest/xmlconverter", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "*")
 public class XMLConverterController {
 
 	@Inject
