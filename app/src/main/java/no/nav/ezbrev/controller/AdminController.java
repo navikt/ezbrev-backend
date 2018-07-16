@@ -3,6 +3,7 @@ package no.nav.ezbrev.controller;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.objects.*;
+import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.repository.*;
 import no.nav.ezbrev.security.internal.SecureAdmin;
@@ -163,8 +164,8 @@ public class AdminController {
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/brevdata/{brevdataId}/masks")
-    public void postMasksForBrevdata(@RequestBody @Validated ArrayList<Mask> masks, @PathVariable("brevdataId") Long brevdataId) {
-        Assert.notNull(brevdataRepository.findBrevdataByBrevdataId(brevdataId), "Fant ingen brevdata med denne ID");
+    public void postMasksForBrevdata(@RequestBody @Validated ArrayList<Mask> masks, @PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException {
+        EzbrevAssert.notNullFunc(brevdataRepository.findBrevdataByBrevdataId(brevdataId), "Fant ingen brevdata med denne ID");
         Long dokumentmalId = dokumentVariantRepository.findDokumentIdByBrevdataId(brevdataId);
 //        maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)).clear();
         masks.stream().forEach(item -> postMask(item, dokumentmalId));
