@@ -5,6 +5,7 @@ import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.objects.*;
 import no.nav.ezbrev.repository.*;
 import no.nav.ezbrev.security.internal.SecureAdmin;
+import no.nav.ezbrev.security.internal.User;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.util.Assert;
@@ -139,7 +140,7 @@ public class AdminController {
 
 //    // POST
 
-    @SecureAdmin
+//    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/dokumentmal/{dokumentmalId}/masks")
     public Mask postMask(@RequestBody Mask mask, @PathVariable("dokumentmalId") Long dokumentmalId)  {
@@ -150,7 +151,7 @@ public class AdminController {
         Assert.notNull(mask.getSidenr(), "Mangler sidenummer");
 
         mask.arrange();
-        MDC.put(Constants.USER_ID, "JMJ");
+        MDC.put(Constants.USER_ID, User.getUser().getUsername() + "-" + User.getUser().getDisplayName());
 
         Dokumentmal censorDokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
         Assert.notNull(censorDokumentmal, "Couldn't find dokumentmal");
@@ -159,7 +160,7 @@ public class AdminController {
         return maskRepository.save(mask);
     }
 
-    @SecureAdmin
+//    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/brevdata/{brevdataId}/masks")
     public void postMasksForBrevdata(@RequestBody @Validated ArrayList<Mask> masks, @PathVariable("brevdataId") Long brevdataId) {
@@ -169,7 +170,7 @@ public class AdminController {
         masks.stream().forEach(item -> postMask(item, dokumentmalId));
     }
 
-    @SecureAdmin
+//    @SecureAdmin
     @PostMapping(value = "/brevpakke/leveranse/{brevpakkeId}/{leveransenavn}")
     public void changeLeveranseNavn(@PathVariable("brevpakkeId") Long brevpakkeId, @PathVariable("leveransenavn") String leveransenavn) {
         Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId);
@@ -197,28 +198,35 @@ public class AdminController {
 
     // DELETE
 
-    @SecureAdmin
+//    @SecureAdmin
     @DeleteMapping(value = "/brevdata/{brevdataId}")
     public void deleteBrevdata(@PathVariable("brevdataId") Long brevdataId) {
         Assert.notNull(brevdataRepository.findBrevdataByBrevdataId(brevdataId), "Finner ikke brevdata med denne ID");
+        Dokumentvariant godkjent = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdataRepository.findBrevdataByBrevdataId(brevdataId));
+        if (godkjent != null){
+            dokumentVariantRepository.delete(godkjent);
+        }
+        if (filinfoRepository.findAllByDokumentvariant(godkjent) != null){
+            filinfoRepository.deleteAllByDokumentvariant(godkjent);
+        }
         brevdataRepository.deleteBrevdataByBrevdataId(brevdataId);
     }
 
-    @SecureAdmin
-    @DeleteMapping(value = "/brevpakke/{brevpakkeId}")
-    public void deleteBrevpakke(@PathVariable("brevpakkeId") Long brevpakkeId) {
-        Assert.notNull(brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId), "Finner ikke brevpakke med denne ID");
-        brevpakkeRepository.deleteBrevpakkeByBrevpakkeId(brevpakkeId);
-    }
+//    @SecureAdmin // Brukes ikke
+//    @DeleteMapping(value = "/brevpakke/{brevpakkeId}")
+//    public void deleteBrevpakke(@PathVariable("brevpakkeId") Long brevpakkeId) {
+//        Assert.notNull(brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId), "Finner ikke brevpakke med denne ID");
+//        brevpakkeRepository.deleteBrevpakkeByBrevpakkeId(brevpakkeId);
+//    }
 
-    @SecureAdmin
+//    @SecureAdmin
     @DeleteMapping(value = "/mask/{maskId}")
     public void deleteMask(@PathVariable("maskId") Long maskId) {
         Assert.notNull(maskRepository.findMaskByMaskId(maskId), "Finner ikke maskering med denne ID");
         maskRepository.deleteMaskByMaskId(maskId);
     }
 
-    @SecureAdmin
+//    @SecureAdmin
     @DeleteMapping(value = "/brevdata/{brevdataId}/masks")
     public void deleteMasksForBrevdata(@PathVariable("brevdataId") Long brevdataId) {
         Assert.notNull(dokumentVariantRepository.findDokumentIdByBrevdataId(brevdataId), "Finner ikke brevdata med denne IDen");
