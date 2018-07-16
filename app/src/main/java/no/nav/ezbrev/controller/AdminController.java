@@ -5,9 +5,11 @@ import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.objects.*;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
+import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.*;
 import no.nav.ezbrev.security.internal.SecureAdmin;
 import no.nav.ezbrev.security.internal.User;
+import no.nav.ezbrev.sql.to.XmlResult;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.util.Assert;
@@ -51,92 +53,109 @@ public class AdminController {
 
     // Brevpakke
 
-    @GetMapping(value = "/brevpakke")
-    public @ResponseBody List<Brevpakke> listBrevpakker() {
-        return brevpakkeRepository.findAll();
-    }
-
-    @GetMapping(value = "/brevpakke/{navn}/{leveranse}")
-    public @ResponseBody List<Brevpakke> listBrevpakkerMedNavnForLeveranse(@PathVariable("navn") String navn,
-                                                             @PathVariable("leveranse") String leveranse) {
-        List<Brevpakke> brevpakkeList = brevpakkeRepository.findAllByNavnAndLeveranse(navn, leveranse);
-        Assert.notEmpty(brevpakkeList, "Finner ingen brevpakker med det navnet og leveransen");
-        return brevpakkeList;
-    }
-
-    @GetMapping(value = "/brevpakke/{brevpakkeId}")
-    public @ResponseBody Brevpakke findBrevpakke(@PathVariable("brevpakkeId") Long brevpakkeId) {
-        Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId);
-        Assert.notNull(brevpakke, "fant ikke brevpakkeId=" + brevpakkeId);
-        return brevpakke;
-    }
-
-    @GetMapping(value = "/brevpakke/{brevpakkeId}/dokumentmals")
-    public @ResponseBody List<Dokumentmal> findDokumentmalsForBrevpakke(@PathVariable("brevpakkeId") Long brevpakkeId) {
-        Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId);
-        return dokumentmalRepository.findAllByBrevpakke(brevpakke);
-    }
+//    @GetMapping(value = "/brevpakke")
+//    public @ResponseBody List<Brevpakke> listBrevpakker() throws EzbrevFunctionalException{
+//        List<Brevpakke> brevpakkeList = brevpakkeRepository.findAll();
+//        EzbrevAssert.notEmptyFunc(brevpakkeList, "Ingen brevpakker funnet");
+//        return brevpakkeRepository.findAll();
+//    }
+//
+//    @GetMapping(value = "/brevpakke/{navn}/{leveranse}")
+//    public @ResponseBody List<Brevpakke> listBrevpakkerMedNavnForLeveranse(@PathVariable("navn") String navn,
+//                                                             @PathVariable("leveranse") String leveranse) throws EzbrevFunctionalException{
+//        List<Brevpakke> brevpakkeList = brevpakkeRepository.findAllByNavnAndLeveranse(navn, leveranse);
+//        EzbrevAssert.notEmptyFunc(brevpakkeList, "Finner ingen brevpakker med det navn = " + navn + " og leveranse = " + leveranse);
+//        return brevpakkeList;
+//    }
+//
+//    @GetMapping(value = "/brevpakke/{brevpakkeId}")
+//    public @ResponseBody Brevpakke findBrevpakke(@PathVariable("brevpakkeId") Long brevpakkeId) throws EzbrevFunctionalException{
+//        Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId);
+//        EzbrevAssert.notNullFunc(brevpakke, "Fant ikke brevpakke med brevpakkeId = " + brevpakkeId);
+//        return brevpakke;
+//    }
+//
+//    @GetMapping(value = "/brevpakke/{brevpakkeId}/dokumentmals")
+//    public @ResponseBody List<Dokumentmal> findDokumentmalsForBrevpakke(@PathVariable("brevpakkeId") Long brevpakkeId) throws EzbrevFunctionalException{
+//        Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId);
+//        EzbrevAssert.notNullFunc(brevpakke, "Finner ikke brevpakke med brevpakkeId = " + brevpakkeId);
+//        return dokumentmalRepository.findAllByBrevpakke(brevpakke);
+//    }
 
 //     Dokumentmal
 
     @GetMapping(value = "/dokumentmal/{dokumentmalId}")
-    public @ResponseBody Dokumentmal findDokumentmal(@PathVariable("dokumentmalId") Long dokumentmalId) {
-        return dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
+    public @ResponseBody Dokumentmal findDokumentmal(@PathVariable("dokumentmalId") Long dokumentmalId) throws EzbrevFunctionalException{
+        Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
+        EzbrevAssert.notNullFunc(dokumentmal, "Finner ikke dokumentmal med dokumentId = " + dokumentmalId);
+        return dokumentmal;
     }
 
     @GetMapping(value = "/dokumentmal/{dokumentmalId}/dokumentvariants")
-    public @ResponseBody List<Dokumentvariant> findDokumentvariantsForDokumentmal(@PathVariable("dokumentmalId") Long dokumentmalId) {
-        return dokumentVariantRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId));
+    public @ResponseBody List<Dokumentvariant> findDokumentvariantsForDokumentmal(@PathVariable("dokumentmalId") Long dokumentmalId) throws EzbrevFunctionalException{
+        Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
+        EzbrevAssert.notNullFunc(dokumentmal, "Finner ikke dokumentmal med dokumentId = " + dokumentmalId);
+        return dokumentVariantRepository.findAllByDokumentmal(dokumentmal);
     }
 
     @GetMapping(value = "/dokumentmal/{dokumentmalId}/brevdatas")
-    public @ResponseBody List<Brevdata> findBrevdatasForDokumentmal(@PathVariable("dokumentmalId") Long dokumentmalId) {
-        return brevdataRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId));
+    public @ResponseBody List<Brevdata> findBrevdatasForDokumentmal(@PathVariable("dokumentmalId") Long dokumentmalId) throws EzbrevFunctionalException {
+        Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
+        EzbrevAssert.notNullFunc(dokumentmal, "Finner ikke dokumentmal med dokumentId = " + dokumentmalId);
+        return brevdataRepository.findAllByDokumentmal(dokumentmal);
     }
 
     @GetMapping(value = "/dokumentmal/{dokumentmalId}/masks")
-    public @ResponseBody List<Mask> findMasksForDokumentmal(@PathVariable("dokumentmalId") Long dokumentmalId) {
-        List<Mask> maskList= new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)));
+    public @ResponseBody List<Mask> findMasksForDokumentmal(@PathVariable("dokumentmalId") Long dokumentmalId) throws EzbrevFunctionalException{
+        Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
+        EzbrevAssert.notNullFunc(dokumentmal, "Finner ikke dokumentmal med dokumentId = " + dokumentmalId);
+        List<Mask> maskList= new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmal));
         return maskList;
     }
 
     @GetMapping(value = "/brevdata/{brevdataId}/masks")
-    public @ResponseBody Map<Integer, List<Mask>> findMasksForBrevdataAndGroupBySideNr(@PathVariable("brevdataId") Long brevdataId) {
+    public @ResponseBody Map<Integer, List<Mask>> findMasksForBrevdataAndGroupBySideNr(@PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException{
         Long dokumentmalId = dokumentVariantRepository.findDokumentIdByBrevdataId(brevdataId);
+        EzbrevAssert.notNullFunc(dokumentmalId, "Finner ikke tilhørende dokumentmal til brevdata med brevdataId = " + brevdataId);
         List<Mask> maskList = new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)));
-        Assert.notEmpty(maskList, "Brevdatas dokumentmal har ingen maskeringer");
         return maskList.stream().collect(groupingBy(Mask::getSidenr));
     }
 
     // Brevdata
 
-    @GetMapping(value = "/brevdata/{brevdataId}")
-    public @ResponseBody Brevdata findBrevdata(@PathVariable("brevdataId") Long brevdataId) {
-        return brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-    }
+//    @GetMapping(value = "/brevdata/{brevdataId}")
+//    public @ResponseBody Brevdata findBrevdata(@PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException{
+//        return brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+//    }
 
     @GetMapping(value = "/brevdata/{brevdataId}/dokumentvariant")
-    public @ResponseBody Dokumentvariant findDokumentvariantsForBrevdata(@PathVariable("brevdataId") Long brevdataId) {
-        return dokumentVariantRepository.findDokumentvariantByBrevdata(brevdataRepository.findBrevdataByBrevdataId(brevdataId));
+    public @ResponseBody Dokumentvariant findDokumentvariantsForBrevdata(@PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException{
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        EzbrevAssert.notNullFunc(brevdata, "Finner ikke brevdata med brevdataId = " + brevdataId);
+        return dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
     }
 
     // Dokumentvariant
 
     @GetMapping(value = "/dokumentvariant/{dokumentvariantId}")
-    public @ResponseBody Dokumentvariant findDokumentvariant(@PathVariable("dokumentvariantId") Long dokumentvariantId) {
-        return dokumentVariantRepository.findAllByDokumentvariantId(dokumentvariantId);
+    public @ResponseBody Dokumentvariant findDokumentvariant(@PathVariable("dokumentvariantId") Long dokumentvariantId) throws EzbrevFunctionalException{
+        Dokumentvariant dokumentvariant = dokumentVariantRepository.findAllByDokumentvariantId(dokumentvariantId);
+        EzbrevAssert.notNullFunc(dokumentvariant, "Finner ikke dokumentvariant med dokumentvariantId = " + dokumentvariantId);
+        return dokumentvariant;
     }
 
     @GetMapping(value = "/dokumentvariant/{dokumentvariantId}/filInfos")
-    public @ResponseBody List<FilInfo> findFilInfosForDokumentvariant(@PathVariable("dokumentvariantId") Long dokumentvariantId) {
-        return filinfoRepository.findAllByDokumentvariant(dokumentVariantRepository.findAllByDokumentvariantId(dokumentvariantId));
+    public @ResponseBody List<FilInfo> findFilInfosForDokumentvariant(@PathVariable("dokumentvariantId") Long dokumentvariantId) throws EzbrevFunctionalException{
+        Dokumentvariant dokumentvariant = dokumentVariantRepository.findAllByDokumentvariantId(dokumentvariantId);
+        EzbrevAssert.notNullFunc(dokumentvariant, "Finner ikke dokumentvariant med dokumentvariantId = " + dokumentvariantId);
+        return filinfoRepository.findAllByDokumentvariant(dokumentvariant);
     }
 
 //    // FilInfo
 
     @GetMapping(value = "/filInfo/{filInfoId}")
     public @ResponseBody FilInfo findFilInfo(@PathVariable("filInfoId") Long filInfoId) throws Exception{
-        Assert.notNull(filinfoRepository.findByFilInfoId(filInfoId), "Finner ikke filinfo med den IDen");
+        EzbrevAssert.notNullFunc(filinfoRepository.findByFilInfoId(filInfoId), "Finner ikke filinfo med filinfoId = " + filInfoId);
         return filinfoRepository.findByFilInfoId(filInfoId);
     }
 
@@ -145,41 +164,56 @@ public class AdminController {
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/dokumentmal/{dokumentmalId}/masks")
-    public @ResponseBody Mask postMask(@RequestBody Mask mask, @PathVariable("dokumentmalId") Long dokumentmalId)  {
-        Assert.notNull(mask.getXStart(), "Kan ikke lagre maskering. Mangler x_start");
-        Assert.notNull(mask.getXSlutt(), "Kan ikke lagre maskering. Mangler x_slutt");
-        Assert.notNull(mask.getYStart(), "Kan ikke lagre maskering. Mangler y_start");
-        Assert.notNull(mask.getYSlutt(), "Kan ikke lagre maskering. Mangler y_slutt");
-        Assert.notNull(mask.getSidenr(), "Kan ikke lagre maskering. Mangler sidenummer");
+    public @ResponseBody Mask postMask(@RequestBody Mask mask, @PathVariable("dokumentmalId") Long dokumentmalId)  throws EzbrevFunctionalException, EzbrevTechnicalException {
+        EzbrevAssert.notNullFunc(mask.getXStart(), "Kan ikke lagre maskering. Mangler x_start");
+        EzbrevAssert.notNullFunc(mask.getXSlutt(), "Kan ikke lagre maskering. Mangler x_slutt");
+        EzbrevAssert.notNullFunc(mask.getYStart(), "Kan ikke lagre maskering. Mangler y_start");
+        EzbrevAssert.notNullFunc(mask.getYSlutt(), "Kan ikke lagre maskering. Mangler y_slutt");
+        EzbrevAssert.notNullFunc(mask.getSidenr(), "Kan ikke lagre maskering. Mangler sidenummer");
 
         mask.arrange();
         MDC.put(Constants.USER_ID, User.getUser().getUsername() + "-" + User.getUser().getDisplayName());
 
         Dokumentmal censorDokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
-        Assert.notNull(censorDokumentmal, "Couldn't find dokumentmal");
+        EzbrevAssert.notNullFunc(censorDokumentmal, "Finner ikke dokumentmal med dokumentmalId = " + dokumentmalId);
         mask.setDokumentmal(censorDokumentmal);
 
-        return maskRepository.save(mask);
+        try{
+            return maskRepository.save(mask);
+        }
+        catch(Exception e){
+            throw new EzbrevTechnicalException("Fikk feilmelding ved save til database", e);
+        }
+
     }
 
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/brevdata/{brevdataId}/masks")
-    public void postMasksForBrevdata(@RequestBody @Validated ArrayList<Mask> masks, @PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException {
-        EzbrevAssert.notNullFunc(brevdataRepository.findBrevdataByBrevdataId(brevdataId), "Fant ingen brevdata med denne ID");
-        Long dokumentmalId = dokumentVariantRepository.findDokumentIdByBrevdataId(brevdataId);
+    public void postMasksForBrevdata(@RequestBody @Validated ArrayList<Mask> masks, @PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException, EzbrevTechnicalException {
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        EzbrevAssert.notNullFunc(brevdata, "Fant ingen brevdata med brevdataId = " + brevdataId);
+        Long dokumentmalId = brevdata.getDokumentmal().getDokumentmalId();
+        EzbrevAssert.notNullFunc(dokumentmalId, "Fant ingen dokumentmal tilhørende denne brevdataen");
 //        maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)).clear();
-        masks.stream().forEach(item -> postMask(item, dokumentmalId));
+        for(Mask item : masks){
+            postMask(item, dokumentmalId);
+        }
     }
 
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/brevpakke/leveranse/{brevpakkeId}/{leveransenavn}")
-    public void changeLeveranseNavn(@PathVariable("brevpakkeId") Long brevpakkeId, @PathVariable("leveransenavn") String leveransenavn) {
+    public void changeLeveranseNavn(@PathVariable("brevpakkeId") Long brevpakkeId, @PathVariable("leveransenavn") String leveransenavn) throws EzbrevTechnicalException, EzbrevFunctionalException{
         Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId);
-        Assert.notNull(brevpakke, "Fant ingen brevpakke med denne ID");
+        EzbrevAssert.notNullFunc(brevpakke, "Fant ingen brevpakke med brevpakkeID = " + brevpakkeId);
         brevpakke.setLeveranse(leveransenavn);
-        brevpakkeRepository.save(brevpakke);
+        try{
+            brevpakkeRepository.save(brevpakke);
+        }
+        catch(Exception e){
+            throw new EzbrevTechnicalException("Fikk feilmelding ved save til database", e);
+        }
     }
 
     // PUT
@@ -202,12 +236,14 @@ public class AdminController {
     // DELETE
 
 //    @SecureAdmin
-@ResponseStatus(HttpStatus.OK)
+    @ResponseStatus(HttpStatus.OK)
+    @DeleteMapping(value = "/brevdata/{brevdataId}")
+    public void deleteBrevdata(@PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException, EzbrevTechnicalException {
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        EzbrevAssert.notNullFunc(brevdata, "Fant ingen brevdata med brevdataId = " + brevdataId);
+        Dokumentvariant godkjent = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
+        EzbrevAssert.notNullFunc(godkjent, "Fant ingen tilhørende dokumentmalvariant til denne brevdataen. ");
 
-@DeleteMapping(value = "/brevdata/{brevdataId}")
-    public void deleteBrevdata(@PathVariable("brevdataId") Long brevdataId) {
-        Assert.notNull(brevdataRepository.findBrevdataByBrevdataId(brevdataId), "Finner ikke brevdata med denne ID");
-        Dokumentvariant godkjent = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdataRepository.findBrevdataByBrevdataId(brevdataId));
         if (godkjent != null){
             dokumentVariantRepository.delete(godkjent);
         }
@@ -225,24 +261,31 @@ public class AdminController {
 //    }
 
 //    @SecureAdmin
-@ResponseStatus(HttpStatus.OK)
+    @ResponseStatus(HttpStatus.OK)
+    @DeleteMapping(value = "/mask/{maskId}")
+    public void deleteMask(@PathVariable("maskId") Long maskId) throws EzbrevTechnicalException, EzbrevFunctionalException{
+        EzbrevAssert.notNullFunc(maskRepository.findMaskByMaskId(maskId), "Finner ikke maskering med maskeringsId = " + maskId);
+        try {
+            maskRepository.deleteMaskByMaskId(maskId);
 
-@DeleteMapping(value = "/mask/{maskId}")
-    public void deleteMask(@PathVariable("maskId") Long maskId) {
-        Assert.notNull(maskRepository.findMaskByMaskId(maskId), "Finner ikke maskering med denne ID");
-        maskRepository.deleteMaskByMaskId(maskId);
+        } catch(Exception e) {
+            throw new EzbrevTechnicalException("Fikk feilmelding ved sletting av maskering", e);
+        }
     }
 
 //    @SecureAdmin
-@ResponseStatus(HttpStatus.OK)
-
-@DeleteMapping(value = "/brevdata/{brevdataId}/masks")
-    public void deleteMasksForBrevdata(@PathVariable("brevdataId") Long brevdataId) {
-        Assert.notNull(dokumentVariantRepository.findDokumentIdByBrevdataId(brevdataId), "Finner ikke brevdata med denne IDen");
-        Long dokumentmalId = dokumentVariantRepository.findDokumentIdByBrevdataId(brevdataId);
-        Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
-        Assert.notNull(maskRepository.findAllByDokumentmal(dokumentmal), "Denne brevdataen har ingen maskeringer");
-        maskRepository.deleteMasksByDokumentmal(dokumentmal);
+    @ResponseStatus(HttpStatus.OK)
+    @DeleteMapping(value = "/brevdata/{brevdataId}/masks")
+    public void deleteMasksForBrevdata(@PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException, EzbrevTechnicalException{
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        EzbrevAssert.notNullFunc(brevdata, "Fant ingen brevdata med brevdataId = " + brevdataId);
+        Dokumentmal dokumentmal = brevdata.getDokumentmal();
+        EzbrevAssert.notNullFunc(dokumentmal, "Fant ingen dokumentmal tilhørende denne brevdataen");
+        try{
+            maskRepository.deleteMasksByDokumentmal(dokumentmal);
+        }catch(Exception e){
+            throw new EzbrevTechnicalException("Fikk feilmelding ved sletting av maskeringer", e);
+        }
     }
 
 
