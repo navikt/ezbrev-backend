@@ -1,6 +1,6 @@
 naisPipeline {
     applicationName = "ezbrev-backend"
     dockerfileDir = "./app"
-    deployEnvironmentT = "t4"
+    deployEnvironmentT = "q4"
     owner="DOKBREV"
 }
