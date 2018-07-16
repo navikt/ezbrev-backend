@@ -2,6 +2,7 @@ package no.nav.ezbrev.consumer.dokprod;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
+import no.nav.ezbrev.consumer.HentConsumerUtil;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.consumer.metaforce.MetawriteConsumer;
 import no.nav.ezbrev.domain.to.Bestill;
@@ -38,7 +39,6 @@ import java.io.StringReader;
 
 @Slf4j
 @Component
-@EnableRetry
 public class DokprodConsumer {
 
     //Adresse
@@ -53,13 +53,13 @@ public class DokprodConsumer {
     private DokprodV2Client dokprodV2Client;
 
     @Inject
-    private HentDokumentConsumer hentDokumentConsumer;
-
-    @Inject
     private MetawriteConsumer metawriteConsumer;
 
     @Inject
     private DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
+
+    @Inject
+    private HentConsumerUtil hentConsumerUtil;
 
     public DokprodConsumer() {
     }
@@ -81,8 +81,7 @@ public class DokprodConsumer {
             }
         } else {
             JpDokId jpDokId = produserBrev(bestill, env);
-            //log.info("journalid  =%s, ");
-            return hentRedigerbartDokument(jpDokId, env);
+            return hentConsumerUtil.hentRedigerbartDokument(jpDokId, env);
         }
     }
 
@@ -105,12 +104,6 @@ public class DokprodConsumer {
         }
     }
 
-    @Retryable(include = {EzbrevFunctionalException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500, multiplier = 1))
-    private BestillResponse hentRedigerbartDokument (JpDokId jpDokId, String env) throws EzbrevFunctionalException, EzbrevTechnicalException {
-        log.info("Trying");
-        return hentDokumentConsumer.getDokument(jpDokId.getJpId(),
-                jpDokId.getDokId(),env);
-    }
 
     private ProduserIkkeredigerbartDokumentResponse bestillIkkeRedigertbart(String env, Bestill bestill)
             throws EzbrevFunctionalException, EzbrevTechnicalException {
@@ -121,7 +114,7 @@ public class DokprodConsumer {
         try{
             request.setBrevdata(createDomElement(bestill.getXml()));
         } catch (IllegalStateException e){
-            e.printStackTrace();
+            log.warn(e.getStackTrace().toString());
             throw new EzbrevFunctionalException(
                     String.format("Kunne ikke parse XML."), e,
                     "Ugyldig XML", HttpStatus.BAD_REQUEST);
@@ -129,7 +122,7 @@ public class DokprodConsumer {
         try {
             return dokprodV2Client.getClient(env).produserIkkeredigerbartDokument(request);
         } catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart produserIkkeredigerbartDokumentDokumentErRedigerbart) {
-            produserIkkeredigerbartDokumentDokumentErRedigerbart.printStackTrace();
+            log.warn(produserIkkeredigerbartDokumentDokumentErRedigerbart.getStackTrace().toString());
             throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar",
                     new Throwable("Kan ikke redigere en ikkeredigerbar mal"), "Kan ikke produsere brev",
                     HttpStatus.FORBIDDEN);
@@ -153,7 +146,7 @@ public class DokprodConsumer {
         try {
             request.setBrevdata(createDomElement(bestill.getXml()));
         } catch (IllegalStateException e){
-            e.printStackTrace();
+            log.warn(e.getStackTrace().toString());
             throw new EzbrevFunctionalException(
                     String.format("Kunne ikke parse XML."), e,
                             "Ugyldig XML", HttpStatus.BAD_REQUEST);

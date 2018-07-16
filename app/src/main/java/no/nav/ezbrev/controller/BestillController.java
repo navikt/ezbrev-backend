@@ -8,6 +8,7 @@ import no.nav.ezbrev.domain.objects.Mask;
 import no.nav.ezbrev.domain.to.Bestill;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.JpDokId;
+import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.pdf.service.PdfService;
@@ -93,8 +94,8 @@ public class BestillController {
     public @ResponseBody
     BestillResponse bestill(@PathVariable("env") String env, @RequestBody Bestill bestill)
             throws EzbrevTechnicalException, EzbrevFunctionalException {
-        Assert.hasText(bestill.getBrevmal(), "mangler brevmal");
-        Assert.hasText(bestill.getXml(), "mangler xml");
+        EzbrevAssert.hasText(bestill.getBrevmal(),"mangler brevmal");
+        EzbrevAssert.hasText(bestill.getXml(),"mangler xml");
         return dokprodConsumer.bestill(env, bestill);
     }
 
@@ -105,7 +106,7 @@ public class BestillController {
                                 @RequestBody Bestill bestill)
             throws EzbrevTechnicalException, EzbrevFunctionalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-        Assert.isTrue(brevdata != null, "Fant ikke brevdata med gitt id.");
+        EzbrevAssert.notNullFunc(brevdata, "Fant ikke brevdata med gitt id.");
         bestill.setXml(brevdata.getXmlInnhold());
         return dokprodConsumer.produserBrev(bestill,env);
     }
@@ -121,7 +122,7 @@ public class BestillController {
     }
 
     @GetMapping(value = "/bestill/pngpages/{env}/{brevdataId}")
-    public List<byte[]> pngpages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId)
+    public List<byte[]> pngPages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId)
             throws EzbrevTechnicalException, EzbrevFunctionalException{
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         Bestill bestill = Bestill.builder()
@@ -133,14 +134,14 @@ public class BestillController {
         return pdfService.pdfToPng(bestillResponse.getDocument());
     }
 
-//    @GetMapping(value = "/bestill/masked/{brevdataId}/{page}", produces = MediaType.IMAGE_PNG_VALUE)
-
+//  @GetMapping(value = "/bestill/masked/{brevdataId}/{page}", produces = MediaType.IMAGE_PNG_VALUE)
     @GetMapping(value = "/bestill/masked/{brevdataId}/{page}")
-    public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId, @PathVariable("page") Integer page) throws IOException {
+    public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId, @PathVariable("page") Integer page)
+            throws IOException, EzbrevFunctionalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        EzbrevAssert.notNullFunc(brevdata, "Fant ikke brevdata med gitt id.");
         Set<Mask> masks = maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()).stream().filter(m -> Objects.equals(m.getSidenr(), page)).collect(toSet());
         byte[] fil = hentDokumentConsumer.getPng(brevdataId).get(page);
         return pdfService.maskPage(fil, masks);
     }
-
 }
