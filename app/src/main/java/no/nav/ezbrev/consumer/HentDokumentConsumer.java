@@ -78,6 +78,7 @@ public class HentDokumentConsumer {
         vf.setValue("ARKIV"); // PRODUKSJON if redigerbart
         request.setVariantformat(vf);
         HentDokumentResponse response = null;
+        log.info(request.getJournalpostId());
         try {
             response = journalV2.hentDokument(request);
         } catch (HentDokumentDokumentIkkeFunnet hentDokumentDokumentIkkeFunnet) {
