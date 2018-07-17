@@ -113,8 +113,8 @@ public class AdminController {
 //        return brevdataRepository.findAllByDokumentmal(dokumentmal);
 //    }
 
-    @GetMapping(value = "/dokumentmal/{dokumentmalId}/masks")
-    public @ResponseBody List<Mask> findMasksForDokumentmal(@PathVariable("dokumentmalId") String dokumenttypeId) throws EzbrevFunctionalException{
+    @GetMapping(value = "/dokumentmal/{dokumenttypeId}/masks")
+    public @ResponseBody List<Mask> findMasksForDokumentmal(@PathVariable("dokumenttypeId") String dokumenttypeId) throws EzbrevFunctionalException{
         Long dokumentmalId = getDokumentIdfromDokumenttypeId(dokumenttypeId);
         Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
         EzbrevAssert.notNullFunc(dokumentmal, "Finner ikke dokumentmal med dokumenttypeId = " + dokumenttypeId);
@@ -164,8 +164,8 @@ public class AdminController {
 
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping(value = "/dokumentmal/{dokumentmalId}/masks")
-    public @ResponseBody Mask postMask(@RequestBody Mask mask, @PathVariable("dokumentmalId") String dokumenttypeId)  throws EzbrevFunctionalException, EzbrevTechnicalException {
+    @PostMapping(value = "/dokumentmal/{dokumenttypeId}/masks")
+    public @ResponseBody Mask postMask(@RequestBody Mask mask, @PathVariable("dokumenttypeId") String dokumenttypeId)  throws EzbrevFunctionalException, EzbrevTechnicalException {
         EzbrevAssert.notNullFunc(mask.getXStart(), "Kan ikke lagre maskering. Mangler x_start");
         EzbrevAssert.notNullFunc(mask.getXSlutt(), "Kan ikke lagre maskering. Mangler x_slutt");
         EzbrevAssert.notNullFunc(mask.getYStart(), "Kan ikke lagre maskering. Mangler y_start");
