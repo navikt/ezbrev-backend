@@ -17,6 +17,9 @@ public interface DokumentmalRepository extends CrudRepository<Dokumentmal, Long>
 
     Dokumentmal findDokumentmalByDokumentmalId(Long dokumentmalId);
 
+    @Query(value = "select d.DOKUMENTTYPE_ID from NSB.DOKUMENTMAL d where d.DOKUMENTMAL_ID = :dokumentmalId", nativeQuery = true)
+    String findDokumenttypeIdbyDokumentmal(@Param("dokumentmalId") Long dokumentmalId);
+
     @Query(value = "select d.DOKUMENTMAL_ID from NSB.DOKUMENTMAL d where d.DOKUMENTTYPE_ID = :dokumenttypeID", nativeQuery = true)
     List<Long> findDokumentmalIdBydokumenttypeId(@Param("dokumenttypeID") String dokumenttypeID);
 
