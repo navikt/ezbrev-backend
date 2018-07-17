@@ -9,9 +9,13 @@ import no.nav.ezbrev.domain.objects.Dokumentmal;
 import no.nav.ezbrev.domain.to.Brevmals;
 import no.nav.ezbrev.domain.to.LagreNyBrevdataFormat;
 import no.nav.ezbrev.domain.to.UpdateBrevdataFormat;
+import no.nav.ezbrev.exception.EzbrevAssert;
+import no.nav.ezbrev.exception.EzbrevFunctionalException;
+import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentmalRepository;
+import no.nav.ezbrev.security.internal.User;
 import org.slf4j.MDC;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
@@ -41,11 +45,15 @@ public class XMLController {
 
     @GetMapping(value ="/getbrevdatabyid/{brevdataID}")
     public @ResponseBody
-    Brevdata getBrevdataByLogiskID(@PathVariable("brevdataID") Long brevdataID){
-        return brevdataRepository.findBrevdataByBrevdataId(brevdataID);
+    Brevdata getBrevdataByBrevdataId(@PathVariable("brevdataID") Long brevdataId) throws EzbrevFunctionalException {
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        EzbrevAssert.notNullFunc(brevdata, "Finner ikke brevdata med brevdataId = " + brevdataId);
+        return brevdata;
     }
 
-    @PostMapping(value = "/{brevpakke}/getBrevdatasByDokumentmalIds") public @ResponseBody ArrayList<Brevdata> getBrevdatasByDokumentmals(@PathVariable("brevpakke") String brevpakkeNavn, @RequestBody Brevmals brevmals) {
+    @PostMapping(value = "/{brevpakke}/getBrevdatasByDokumentmalIds")
+    public @ResponseBody ArrayList<Brevdata> getBrevdatasByDokumentmals(@PathVariable("brevpakke") String brevpakkeNavn, @RequestBody Brevmals brevmals) throws EzbrevFunctionalException{
+        EzbrevAssert.notEmptyFunc(brevmals.getBrevmalIds(), "Ingen dokumentmaler ble sendt");
         List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
         List<Dokumentmal> dokumentmaler = new ArrayList<>();
         brevmals.getBrevmalIds().forEach(brevmal -> dokumentmaler.addAll(getDokumentmalsByBrevpakkelist(brevmal, brevpakker)));
@@ -84,13 +92,13 @@ public class XMLController {
 
     @PostMapping(value ="/postbrevdata")
     public @ResponseBody
-    Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat){
-        MDC.put(Constants.USER_ID, "Halvor");
+    Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws EzbrevFunctionalException{
+        MDC.put(Constants.USER_ID, User.getUser().getUsername() + " - " + User.getUser().getDisplayName());
 
         assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
 
         String navn = lagreNyBrevdataFormat.getBrevpakkenavn();
-        Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByNavnAndLeveranseAndBrevpakkeVersjon(lagreNyBrevdataFormat.brevpakkenavn, "1", "1");
+        Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByNavnAndLeveranseAndBrevpakkeVersjon(lagreNyBrevdataFormat.brevpakkenavn, "Ikke i bruk", "Ikke i bruk");
         if (brevpakke == null){
             brevpakke = createAndSaveNewBrevpakke(navn);
         }
@@ -100,30 +108,33 @@ public class XMLController {
         if (dokumentmal == null){
             createAndSaveNewDokumentmal(lagreNyBrevdataFormat, brevpakke);
         }
-
         return createAndSaveNewBrevdata(lagreNyBrevdataFormat, dokumentmal);
     }
 
     @PostMapping(value ="/updatebrevdata")
     public @ResponseBody
-    Brevdata postBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat) {
-        MDC.put(Constants.USER_ID, "Halvor");
+    Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat) throws EzbrevFunctionalException, EzbrevTechnicalException{
+        MDC.put(Constants.USER_ID, User.getUser().getUsername() + " - " + User.getUser().getDisplayName());
 
-        Assert.notNull(updateBrevdataFormat.getBrevdataId(), "Kan ikke oppdatatere brevdata, må ha brevdataId");
-        Assert.hasText(updateBrevdataFormat.getXml(), "Kan ikke oppdatatere brevdata, må ha Xml");
+        EzbrevAssert.notNullFunc(updateBrevdataFormat.getBrevdataId(), "Kan ikke oppdatatere brevdata, må ha brevdataId");
+        EzbrevAssert.hasText(updateBrevdataFormat.getXml(), "Kan ikke oppdatatere brevdata, må ha Xml");
 
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(updateBrevdataFormat.getBrevdataId());
-        Assert.notNull(brevdata, "Finner ikke eksisterende brevdata med ID "+ updateBrevdataFormat.getBrevdataId());
+        EzbrevAssert.notNullFunc(brevdata, "Finner ikke eksisterende brevdata med brevdataID = " + updateBrevdataFormat.getBrevdataId());
 
         brevdata.setXmlInnhold(updateBrevdataFormat.getXml());
-        return brevdataRepository.save(brevdata);
+        try{
+            return brevdataRepository.save(brevdata);
+        } catch (Exception e){
+            throw new EzbrevTechnicalException("Fikk feilmelding ved save til databasen", e);
+        }
     }
 
     private Brevdata createAndSaveNewBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat, Dokumentmal dokumentmal) {
         Brevdata brevdata = new Brevdata();
         brevdata.setBeskrivelse(lagreNyBrevdataFormat.getBeskrivelse());
         brevdata.setXmlInnhold(lagreNyBrevdataFormat.getXml());
-        brevdata.setLogiskId("1");
+        brevdata.setLogiskId("Ikke i bruk");
         brevdata.setDokumentmal(dokumentmal);
         brevdataRepository.save(brevdata);
         return brevdata;
@@ -135,26 +146,26 @@ public class XMLController {
         dokumentmal.setTittel(lagreNyBrevdataFormat.getTittel());
         dokumentmal.setRedigerbar(lagreNyBrevdataFormat.isRedigerbar());
         dokumentmal.setBrevpakke(brevpakke);
-        dokumentmal.setMalId("1");
+        dokumentmal.setMalId("Ikke i bruk");
         dokumentmalRepository.save(dokumentmal);
     }
 
     private Brevpakke createAndSaveNewBrevpakke(String navn) {
         Brevpakke brevpakke = new Brevpakke();
         brevpakke.setNavn(navn);
-        brevpakke.setLeveranse("1");
-        brevpakke.setBrevpakkeVersjon("1");
-        brevpakke.setBrevpakkeSorterbarVersjon("1");
+        brevpakke.setLeveranse("Ikke i bruk");
+        brevpakke.setBrevpakkeVersjon("Ikke i bruk");
+        brevpakke.setBrevpakkeSorterbarVersjon("Ikke i bruk");
         brevpakkeRepository.save(brevpakke);
         return brevpakke;
     }
 
-    private void assertLagreNyBrevdataFormatHasNecessaryAttributes(LagreNyBrevdataFormat lagreNyBrevdataFormat){
-        Assert.notNull(lagreNyBrevdataFormat.getDokumentmal(), "Kan ikke lagre brevdata. Mangler dokumentmal");
-        Assert.hasText(lagreNyBrevdataFormat.getBeskrivelse(), "Kan ikke lagre brevdata. Mangler beskrivelse");
-        Assert.hasText(lagreNyBrevdataFormat.getXml(), "Kan ikke lagre brevdata. Mangler XML");
-        Assert.hasText(lagreNyBrevdataFormat.getBrevpakkenavn(), "Kan ikke lagre brevdata. Mangler Brevpakkenavn");
-        Assert.hasText(lagreNyBrevdataFormat.getTittel(), "Kan ikke lagre brevdata. Mangler Tittel");
+    private void assertLagreNyBrevdataFormatHasNecessaryAttributes(LagreNyBrevdataFormat lagreNyBrevdataFormat) throws EzbrevFunctionalException{
+        EzbrevAssert.notNullFunc(lagreNyBrevdataFormat.getDokumentmal(), "Kan ikke lagre brevdata. Mangler dokumentmal");
+        EzbrevAssert.hasText(lagreNyBrevdataFormat.getBeskrivelse(), "Kan ikke lagre brevdata. Mangler beskrivelse");
+        EzbrevAssert.hasText(lagreNyBrevdataFormat.getXml(), "Kan ikke lagre brevdata. Mangler XML");
+        EzbrevAssert.hasText(lagreNyBrevdataFormat.getBrevpakkenavn(), "Kan ikke lagre brevdata. Mangler Brevpakkenavn");
+        EzbrevAssert.hasText(lagreNyBrevdataFormat.getTittel(), "Kan ikke lagre brevdata. Mangler Tittel");
     }
 
 }
