@@ -24,7 +24,7 @@ import java.util.List;
 @RestController
 @RequestMapping("rest")
 @Slf4j
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class XMLController {
 
     @Inject
