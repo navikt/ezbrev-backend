@@ -3,6 +3,9 @@ package no.nav.ezbrev.controller;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import no.nav.ezbrev.exception.EzbrevAssert;
+import no.nav.ezbrev.exception.EzbrevFunctionalException;
+import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.service.XMLTransformerService;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -18,8 +21,13 @@ public class XMLConverterController {
 	private XMLTransformerService xmlTransformerService;
 
 	@RequestMapping(value = "/convert", method = RequestMethod.POST)
-	public Xml convertXML(@RequestBody Xml brevdata) {
-		return new Xml(xmlTransformerService.transformXML(brevdata.getXml()));
+	public Xml convertXML(@RequestBody Xml brevdata) throws EzbrevFunctionalException, EzbrevTechnicalException {
+		EzbrevAssert.notNullFunc(brevdata, "XML cannot be empty.");
+		try{
+			return new Xml(xmlTransformerService.transformXML(brevdata.getXml()));
+		}catch (Exception e){
+			throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å konvertere XML.", e);
+		}
 	}
 
 	@Data
@@ -28,6 +36,4 @@ public class XMLConverterController {
 	public static final class Xml {
 		private String xml;
 	}
-
-
 }

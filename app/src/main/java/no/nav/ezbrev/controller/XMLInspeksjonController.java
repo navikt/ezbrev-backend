@@ -1,6 +1,8 @@
 package no.nav.ezbrev.controller;
 
 import no.nav.ezbrev.domain.kode.Brevsystem;
+import no.nav.ezbrev.exception.EzbrevAssert;
+import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.sql.BestillingXmlService;
 import no.nav.ezbrev.sql.support.BestillingXmlDelegatorService;
 import no.nav.ezbrev.sql.to.XmlResult;
@@ -23,7 +25,7 @@ public class XMLInspeksjonController {
     @GetMapping(value = "/{env}/{brevsystem}/jpid/{journalpostId}")
     public XmlResult xmlForJpid(@PathVariable("env") String env,
                                 @PathVariable("journalpostId") Long journalpostId,
-                                @PathVariable("brevsystem") Brevsystem brevsystem) {
+                                @PathVariable("brevsystem") Brevsystem brevsystem) throws EzbrevFunctionalException {
         return getForSystem(brevsystem).getXmlForJpId(journalpostId, env);
     }
 
