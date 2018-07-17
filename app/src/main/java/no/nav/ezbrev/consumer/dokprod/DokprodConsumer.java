@@ -192,7 +192,7 @@ public class DokprodConsumer {
                 .build();
     }
 
-    private Element createDomElement(String fletteDataXml) throws IllegalStateException {
+    public Element createDomElement(String fletteDataXml) throws IllegalStateException {
         DocumentBuilder documentBuilder;
         Document parse;
 

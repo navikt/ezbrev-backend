@@ -34,5 +34,10 @@ public class EzbrevAssert {
             throw new EzbrevFunctionalException(message, new Exception(), message, HttpStatus.BAD_REQUEST);
         }
     }
+    public static void hasText(@Nullable String text, String message) throws EzbrevFunctionalException{
+        if (!StringUtils.hasText(text)) {
+            throw new  EzbrevFunctionalException(message, new Exception(), message, HttpStatus.BAD_REQUEST);
+        }
+    }
 }
 
