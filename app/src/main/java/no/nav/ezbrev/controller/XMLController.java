@@ -128,7 +128,7 @@ public class XMLController {
         try{
             dokprodConsumer.createDomElement(updateBrevdataFormat.getXml());
         } catch (IllegalStateException e){
-            e.printStackTrace();
+            log.warn("Kunne ikke parse XML. Ugyldig XML", e);
             throw new EzbrevFunctionalException(
                     String.format("Kunne ikke parse XML."), e,
                     "Ugyldig XML", HttpStatus.BAD_REQUEST);
@@ -138,7 +138,8 @@ public class XMLController {
         try{
             return brevdataRepository.save(brevdata);
         } catch (Exception e){
-            throw new EzbrevTechnicalException("Fikk feilmelding ved save til databasen", e);
+            log.warn("Det oppstod en feil under forsøk på å lagre til databasen", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til databasen", e);
         }
     }
 

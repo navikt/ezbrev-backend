@@ -8,19 +8,17 @@ import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.*;
 import no.nav.ezbrev.security.internal.ApplicationRole;
-import no.nav.ezbrev.security.internal.SecureAdmin;
 import no.nav.ezbrev.security.internal.User;
-import no.nav.ezbrev.sql.to.XmlResult;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
-import org.springframework.util.Assert;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.inject.Inject;
 import javax.transaction.Transactional;
-import java.sql.Timestamp;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 import static java.util.stream.Collectors.groupingBy;
 
@@ -185,7 +183,8 @@ public class AdminController {
             return maskRepository.save(mask);
         }
         catch(Exception e){
-            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til database.", e);
+            log.warn("Det oppstod en feil under forsøk på å lagre til databasen", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til database", e);
         }
 
     }
@@ -216,7 +215,8 @@ public class AdminController {
             brevpakkeRepository.save(brevpakke);
         }
         catch(Exception e){
-            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til databasen.", e);
+            log.warn("Det oppstod en feil under forsøk på å lagre til databasen", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til databasen", e);
         }
     }
 
@@ -246,15 +246,29 @@ public class AdminController {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         EzbrevAssert.notNullFunc(brevdata, "Fant ingen brevdata med brevdataId = " + brevdataId);
         Dokumentvariant godkjent = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
-        EzbrevAssert.notNullFunc(godkjent, "Fant ingen tilhørende dokumentmalvariant til denne brevdataen. ");
 
         if (godkjent != null){
-            dokumentVariantRepository.delete(godkjent);
+            try{
+                dokumentVariantRepository.delete(godkjent);
+            } catch(Exception e){
+                log.warn("Det oppstod en feil under forsøk på sletting i dokumentvariantdatabasen", e);
+                throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting i dokumentvariantdatabasen", e);
+            }
+            if (filinfoRepository.findAllByDokumentvariant(godkjent) != null){
+                try{
+                    filinfoRepository.deleteAllByDokumentvariant(godkjent);
+                } catch (Exception e){
+                    log.warn("Det oppstod en feil under forsøk på sletting under forsøk på filinfodatabasen", e);
+                    throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting i filinfodatabasen", e);
+                }
+            }
         }
-        if (filinfoRepository.findAllByDokumentvariant(godkjent) != null){
-            filinfoRepository.deleteAllByDokumentvariant(godkjent);
+        try{
+            brevdataRepository.deleteBrevdataByBrevdataId(brevdataId);
+        } catch (Exception e){
+            log.warn("Det oppstod en feil i sletting under forsøk på brevdata-databasen", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting i brevdata-databasen", e);
         }
-        brevdataRepository.deleteBrevdataByBrevdataId(brevdataId);
     }
 
 //    @SecureAdmin // NOTE : Brukes ikke
@@ -271,9 +285,9 @@ public class AdminController {
         EzbrevAssert.notNullFunc(maskRepository.findMaskByMaskId(maskId), "Finner ikke maskering med maskeringsId = " + maskId);
         try {
             maskRepository.deleteMaskByMaskId(maskId);
-
         } catch(Exception e) {
-            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting av maskering i databasen.", e);
+            log.warn("Det oppstod en feil under forsøk på sletting av maskering i databasen", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting av maskering i databasen", e);
         }
     }
 
@@ -288,9 +302,12 @@ public class AdminController {
         try{
             maskRepository.deleteMasksByDokumentmal(dokumentmal);
         }catch(Exception e){
-            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting av maskeringer i databasen.", e);
+            log.warn("Det oppstod en feil under forsøk på sletting av maskeringer i databasen", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting av maskeringer i databasen", e);
         }
     }
+
+
     private Long getDokumentIdfromDokumenttypeId(String dokumenttypeId){
         List<Long> dokumentmalIdList = dokumentmalRepository.findDokumentmalIdBydokumenttypeId(dokumenttypeId);
         if(dokumentmalIdList.size() == 1) {
@@ -301,6 +318,5 @@ public class AdminController {
             Long dokumentmalId = dokumentmalRepository.findOpprettetDatoBydokumenttypeId(dokumenttypeId);
             return dokumentmalId;
         }
-
     }
 }
