@@ -71,7 +71,7 @@ public class DokprodConsumer {
             } else {
                 log.warn("Brevmalen er ikke redigerbar");
                     throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar",
-                            new Throwable("Kan ikke redigere en ikkeredigerbar mal"), "Kan ikke produsere brev",
+                            new Exception(), "Kan ikke produsere brev",
                             HttpStatus.FORBIDDEN);
             }
         } else {

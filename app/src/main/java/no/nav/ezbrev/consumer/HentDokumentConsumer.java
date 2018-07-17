@@ -76,12 +76,12 @@ public class HentDokumentConsumer {
         try {
             response = journalV2.hentDokument(request);
         } catch (HentDokumentDokumentIkkeFunnet hentDokumentDokumentIkkeFunnet) {
-            log.warn(hentDokumentDokumentIkkeFunnet.getMessage());
+            log.warn("Fant ikke dokumentet", hentDokumentDokumentIkkeFunnet);
             throw new EzbrevFunctionalException(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at " +
                     "brevet ikke er godkjent for redigerbare brev",journalpostId,dokumentId),
                     hentDokumentDokumentIkkeFunnet, "Dokument ikke funnet", HttpStatus.BAD_REQUEST);
         } catch (HentDokumentSikkerhetsbegrensning hentDokumentSikkerhetsbegrensning) {
-            log.warn(hentDokumentSikkerhetsbegrensning.getStackTrace().toString());
+            log.warn("Kunne ikke hente dokumenter", hentDokumentSikkerhetsbegrensning);
             throw new EzbrevFunctionalException(String.format("Kunne ikke hente dokumenter med journalId=%s og dokumentId=%s " +
                     "på grunn av sikkerhetsbegrensning", journalpostId, dokumentId),hentDokumentSikkerhetsbegrensning,
                     "Dokument kan ikke hentes", HttpStatus.FORBIDDEN);
