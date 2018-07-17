@@ -51,7 +51,7 @@ public class SammenlignController {
 
     @PostMapping(value = "/sammenlignprosent/{env}")
     public RegtestTo sammenlignPercentage(@PathVariable("env") String env,
-                                               @Valid @RequestBody Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException {
+                                               @Valid @RequestBody Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
         BestillResponse response = dokprodConsumer.bestill(env, Bestill.builder()
                 .xml(brevdata.getXmlInnhold())
@@ -61,19 +61,11 @@ public class SammenlignController {
         sammenlign.setDokumentInfoId(response.getDokumentInfoId());
         sammenlign.setJournalpostId(response.getJournalpostId());
         sammenlign.setEnv(env);
-        try {
-            SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), sammenlign);
-            return RegtestTo.builder()
-                    .brevdataId(sammenlign.getBrevdataId())
-                    .brevmal(sammenlign.getBrevmal())
-                    .percentage(sp.getPercentage())
-                    .build();
-        } catch (Exception e){
-            return RegtestTo.builder()
-                    .brevdataId(sammenlign.getBrevdataId())
-                    .brevmal(null)
-                    .percentage(0)
-                    .build();
-        }
+        SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), sammenlign);
+        return RegtestTo.builder()
+                .brevdataId(sammenlign.getBrevdataId())
+                .brevmal(sammenlign.getBrevmal())
+                .percentage(sp.getPercentage())
+                .build();
     }
 }
