@@ -2,10 +2,8 @@ package no.nav.ezbrev.consumer;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
-import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.config.cxf.CxfTimeoutOutInterceptor;
 import no.nav.ezbrev.config.cxf.DokumentproduksjonInfoV1Timeouts;
-import no.nav.ezbrev.config.cxf.JournalV2Config;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Dokumentvariant;
@@ -53,9 +51,6 @@ public class HentDokumentConsumer {
     private FilinfoRepository filinfoRepository;
 
     @Inject
-    private ServiceuserAlias serviceuserAlias;
-
-    @Inject
     private DokumentproduksjonInfoV1Timeouts timeouts;
 
     @Inject
@@ -77,15 +72,19 @@ public class HentDokumentConsumer {
         Variantformater vf = new Variantformater();
         vf.setValue("ARKIV"); // PRODUKSJON if redigerbart
         request.setVariantformat(vf);
-        HentDokumentResponse response = null;
+        HentDokumentResponse response;
         try {
             response = journalV2.hentDokument(request);
         } catch (HentDokumentDokumentIkkeFunnet hentDokumentDokumentIkkeFunnet) {
-            hentDokumentDokumentIkkeFunnet.printStackTrace();
-            throw new EzbrevFunctionalException(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at brevet ikke er godkjent for redigerbare brev",journalpostId,dokumentId),
+            log.warn("Fant ikke dokumentet", hentDokumentDokumentIkkeFunnet);
+            throw new EzbrevFunctionalException(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at " +
+                    "brevet ikke er godkjent for redigerbare brev",journalpostId,dokumentId),
                     hentDokumentDokumentIkkeFunnet, "Dokument ikke funnet", HttpStatus.BAD_REQUEST);
         } catch (HentDokumentSikkerhetsbegrensning hentDokumentSikkerhetsbegrensning) {
-            hentDokumentSikkerhetsbegrensning.printStackTrace();
+            log.warn("Kunne ikke hente dokumenter", hentDokumentSikkerhetsbegrensning);
+            throw new EzbrevFunctionalException(String.format("Kunne ikke hente dokumenter med journalId=%s og dokumentId=%s " +
+                    "på grunn av sikkerhetsbegrensning", journalpostId, dokumentId),hentDokumentSikkerhetsbegrensning,
+                    "Dokument kan ikke hentes", HttpStatus.FORBIDDEN);
         }
         return BestillResponse.builder()
                 .dokumentInfoId(dokumentId)

@@ -7,7 +7,6 @@ import no.nav.ezbrev.domain.to.*;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.service.fasit.DokkatVersion;
-import org.springframework.http.HttpStatus;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
@@ -76,28 +75,4 @@ public class EnvController {
 	    for (InfoFrontend brevmal : getBrevmaler(env)) if(brevmal.getBrevPakke().equals(brevpakke)) return brevmal.getBrevpakkenavn();
 	    return null;
     }
-
-	/*
-	// muligens unødvendig. kall tli ezbrevdatabasen
-	@GetMapping(value ="/{brevpakke}/leveranser") public @ResponseBody
-	List<String> getLeveranser(@PathVariable("brevpakke") String brevpakke) {
-		List<String> leveranser = brevdataRepository.getLeveranser(brevpakke);
-		Collections.sort(leveranser, Collections.reverseOrder());
-		return leveranser;
-	}
-
-	// muligens unødvendig. kall tli ezbrevdatabasen
-	@GetMapping(value ="/{brevpakke}/{leveranse}/versjon") public @ResponseBody
-	List<String> getVersoner(@PathVariable("brevpakke") String brevpakke, @PathVariable("leveranse") String leveranse) {
-		List<String> versoner = brevdataRepository.getVersjoner(brevpakke, leveranse);
-		Collections.sort(versoner, Collections.reverseOrder());
-		return versoner;
-	}
-	//muligens unødvendig. se kode under kall tli ezbrevdatabasen
-	@GetMapping(value ="/{brevpakke}/{leveranse}/{versjon}/maler") public @ResponseBody
-	List<String> getMaler(@PathVariable("brevpakke") String brevpakke, @PathVariable("leveranse") String leveranse, @PathVariable("versjon") String versjon) {
-		List<String> maler = brevdataRepository.getMaler(brevpakke, leveranse, versjon);
-		Collections.sort(maler, Collections.reverseOrder());
-		return maler;
-	}*/
 }

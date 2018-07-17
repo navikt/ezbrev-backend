@@ -42,8 +42,12 @@ public class SammenlignService {
 
 		byte[] godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
 
-        if(godkjent == null || godkjentPdf == null){
-            throw new EzbrevTechnicalException(request.getBrevdataId().toString());
+        if(godkjentPdf == null){
+            throw new EzbrevTechnicalException(String.format("Ingen godkjent PDF for brevdataId=%s", request.getBrevdataId().toString()));
+        }
+
+        if(godkjent == null){
+            throw new EzbrevTechnicalException(String.format("Ingen godkjent PNG for brevdataId=%s", request.getBrevdataId().toString()));
         }
 
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
@@ -79,7 +83,7 @@ public class SammenlignService {
         List<byte[]> ny = pdfService.pdfToPng(dokument);
 
         if(godkjent == null){
-            throw new EzbrevTechnicalException(request.getBrevdataId().toString());
+            throw new EzbrevTechnicalException(String.format("Ingen godkjent PNG for brevdataId=%s", request.getBrevdataId().toString()));
         }
 
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
