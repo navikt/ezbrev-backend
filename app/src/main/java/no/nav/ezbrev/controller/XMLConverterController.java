@@ -3,6 +3,7 @@ package no.nav.ezbrev.controller;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.inject.Inject;
 
+@Slf4j
 @RestController
 @RequestMapping(value = "/rest/xmlconverter", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
 @CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
@@ -26,7 +28,8 @@ public class XMLConverterController {
 		try{
 			return new Xml(xmlTransformerService.transformXML(brevdata.getXml()));
 		}catch (Exception e){
-			throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å konvertere XML.", e);
+			log.warn("Det oppstod en feil under forsøk på å konvertere XML. Se Kibana for mer informasjon", e);
+			throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å konvertere XML", e);
 		}
 	}
 
