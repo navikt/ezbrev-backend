@@ -7,6 +7,7 @@ import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.*;
+import no.nav.ezbrev.security.internal.ApplicationRole;
 import no.nav.ezbrev.security.internal.SecureAdmin;
 import no.nav.ezbrev.security.internal.User;
 import no.nav.ezbrev.sql.to.XmlResult;
@@ -26,7 +27,7 @@ import static java.util.stream.Collectors.groupingBy;
 @RestController
 @RequestMapping("rest/admin")
 @Slf4j
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
 @Transactional
 public class AdminController {
 
@@ -47,6 +48,15 @@ public class AdminController {
 
     @Inject
     private FilinfoRepository filinfoRepository;
+
+
+    @GetMapping(value = "/isAdmin")
+    public Boolean isUserAdmin() {
+        if (User.getUser().getRoles().contains(ApplicationRole.ROLE_ADMIN)) {
+            return true;
+        }
+        return false;
+    }
 
     // Brevpakke
 
