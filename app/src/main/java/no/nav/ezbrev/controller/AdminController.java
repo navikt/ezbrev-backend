@@ -172,7 +172,7 @@ public class AdminController {
         EzbrevAssert.notNullFunc(mask.getSidenr(), "Kan ikke lagre maskering. Mangler sidenummer");
 
         mask.arrange();
-        MDC.put(Constants.USER_ID, User.getUser().getUsername() + "-" + User.getUser().getDisplayName());
+        MDC.put(Constants.USER_ID, User.getUser().getUsername() + " - " + User.getUser().getDisplayName());
 
         Dokumentmal censorDokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
         EzbrevAssert.notNullFunc(censorDokumentmal, "Finner ikke dokumentmal med dokumentmalId = " + dokumentmalId);

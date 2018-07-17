@@ -1,6 +1,7 @@
 package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.security.internal.User;
 import no.nav.ezbrev.service.GodkjennService;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.domain.Constants;
@@ -52,7 +53,7 @@ public class GodkjennController {
     @PostMapping(value = "/brevdata/godkjenn")
     public @ResponseBody
     GodkjennResponse godkjenn(@RequestBody Godkjenn godkjenn) throws EzbrevFunctionalException, EzbrevTechnicalException {
-        MDC.put(Constants.USER_ID, "Halvor");
+        MDC.put(Constants.USER_ID, User.getUser().getUsername() + " - " + User.getUser().getDisplayName());
 
         assertGodkjenHasNecessaryAttributes(godkjenn);
 

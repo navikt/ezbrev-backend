@@ -39,12 +39,6 @@ public class Brevpakke extends AbstractDomainObject {
 	private String brevpakkeSorterbarVersjon;
 	@Column(name = "leveranse", nullable = false)
 	private String leveranse;
-	@JsonIgnore
-	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "forrige_brevpakke_id")
-	private Brevpakke forrigeBrevpakke;
-	@JsonIgnore
-	@OneToOne(fetch = FetchType.LAZY, mappedBy = "forrigeBrevpakke")
-	private Brevpakke nesteBrevpakke;
+
 
 }
