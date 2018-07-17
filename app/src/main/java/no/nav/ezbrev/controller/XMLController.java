@@ -2,6 +2,7 @@ package no.nav.ezbrev.controller;
 
 
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
 import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Brevpakke;
@@ -17,6 +18,7 @@ import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentmalRepository;
 import no.nav.ezbrev.security.internal.User;
 import org.slf4j.MDC;
+import org.springframework.http.HttpStatus;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,6 +39,8 @@ public class XMLController {
     private DokumentmalRepository dokumentmalRepository;
     @Inject
     private BrevpakkeRepository brevpakkeRepository;
+    @Inject
+    private DokprodConsumer dokprodConsumer;
 
     @GetMapping(value ="/brevdatatest")
     public @ResponseBody Brevdata brevdatatest(){
@@ -73,7 +77,6 @@ public class XMLController {
         List<Brevdata> brevdata = new ArrayList<>();
         dokumentmaler.forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
         brevdata.forEach(x -> {
-            x.setDokumentmal(null);
             x.setXmlInnhold(null);
         });
         return brevdata;
@@ -121,6 +124,15 @@ public class XMLController {
 
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(updateBrevdataFormat.getBrevdataId());
         EzbrevAssert.notNullFunc(brevdata, "Finner ikke eksisterende brevdata med brevdataID = " + updateBrevdataFormat.getBrevdataId());
+
+        try{
+            dokprodConsumer.createDomElement(updateBrevdataFormat.getXml());
+        } catch (IllegalStateException e){
+            e.printStackTrace();
+            throw new EzbrevFunctionalException(
+                    String.format("Kunne ikke parse XML."), e,
+                    "Ugyldig XML", HttpStatus.BAD_REQUEST);
+        }
 
         brevdata.setXmlInnhold(updateBrevdataFormat.getXml());
         try{
