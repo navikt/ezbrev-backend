@@ -13,7 +13,7 @@ import javax.inject.Inject;
 
 @Slf4j
 @Service
-public class HentConsumerUtil {
+public class HentDokumentClient {
 
     @Inject
     private HentDokumentConsumer hentDokumentConsumer;

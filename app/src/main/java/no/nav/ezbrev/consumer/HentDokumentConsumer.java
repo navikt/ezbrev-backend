@@ -2,10 +2,8 @@ package no.nav.ezbrev.consumer;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
-import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.config.cxf.CxfTimeoutOutInterceptor;
 import no.nav.ezbrev.config.cxf.DokumentproduksjonInfoV1Timeouts;
-import no.nav.ezbrev.config.cxf.JournalV2Config;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Dokumentvariant;
@@ -51,9 +49,6 @@ public class HentDokumentConsumer {
 
     @Inject
     private FilinfoRepository filinfoRepository;
-
-    @Inject
-    private ServiceuserAlias serviceuserAlias;
 
     @Inject
     private DokumentproduksjonInfoV1Timeouts timeouts;
