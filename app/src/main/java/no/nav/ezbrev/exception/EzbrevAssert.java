@@ -15,14 +15,6 @@ public class EzbrevAssert {
         }
     }
 
-    public static void hasText(@Nullable String text, String message) throws EzbrevFunctionalException {
-        if (!StringUtils.hasText(text)) {
-            throw new EzbrevFunctionalException(message, new Exception(), message, HttpStatus.BAD_REQUEST);
-        }
-    }
-
-
-
     public static void notNullTech(@Nullable Object object, String message) throws EzbrevTechnicalException {
         if (object == null) {
             throw new EzbrevTechnicalException(message, new Exception(), message, HttpStatus.INTERNAL_SERVER_ERROR);
