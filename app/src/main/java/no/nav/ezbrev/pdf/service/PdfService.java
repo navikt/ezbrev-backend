@@ -62,7 +62,6 @@ public class PdfService {
 
 	public Diff comparePngs(List<byte[]> original, List<byte[]> compareTo, Set<Mask> masks) throws EzbrevTechnicalException {
 		try {
-			System.out.println(masks);
 			return comparePngs0(mask(original, masks), mask(compareTo, masks));
 		} catch (Exception e) {
 			log.error("Comparison failed", e);
