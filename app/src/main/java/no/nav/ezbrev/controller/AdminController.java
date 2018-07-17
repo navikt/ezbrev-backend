@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.objects.*;
 import no.nav.ezbrev.repository.*;
+import no.nav.ezbrev.security.internal.ApplicationRole;
 import no.nav.ezbrev.security.internal.SecureAdmin;
 import no.nav.ezbrev.security.internal.User;
 import org.slf4j.MDC;
@@ -46,6 +47,13 @@ public class AdminController {
     private FilinfoRepository filinfoRepository;
 
 
+    @GetMapping(value = "/isAdmin")
+    public Boolean isUserAdmin() {
+        if (User.getUser().getRoles().contains(ApplicationRole.ROLE_ADMIN)) {
+            return true;
+        }
+        return false;
+    }
 
     // Brevpakke
 
