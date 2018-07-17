@@ -106,7 +106,7 @@ public class XMLController {
 
     @PostMapping(value ="/updatebrevdata")
     public @ResponseBody
-    Brevdata postBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat) {
+    Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat) {
         MDC.put(Constants.USER_ID, "Halvor");
 
         Assert.notNull(updateBrevdataFormat.getBrevdataId(), "Kan ikke oppdatatere brevdata, må ha brevdataId");

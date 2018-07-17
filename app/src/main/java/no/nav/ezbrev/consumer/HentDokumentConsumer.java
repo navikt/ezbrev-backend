@@ -77,16 +77,19 @@ public class HentDokumentConsumer {
         Variantformater vf = new Variantformater();
         vf.setValue("ARKIV"); // PRODUKSJON if redigerbart
         request.setVariantformat(vf);
-        HentDokumentResponse response = null;
-        log.info(request.getJournalpostId());
+        HentDokumentResponse response;
         try {
             response = journalV2.hentDokument(request);
         } catch (HentDokumentDokumentIkkeFunnet hentDokumentDokumentIkkeFunnet) {
-            hentDokumentDokumentIkkeFunnet.printStackTrace();
-            throw new EzbrevFunctionalException(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at brevet ikke er godkjent for redigerbare brev",journalpostId,dokumentId),
+            log.warn(hentDokumentDokumentIkkeFunnet.getMessage());
+            throw new EzbrevFunctionalException(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at " +
+                    "brevet ikke er godkjent for redigerbare brev",journalpostId,dokumentId),
                     hentDokumentDokumentIkkeFunnet, "Dokument ikke funnet", HttpStatus.BAD_REQUEST);
         } catch (HentDokumentSikkerhetsbegrensning hentDokumentSikkerhetsbegrensning) {
-            hentDokumentSikkerhetsbegrensning.printStackTrace();
+            log.warn(hentDokumentSikkerhetsbegrensning.getStackTrace().toString());
+            throw new EzbrevFunctionalException(String.format("Kunne ikke hente dokumenter med journalId=%s og dokumentId=%s " +
+                    "på grunn av sikkerhetsbegrensning", journalpostId, dokumentId),hentDokumentSikkerhetsbegrensning,
+                    "Dokument kan ikke hentes", HttpStatus.FORBIDDEN);
         }
         return BestillResponse.builder()
                 .dokumentInfoId(dokumentId)

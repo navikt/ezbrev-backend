@@ -46,8 +46,8 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
 		http.csrf().disable();
 		if (!disable) {
 			http.authorizeRequests()
-					.antMatchers(HttpMethod.OPTIONS, "/donna/**").permitAll()
-					.antMatchers("/donna/**").hasRole("READ")
+					.antMatchers(HttpMethod.OPTIONS, "/rest/**").permitAll()
+					.antMatchers("/rest/**").hasRole("READ")
 					.and().httpBasic()
 					.and().anonymous()
 					.principal(User.anonPrincipal())

@@ -2,6 +2,7 @@ package no.nav.ezbrev.consumer.dokprod;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
+import no.nav.ezbrev.consumer.HentConsumerUtil;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.consumer.metaforce.MetawriteConsumer;
 import no.nav.ezbrev.domain.to.Bestill;
@@ -9,6 +10,7 @@ import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.JpDokId;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.security.internal.User;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserIkkeredigerbartDokumentDokumentErRedigerbart;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserIkkeredigerbartDokumentDokumentErVedlegg;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserRedigerbartDokumentDokumentErVedlegg;
@@ -20,6 +22,7 @@ import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserRedige
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.ProduserRedigerbartDokumentResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.EnableRetry;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Component;
 import org.w3c.dom.Document;
@@ -50,13 +53,13 @@ public class DokprodConsumer {
     private DokprodV2Client dokprodV2Client;
 
     @Inject
-    private HentDokumentConsumer hentDokumentConsumer;
-
-    @Inject
     private MetawriteConsumer metawriteConsumer;
 
     @Inject
     private DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
+
+    @Inject
+    private HentConsumerUtil hentConsumerUtil;
 
     public DokprodConsumer() {
     }
@@ -72,12 +75,13 @@ public class DokprodConsumer {
                         .metawriteUri(fixURI(redigerbartDokumentResponse.getMetaforceURI(),env))
                         .build();
             } else {
-                // throw exception
-                return null;
+                    throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar",
+                            new Throwable("Kan ikke redigere en ikkeredigerbar mal"), "Kan ikke produsere brev",
+                            HttpStatus.FORBIDDEN);
             }
         } else {
             JpDokId jpDokId = produserBrev(bestill, env);
-            return hentRedigerbartDokument(jpDokId, env);
+            return hentConsumerUtil.hentRedigerbartDokument(jpDokId, env);
         }
     }
 
@@ -91,11 +95,6 @@ public class DokprodConsumer {
             ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env,bestill);
             log.info("finalize document");
             metawriteConsumer.finalizeMetaforceDocument(env, redigerbartDokumentResponse.getMetaforceURI());
-            try {
-                Thread.sleep(1000);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
             return JpDokId.builder().jpId(redigerbartDokumentResponse.getJournalpostId())
                     .dokId(redigerbartDokumentResponse.getDokumentId()).build();
         } else {
@@ -105,22 +104,17 @@ public class DokprodConsumer {
         }
     }
 
-    @Retryable(include = Exception.class, maxAttempts = 3, backoff = @Backoff(delay = 500, multiplier = 1))
-    private BestillResponse hentRedigerbartDokument (JpDokId jpDokId, String env) throws EzbrevFunctionalException, EzbrevTechnicalException {
-        log.info("Trying");
-        return hentDokumentConsumer.getDokument(jpDokId.getJpId(),
-                jpDokId.getDokId(),env);
-    }
 
     private ProduserIkkeredigerbartDokumentResponse bestillIkkeRedigertbart(String env, Bestill bestill)
             throws EzbrevFunctionalException, EzbrevTechnicalException {
         log.info(String.format("Processing request for dokprodv2"));
         ProduserIkkeredigerbartDokumentRequest request = new ProduserIkkeredigerbartDokumentRequest();
-        request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson("adsad"), bestill.getBrevmal(), true));
+        log.info(User.getUser().getDisplayName());
+        request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser().getDisplayName()), bestill.getBrevmal(), true));
         try{
             request.setBrevdata(createDomElement(bestill.getXml()));
         } catch (IllegalStateException e){
-            e.printStackTrace();
+            log.warn(e.getStackTrace().toString());
             throw new EzbrevFunctionalException(
                     String.format("Kunne ikke parse XML."), e,
                     "Ugyldig XML", HttpStatus.BAD_REQUEST);
@@ -128,11 +122,18 @@ public class DokprodConsumer {
         try {
             return dokprodV2Client.getClient(env).produserIkkeredigerbartDokument(request);
         } catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart produserIkkeredigerbartDokumentDokumentErRedigerbart) {
-            produserIkkeredigerbartDokumentDokumentErRedigerbart.printStackTrace();
-            throw new EzbrevTechnicalException();
+            log.warn(produserIkkeredigerbartDokumentDokumentErRedigerbart.getStackTrace().toString());
+            throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar",
+                    new Throwable("Kan ikke redigere en ikkeredigerbar mal"), "Kan ikke produsere brev",
+                    HttpStatus.FORBIDDEN);
         } catch (ProduserIkkeredigerbartDokumentDokumentErVedlegg produserIkkeredigerbartDokumentDokumentErVedlegg) {
             produserIkkeredigerbartDokumentDokumentErVedlegg.printStackTrace();
             throw new EzbrevTechnicalException();
+        } catch (Exception e ){
+            e.printStackTrace();
+            throw new EzbrevTechnicalException(
+                    "Dokprod feilet. Kan skyldes feil ved databasen til Dokprod.", e,
+                    "Feil med dokprod", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -140,12 +141,12 @@ public class DokprodConsumer {
             throws EzbrevFunctionalException, EzbrevTechnicalException {
         log.info(String.format("Processing request for dokprodv2"));
         ProduserRedigerbartDokumentRequest request = new ProduserRedigerbartDokumentRequest();
-        request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson("adsad"), bestill.getBrevmal(), true));
+        request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser().getDisplayName()), bestill.getBrevmal(), true));
         request.setBrevdata(createDomElement(bestill.getXml()));
         try {
             request.setBrevdata(createDomElement(bestill.getXml()));
         } catch (IllegalStateException e){
-            e.printStackTrace();
+            log.warn(e.getStackTrace().toString());
             throw new EzbrevFunctionalException(
                     String.format("Kunne ikke parse XML."), e,
                             "Ugyldig XML", HttpStatus.BAD_REQUEST);
@@ -154,10 +155,10 @@ public class DokprodConsumer {
             return dokprodV2Client.getClient(env).produserRedigerbartDokument(request);
         } catch (ProduserRedigerbartDokumentDokumentIkkeRedigerbart produserRedigerbartDokumentDokumentIkkeRedigerbart) {
             produserRedigerbartDokumentDokumentIkkeRedigerbart.printStackTrace();
-            throw new EzbrevTechnicalException();
+            throw new EzbrevTechnicalException("Malen er ikke redigerbar, kan ikke produsere et redigerbart brev.");
         } catch (ProduserRedigerbartDokumentDokumentErVedlegg produserRedigerbartDokumentDokumentErVedlegg) {
             produserRedigerbartDokumentDokumentErVedlegg.printStackTrace();
-            throw new EzbrevTechnicalException();
+            throw new EzbrevTechnicalException("Dokumentet er et vedlegg. Kan ikke produsere et redigerbart brev av et vedlegg.");
         }
     }
 
