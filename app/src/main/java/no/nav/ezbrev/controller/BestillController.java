@@ -30,7 +30,7 @@ import static java.util.stream.Collectors.toSet;
 @RestController
 @RequestMapping("rest")
 @Slf4j
-@CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local/", "http://127.0.0.1:3000/"}, allowCredentials = "true")
+@CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class BestillController {
 
     @Inject
