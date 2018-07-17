@@ -79,7 +79,7 @@ public class XMLController {
         return brevdata;
     }
 
-    private List<Dokumentmal> getDokumentmalsByBrevpakkelist(String mal, List<Brevpakke> brevpakker) {
+    private List<Dokumentmal> getDokumentmalsByBrevpakkelist(@PathVariable("mal") String mal, List<Brevpakke> brevpakker) {
         List<Dokumentmal> dokumentmaler = new ArrayList<>();
         brevpakker.stream().forEach(brevpakke -> {
             Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumenttypeIdAndBrevpakke(mal, brevpakke);

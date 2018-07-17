@@ -72,7 +72,7 @@ public class EnvController {
         return BrevpakkeVersion.builder().version(versions.get(0).getVersion()).build();
     }
 
-    public String getBrevpakkeNavn (String brevpakke, String env){
+    private String getBrevpakkeNavn (String brevpakke, String env){
 	    for (InfoFrontend brevmal : getBrevmaler(env)) if(brevmal.getBrevPakke().equals(brevpakke)) return brevmal.getBrevpakkenavn();
 	    return null;
     }
