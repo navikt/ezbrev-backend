@@ -22,6 +22,8 @@ import java.util.concurrent.TimeUnit;
 @Configuration
 public class CacheConfig {
 
+	public static final String BREVMALER_CACHENAME = "brevmaler";
+
 	@Bean
 	@Primary
 	public CacheManager cacheManager() {
@@ -30,9 +32,14 @@ public class CacheConfig {
 				new CaffeineCache(TKAT020_CACHE, Caffeine.newBuilder()
 						.expireAfterWrite(2, TimeUnit.DAYS)
 						.recordStats()
+						.build()),
+				new CaffeineCache(BREVMALER_CACHENAME, Caffeine.newBuilder()
+						.expireAfterWrite(10, TimeUnit.MINUTES)
+						.recordStats()
 						.build())));
 		return cacheManager;
 	}
 
 
 }
+
