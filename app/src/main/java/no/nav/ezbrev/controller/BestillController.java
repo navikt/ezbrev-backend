@@ -127,7 +127,7 @@ public class BestillController {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         Bestill bestill = Bestill.builder()
                 .xml(brevdata.getXmlInnhold())
-                .brevmal(brevdata.getDokumentmal().getDokumenttypeId())
+                .brevmal(brevdata.getDokumentmal().getDokumenttypeId().replaceAll("\\D+", ""))
                 .rediger(false)
                 .build();
         BestillResponse bestillResponse = bestill(env, bestill);

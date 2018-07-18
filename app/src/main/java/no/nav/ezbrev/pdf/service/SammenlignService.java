@@ -58,19 +58,12 @@ public class SammenlignService {
                 maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
 				.merge(pdfService.comparePdfText(godkjentPdf, dokument));
 
-		int pngSize = 0;
-		for(int i = 0; i<diff.getPngDiffs().size(); i++){
-            pngSize += pageSize(diff.getPngDiffs().get(i));
-        }
-
-        log.info(diff.getPngErrorCount().toString());
 
 		return SammenlignReply.builder()
                 .sider(diff.getPngDiffs())
                 .unifiedDiff(diff.getUnifiedDiff())
                 .errors(diff.getPngErrorCount())
                 .textErrorCount(diff.getTextErrorCount())
-                .percentage(100-diff.getPngErrorCount()*100.0/pngSize)
                 .build();
 	}
 
