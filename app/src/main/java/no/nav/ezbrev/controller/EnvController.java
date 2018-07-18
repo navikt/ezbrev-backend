@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static no.nav.ezbrev.config.CachingConfig.BREVMALER_CACHENAME;
+import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
 
 /**
  * @author Ugur Alpay Cenar, Visma Consulting.
