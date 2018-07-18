@@ -66,8 +66,6 @@ public class SammenlignService {
         log.info(diff.getPngErrorCount().toString());
 
 		return SammenlignReply.builder()
-                .ny(ny)
-                .godkjent(godkjent)
                 .sider(diff.getPngDiffs())
                 .unifiedDiff(diff.getUnifiedDiff())
                 .errors(diff.getPngErrorCount())
@@ -81,6 +79,7 @@ public class SammenlignService {
 
         List<byte[]> godkjent = hentDokumentConsumer.getPng(request.getBrevdataId());
         List<byte[]> ny = pdfService.pdfToPng(dokument);
+
 
         if(godkjent == null){
             throw new EzbrevTechnicalException(String.format("Ingen godkjent PNG for brevdataId=%s", request.getBrevdataId().toString()));
