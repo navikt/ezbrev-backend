@@ -130,8 +130,8 @@ public class DokprodConsumer {
             log.warn("Brevmalen er et vedlegg", produserIkkeredigerbartDokumentDokumentErVedlegg);
             throw new EzbrevTechnicalException("Brevmalen er et vedlegg");
         } catch (SOAPFaultException e) {
-            log.warn("SOPAFaultException ved kall til Dokprod. Kan skyldes feil ved XMLen", e);
-            throw new EzbrevTechnicalException("SOPAFaultException ved kall til Dokprod. Kan skyldes feil ved XMLen");
+            log.warn("SOAPFaultException ved kall til Dokprod. Kan skyldes feil ved XMLen", e);
+            throw new EzbrevTechnicalException("Exception ved kall til Dokprod. Dette kan skyldes feil med XML. Pass på at XML strukturen er lik den beskrevet for brevmalen på Confluence.");
         } catch (Exception e){
             log.warn("Dokprod feilet. Kan skyldes feil ved databasen til Dokprod eller feil ved XML.", e);
             throw new EzbrevTechnicalException(
@@ -163,8 +163,8 @@ public class DokprodConsumer {
             log.warn("Dokumentet er et vedlegg. Kan ikke produsere redigerbart brev", produserRedigerbartDokumentDokumentErVedlegg);
             throw new EzbrevTechnicalException("Dokumentet er et vedlegg. Kan ikke produsere et redigerbart brev av et vedlegg.");
         } catch (SOAPFaultException e) {
-            log.warn("SOPAFaultException ved kall til Dokprod. Kan skyldes feil ved XMLen", e);
-            throw new EzbrevTechnicalException("SOPAFaultException ved kall til Dokprod. Kan skyldes feil ved XMLen");
+            log.warn("SOAPFaultException ved kall til Dokprod. Kan skyldes feil ved XMLen", e);
+            throw new EzbrevTechnicalException("Exception ved kall til Dokprod. Dette kan skyldes feil med XML. Pass på at XML strukturen er lik den beskrevet for brevmalen på Confluence.");
         } catch (Exception e){
             log.warn("Dokprod feilet. Kan skyldes feil ved databasen til Dokprod eller feil ved XML.", e);
             throw new EzbrevTechnicalException(
