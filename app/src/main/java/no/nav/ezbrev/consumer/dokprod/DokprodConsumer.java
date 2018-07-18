@@ -162,6 +162,14 @@ public class DokprodConsumer {
         } catch (ProduserRedigerbartDokumentDokumentErVedlegg produserRedigerbartDokumentDokumentErVedlegg) {
             log.warn("Dokumentet er et vedlegg. Kan ikke produsere redigerbart brev", produserRedigerbartDokumentDokumentErVedlegg);
             throw new EzbrevTechnicalException("Dokumentet er et vedlegg. Kan ikke produsere et redigerbart brev av et vedlegg.");
+        } catch (SOAPFaultException e) {
+            log.warn("SOPAFaultException ved kall til Dokprod. Kan skyldes feil ved XMLen", e);
+            throw new EzbrevTechnicalException("SOPAFaultException ved kall til Dokprod. Kan skyldes feil ved XMLen");
+        } catch (Exception e){
+            log.warn("Dokprod feilet. Kan skyldes feil ved databasen til Dokprod eller feil ved XML.", e);
+            throw new EzbrevTechnicalException(
+                    "Dokprod feilet. Kan skyldes feil ved databasen til Dokprod eller feil ved XML.", e,
+                    e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
