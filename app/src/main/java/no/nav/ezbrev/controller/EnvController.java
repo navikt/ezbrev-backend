@@ -7,6 +7,7 @@ import no.nav.ezbrev.domain.to.*;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.service.fasit.DokkatVersion;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
@@ -53,14 +54,16 @@ public class EnvController {
 	}
 
 	@GetMapping(value ="brevmaler/{env}")
+	@Cacheable("brevmaler")
 	public @ResponseBody List<InfoFrontend> getBrevmaler(@PathVariable("env") String env) {
 		List<DokkatTo> dokumentTypeInfo = Arrays.asList(restTemplate.getForObject(fasitConsumer.getDokkatRest(env, DokkatVersion.V4), DokkatTo[].class));
-		ArrayList<InfoFrontend> relevantAttributes = new ArrayList<>();
+		ArrayList<InfoFrontend> brevmaler = new ArrayList<>();
 		dokumentTypeInfo.stream().filter(x -> x.getDokumentProduksjonsInfo()!=null).forEach(x-> {
 			x.setInfoFrontend();
-			relevantAttributes.add(x.getInfoFrontend());
+			brevmaler.add(x.getInfoFrontend());
 		});
-		return relevantAttributes;
+		log.info("getBrevmaler()");
+		return brevmaler;
 	}
 
     @GetMapping(value ="/brevpakkeversjon/{brevpakke}/{env}")
