@@ -45,10 +45,11 @@ public class SammenlignController {
         String env = sammenlign.getEnv();
         BestillResponse response;
         if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
-            response = bestillController.bestill(sammenlign.getEnv(), Bestill.builder()
-            .brevmal(sammenlign.getBrevmal())
-            .xml(sammenlign.getXml())
-            .build());
+            response = dokprodConsumer.bestill(env, Bestill.builder()
+                    .xml(sammenlign.getXml())
+                    .brevmal(sammenlign.getBrevmal())
+                    .rediger(false)
+                    .build());
         } else {
             journalpostId = sammenlign.getJournalpostId();
             dokumentInfoId = sammenlign.getDokumentInfoId();
