@@ -114,6 +114,7 @@ public class AdminController {
     @GetMapping(value = "/dokumentmal/{dokumenttypeId}/masks")
     public @ResponseBody List<Mask> findMasksForDokumentmal(@PathVariable("dokumenttypeId") String dokumenttypeId) throws EzbrevFunctionalException{
         Long dokumentmalId = getDokumentIdfromDokumenttypeId(dokumenttypeId);
+        System.out.println(dokumentmalId);
         Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
         EzbrevAssert.notNullFunc(dokumentmal, "Finner ikke dokumentmal med dokumenttypeId = " + dokumenttypeId);
         List<Mask> maskList= new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmal));
@@ -184,7 +185,7 @@ public class AdminController {
         }
         catch(Exception e){
             log.warn("Det oppstod en feil under forsøk på å lagre til databasen", e);
-            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til database", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til databasen. Se Kibana for mer informasjon", e);
         }
 
     }
@@ -216,7 +217,7 @@ public class AdminController {
         }
         catch(Exception e){
             log.warn("Det oppstod en feil under forsøk på å lagre til databasen", e);
-            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til databasen", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til databasen. Se Kibana for mer informasjon", e);
         }
     }
 
@@ -252,14 +253,14 @@ public class AdminController {
                 dokumentVariantRepository.delete(godkjent);
             } catch(Exception e){
                 log.warn("Det oppstod en feil under forsøk på sletting i dokumentvariantdatabasen", e);
-                throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting i dokumentvariantdatabasen", e);
+                throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting i dokumentvariantdatabasen. Se Kibana for mer informasjon", e);
             }
             if (filinfoRepository.findAllByDokumentvariant(godkjent) != null){
                 try{
                     filinfoRepository.deleteAllByDokumentvariant(godkjent);
                 } catch (Exception e){
                     log.warn("Det oppstod en feil under forsøk på sletting under forsøk på filinfodatabasen", e);
-                    throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting i filinfodatabasen", e);
+                    throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting i filinfodatabasen. Se Kibana for mer informasjon", e);
                 }
             }
         }
@@ -267,7 +268,7 @@ public class AdminController {
             brevdataRepository.deleteBrevdataByBrevdataId(brevdataId);
         } catch (Exception e){
             log.warn("Det oppstod en feil i sletting under forsøk på brevdata-databasen", e);
-            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting i brevdata-databasen", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting i brevdata-databasen. Se Kibana for mer informasjon", e);
         }
     }
 
@@ -287,7 +288,7 @@ public class AdminController {
             maskRepository.deleteMaskByMaskId(maskId);
         } catch(Exception e) {
             log.warn("Det oppstod en feil under forsøk på sletting av maskering i databasen", e);
-            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting av maskering i databasen", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting av maskering i databasen. Se Kibana for mer informasjon", e);
         }
     }
 
@@ -303,7 +304,7 @@ public class AdminController {
             maskRepository.deleteMasksByDokumentmal(dokumentmal);
         }catch(Exception e){
             log.warn("Det oppstod en feil under forsøk på sletting av maskeringer i databasen", e);
-            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting av maskeringer i databasen", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting av maskeringer i databasen. Se Kibana for mer informasjon", e);
         }
     }
 

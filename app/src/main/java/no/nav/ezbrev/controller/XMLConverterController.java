@@ -28,8 +28,8 @@ public class XMLConverterController {
 		try{
 			return new Xml(xmlTransformerService.transformXML(brevdata.getXml()));
 		}catch (Exception e){
-			log.warn("Det oppstod en feil under forsøk på å konvertere XML. Se Kibana for mer informasjon", e);
-			throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å konvertere XML", e);
+			log.warn("Det oppstod en feil under forsøk på å konvertere XML", e);
+			throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å konvertere XML. Se Kibana for mer informasjon", e);
 		}
 	}
 

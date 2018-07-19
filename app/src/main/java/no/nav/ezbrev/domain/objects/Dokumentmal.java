@@ -58,4 +58,8 @@ public class Dokumentmal extends AbstractDomainObject {
 	//unødvendig
 	@Column(name = "mal_xsd_referanse")
 	private String malXsdReferanse;
+
+	public String getDokumenttypeId(){
+		return dokumenttypeId.replaceAll("\\D+", "");
+	}
 }
