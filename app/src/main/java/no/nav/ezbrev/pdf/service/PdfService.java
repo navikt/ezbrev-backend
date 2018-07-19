@@ -64,8 +64,8 @@ public class PdfService {
 		try {
 			return comparePngs0(mask(original, masks), mask(compareTo, masks));
 		} catch (Exception e) {
-			log.error("Comparison failed", e);
-			throw new EzbrevTechnicalException("Comparison failed", e);
+			log.error("Sammenligning feilet. Dette er sannsynligvis grunnet for mange kall samtidig", e);
+			throw new EzbrevTechnicalException("Sammenligning feilet. Dette er sannsynligvis grunnet for mange kall samtidig", e);
 		}
 	}
 

@@ -15,8 +15,6 @@ public interface MaskRepository extends CrudRepository<Mask,Long> {
 
     void deleteMasksByDokumentmal(Dokumentmal dokumentmal);
 
-
-
     Mask save(Mask mask);
 
     Mask findMaskByMaskId(Long maskId);
