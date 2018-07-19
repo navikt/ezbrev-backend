@@ -34,9 +34,6 @@ public class SammenlignController {
     @Inject
     private DokprodConsumer dokprodConsumer;
 
-    @Inject
-    private BestillController bestillController;
-
 
     @PostMapping(value = "/sammenlign")
     public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign)
@@ -45,10 +42,11 @@ public class SammenlignController {
         String env = sammenlign.getEnv();
         BestillResponse response;
         if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
-            response = bestillController.bestill(sammenlign.getEnv(), Bestill.builder()
-            .brevmal(sammenlign.getBrevmal())
-            .xml(sammenlign.getXml())
-            .build());
+            response = dokprodConsumer.bestill(env, Bestill.builder()
+                    .xml(sammenlign.getXml())
+                    .brevmal(sammenlign.getBrevmal())
+                    .rediger(false)
+                    .build());
         } else {
             journalpostId = sammenlign.getJournalpostId();
             dokumentInfoId = sammenlign.getDokumentInfoId();
@@ -66,9 +64,10 @@ public class SammenlignController {
         String env = sammenlign.getEnv();
         BestillResponse response;
         if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
-            response = bestillController.bestill(sammenlign.getEnv(), Bestill.builder()
+            response = dokprodConsumer.bestill(env, Bestill.builder()
+                    .xml(sammenlign.getXml())
                     .brevmal(sammenlign.getBrevmal())
-                    .xml(brevdataRepository.findById(sammenlign.getBrevdataId()).get().getXmlInnhold())
+                    .rediger(false)
                     .build());
         } else {
             journalpostId = sammenlign.getJournalpostId();
