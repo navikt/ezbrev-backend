@@ -1,7 +1,7 @@
 image: "docker.adeo.no:5000/dok/ezbrev-backend"
 replicas:
   min: 1
-  max: 7
+  max: 10
   cpuThresholdPercentage: 50
 port: 8080
 healthcheck:
@@ -18,10 +18,10 @@ prometheus:
   path: /prometheus
 resources:
   limits:
-    cpu: 4000m
+    cpu: 5000m
     memory: 1024Mi
   requests:
-    cpu: 1500m
+    cpu: 2000m
     memory: 512Mi
 fasitResources:
   used:
