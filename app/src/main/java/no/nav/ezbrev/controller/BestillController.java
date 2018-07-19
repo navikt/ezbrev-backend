@@ -1,8 +1,8 @@
 package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
+import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Mask;
 import no.nav.ezbrev.domain.to.Bestill;
@@ -16,8 +16,6 @@ import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.MaskRepository;
 import no.nav.ezbrev.security.internal.User;
 import no.nav.ezbrev.util.ShellUtils;
-import org.springframework.http.MediaType;
-import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
 
 import javax.inject.Inject;
@@ -106,7 +104,7 @@ public class BestillController {
                                 @RequestBody Bestill bestill)
             throws EzbrevTechnicalException, EzbrevFunctionalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-        EzbrevAssert.notNullFunc(brevdata, "Fant ikke brevdata med gitt id.");
+        EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med gitt id.");
         bestill.setXml(brevdata.getXmlInnhold());
         return dokprodConsumer.produserBrev(bestill,env);
     }
@@ -125,7 +123,7 @@ public class BestillController {
     public List<byte[]> pngPages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId)
             throws EzbrevTechnicalException, EzbrevFunctionalException{
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-        EzbrevAssert.notNullFunc(brevdata, "Fant ikke brevdata med brevdata = "  + brevdataId);
+        EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = "  + brevdataId);
         Bestill bestill = Bestill.builder()
                 .xml(brevdata.getXmlInnhold())
                 .brevmal(brevdata.getDokumentmal().getDokumenttypeId().replaceAll("\\D+", ""))
@@ -140,7 +138,7 @@ public class BestillController {
     public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId, @PathVariable("page") Integer page)
             throws IOException, EzbrevFunctionalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-        EzbrevAssert.notNullFunc(brevdata, "Fant ikke brevdata med brevdata = "  + brevdataId);
+        EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = "  + brevdataId);
         Set<Mask> masks = maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()).stream().filter(m -> Objects.equals(m.getSidenr(), page)).collect(toSet());
         byte[] fil = hentDokumentConsumer.getPng(brevdataId).get(page);
         return pdfService.maskPage(fil, masks);
