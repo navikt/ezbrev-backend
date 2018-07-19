@@ -23,6 +23,6 @@ public interface DokumentmalRepository extends CrudRepository<Dokumentmal, Long>
     @Query(value = "select d.DOKUMENTMAL_ID from NSB.DOKUMENTMAL d where d.DOKUMENTTYPE_ID = :dokumenttypeID", nativeQuery = true)
     List<Long> findDokumentmalIdBydokumenttypeId(@Param("dokumenttypeID") String dokumenttypeID);
 
-    @Query(value = "select n.DOKUMENTMAL_ID from NSB.DOKUMENTMAL n where n.OPPRETTET_DATO = (select max(d.OPPRETTET_DATO) from NSB.DOKUMENTMAL d where d.DOKUMENTTYPE_ID = :dokumenttypeID)", nativeQuery = true)
+    @Query(value = "select n.DOKUMENTMAL_ID from NSB.DOKUMENTMAL n where n.OPPRETTET_DATO = (select max(d.OPPRETTET_DATO) from NSB.DOKUMENTMAL d where d.DOKUMENTTYPE_ID LIKE :dokumenttypeID%)", nativeQuery = true)
     Long findOpprettetDatoBydokumenttypeId(@Param("dokumenttypeID") String dokumenttypeID);
 }

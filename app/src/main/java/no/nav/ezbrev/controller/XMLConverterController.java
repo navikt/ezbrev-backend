@@ -24,7 +24,7 @@ public class XMLConverterController {
 
 	@RequestMapping(value = "/convert", method = RequestMethod.POST)
 	public Xml convertXML(@RequestBody Xml brevdata) throws EzbrevFunctionalException, EzbrevTechnicalException {
-		EzbrevAssert.notNullFunc(brevdata, "XML cannot be empty.");
+		EzbrevAssert.notNull(brevdata, "XML cannot be empty.");
 		try{
 			return new Xml(xmlTransformerService.transformXML(brevdata.getXml()));
 		}catch (Exception e){
