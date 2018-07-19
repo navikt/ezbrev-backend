@@ -15,11 +15,6 @@
 		<appender-ref ref="CONSOLE"/>
 	</logger>
 
-	<logger name="org.springframework.security" level="DEBUG" additivity="false">
-		<appender-ref ref="CONSOLE"/>
-	</logger>
-
-
 	<logger name="org.apache.cxf.interceptor" additivity="true">
 		    
 		<appender-ref ref="CONSOLE"/>

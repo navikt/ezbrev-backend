@@ -125,6 +125,7 @@ public class BestillController {
     public List<byte[]> pngPages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId)
             throws EzbrevTechnicalException, EzbrevFunctionalException{
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        EzbrevAssert.notNullFunc(brevdata, "Fant ikke brevdata med brevdata = "  + brevdataId);
         Bestill bestill = Bestill.builder()
                 .xml(brevdata.getXmlInnhold())
                 .brevmal(brevdata.getDokumentmal().getDokumenttypeId().replaceAll("\\D+", ""))
@@ -139,7 +140,7 @@ public class BestillController {
     public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId, @PathVariable("page") Integer page)
             throws IOException, EzbrevFunctionalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-        EzbrevAssert.notNullFunc(brevdata, "Fant ikke brevdata med gitt id.");
+        EzbrevAssert.notNullFunc(brevdata, "Fant ikke brevdata med brevdata = "  + brevdataId);
         Set<Mask> masks = maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()).stream().filter(m -> Objects.equals(m.getSidenr(), page)).collect(toSet());
         byte[] fil = hentDokumentConsumer.getPng(brevdataId).get(page);
         return pdfService.maskPage(fil, masks);
