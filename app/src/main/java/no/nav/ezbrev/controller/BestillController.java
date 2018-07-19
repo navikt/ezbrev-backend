@@ -85,9 +85,9 @@ public class BestillController {
         Bestill b = Bestill.builder()
                 .xml(brevdataRepository.findById((long) 4).get().getXmlInnhold())
                 .brevmal("000064")
-                .rediger(true)
+                .rediger(false)
                 .build();
-        return dokprodConsumer.bestill("t4",b);
+        return dokprodConsumer.bestill("q4",b);
     }
 
     @PostMapping(value = "/bestill/{env}")
@@ -128,7 +128,7 @@ public class BestillController {
         EzbrevAssert.notNullFunc(brevdata, "Fant ikke brevdata med brevdata = "  + brevdataId);
         Bestill bestill = Bestill.builder()
                 .xml(brevdata.getXmlInnhold())
-                .brevmal(brevdata.getDokumentmal().getDokumenttypeId())
+                .brevmal(brevdata.getDokumentmal().getDokumenttypeId().replaceAll("\\D+", ""))
                 .rediger(false)
                 .build();
         BestillResponse bestillResponse = bestill(env, bestill);

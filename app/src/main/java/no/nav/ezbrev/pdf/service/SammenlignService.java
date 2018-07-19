@@ -58,21 +58,12 @@ public class SammenlignService {
                 maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
 				.merge(pdfService.comparePdfText(godkjentPdf, dokument));
 
-		int pngSize = 0;
-		for(int i = 0; i<diff.getPngDiffs().size(); i++){
-            pngSize += pageSize(diff.getPngDiffs().get(i));
-        }
-
-        log.info(diff.getPngErrorCount().toString());
 
 		return SammenlignReply.builder()
-                .ny(ny)
-                .godkjent(godkjent)
                 .sider(diff.getPngDiffs())
                 .unifiedDiff(diff.getUnifiedDiff())
                 .errors(diff.getPngErrorCount())
                 .textErrorCount(diff.getTextErrorCount())
-                .percentage(100-diff.getPngErrorCount()*100.0/pngSize)
                 .build();
 	}
 
@@ -81,6 +72,7 @@ public class SammenlignService {
 
         List<byte[]> godkjent = hentDokumentConsumer.getPng(request.getBrevdataId());
         List<byte[]> ny = pdfService.pdfToPng(dokument);
+
 
         if(godkjent == null){
             throw new EzbrevTechnicalException(String.format("Ingen godkjent PNG for brevdataId=%s", request.getBrevdataId().toString()));
