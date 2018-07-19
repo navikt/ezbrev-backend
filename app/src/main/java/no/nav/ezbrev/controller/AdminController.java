@@ -123,7 +123,8 @@ public class AdminController {
 
     @GetMapping(value = "/brevdata/{brevdataId}/masks")
     public @ResponseBody Map<Integer, List<Mask>> findMasksForBrevdataAndGroupBySideNr(@PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException{
-        Long dokumentmalId = dokumentVariantRepository.findDokumentIdByBrevdataId(brevdataId);
+//        Long dokumentmalId = dokumentVariantRepository.findDokumentIdByBrevdataId(brevdataId);
+        Long dokumentmalId = brevdataRepository.findDokumentmalIdByBrevdataId(brevdataId);
         EzbrevAssert.notNullFunc(dokumentmalId, "Finner ikke tilhørende dokumentmal til brevdata med brevdataId = " + brevdataId);
         List<Mask> maskList = new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)));
         return maskList.stream().collect(groupingBy(Mask::getSidenr));
