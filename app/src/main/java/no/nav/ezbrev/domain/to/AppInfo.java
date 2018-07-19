@@ -11,4 +11,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AppInfo {
     private String environment;
+
+    @Override
+    public String toString() {
+        return environment;
+    }
 }
