@@ -34,16 +34,47 @@ public class SammenlignController {
     @Inject
     private DokprodConsumer dokprodConsumer;
 
+    @Inject
+    private BestillController bestillController;
+
 
     @PostMapping(value = "/sammenlign")
     public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign)
             throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
-        String journalpostId = sammenlign.getJournalpostId();
-        String dokumentInfoId = sammenlign.getDokumentInfoId();
+        String journalpostId, dokumentInfoId;
         String env = sammenlign.getEnv();
+        BestillResponse response;
+        if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
+            response = bestillController.bestill(sammenlign.getEnv(), Bestill.builder()
+            .brevmal(sammenlign.getBrevmal())
+            .xml(sammenlign.getXml())
+            .build());
+        } else {
+            journalpostId = sammenlign.getJournalpostId();
+            dokumentInfoId = sammenlign.getDokumentInfoId();
+            response = hentDokumentConsumer.getDokument(journalpostId, dokumentInfoId, env);
+        }
+        SammenlignReply sp = sammenlignService.sammenlign(response.getDocument(), sammenlign);
 
-        BestillResponse response = hentDokumentConsumer.getDokument(journalpostId,dokumentInfoId,env);
+        return sp;
+    }
 
+    @PostMapping(value = "/sammenligntest")
+    public SammenlignReply sammenlignTest( @Valid @RequestBody Sammenlign sammenlign)
+            throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
+        String journalpostId, dokumentInfoId;
+        String env = sammenlign.getEnv();
+        BestillResponse response;
+        if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
+            response = bestillController.bestill(sammenlign.getEnv(), Bestill.builder()
+                    .brevmal(sammenlign.getBrevmal())
+                    .xml(brevdataRepository.findById(sammenlign.getBrevdataId()).get().getXmlInnhold())
+                    .build());
+        } else {
+            journalpostId = sammenlign.getJournalpostId();
+            dokumentInfoId = sammenlign.getDokumentInfoId();
+            response = hentDokumentConsumer.getDokument(journalpostId, dokumentInfoId, env);
+        }
         SammenlignReply sp = sammenlignService.sammenlign(response.getDocument(), sammenlign);
 
         return sp;
@@ -52,6 +83,7 @@ public class SammenlignController {
     @PostMapping(value = "/sammenlignprosent/{env}")
     public RegtestTo sammenlignPercentage(@PathVariable("env") String env,
                                                @Valid @RequestBody Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+        long startTime = System.nanoTime();
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
         BestillResponse response = dokprodConsumer.bestill(env, Bestill.builder()
                 .xml(brevdata.getXmlInnhold())
@@ -62,6 +94,8 @@ public class SammenlignController {
         sammenlign.setJournalpostId(response.getJournalpostId());
         sammenlign.setEnv(env);
         SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), sammenlign);
+        long endTime = System.nanoTime();
+        log.info(String.format("Time: %s", (endTime-startTime)/1000));
         return RegtestTo.builder()
                 .brevdataId(sammenlign.getBrevdataId())
                 .brevmal(sammenlign.getBrevmal())

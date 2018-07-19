@@ -63,7 +63,6 @@ public class HentDokumentConsumer {
 
     }
 
-    @Retryable(include = EzbrevTechnicalException.class, maxAttempts = 3, backoff = @Backoff(delay = 200, multiplier = 2), exceptionExpression = EXCEPTION_EXPRESSION_STRING)
     public BestillResponse getDokument(String journalpostId, String dokumentId, String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
         JournalV2 journalV2 = getjournalV2(env);
         HentDokumentRequest request = new HentDokumentRequest();

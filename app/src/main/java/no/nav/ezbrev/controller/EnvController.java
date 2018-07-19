@@ -17,6 +17,7 @@ import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
 
@@ -52,8 +53,9 @@ public class EnvController {
 		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid);
 	}
 
-	@GetMapping(value = "/env") public @ResponseBody ArrayList<String> getEnvs() {
+	@GetMapping(value = "/env") public @ResponseBody List<String> getEnvs() {
 		List<AppInfo> appInfoList = Arrays.asList(restTemplate.getForObject(GET_ENVS_URL, AppInfo[].class));
+		//return appInfoList.stream().map(appInfo -> appInfo.toString()).collect(Collectors.toList());
 		ArrayList<String> environments = new ArrayList<>();
 		appInfoList.forEach(x ->environments.add(x.getEnvironment()));
 		return environments;
