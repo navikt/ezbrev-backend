@@ -42,9 +42,14 @@ public class SammenlignController {
         String env = sammenlign.getEnv();
         BestillResponse response;
         if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
+            String xml;
+            if(sammenlign.getXml() != null)
+                xml = sammenlign.getXml();
+            else
+                xml = brevdataRepository.findById(sammenlign.getBrevdataId()).get().getXmlInnhold();
             response = dokprodConsumer.bestill(env, Bestill.builder()
                     .xml(sammenlign.getXml())
-                    .brevmal(sammenlign.getBrevmal())
+                    .brevmal(xml)
                     .rediger(false)
                     .build());
         } else {
@@ -65,7 +70,7 @@ public class SammenlignController {
         BestillResponse response;
         if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
             response = dokprodConsumer.bestill(env, Bestill.builder()
-                    .xml(sammenlign.getXml())
+                    .xml(brevdataRepository.findById(sammenlign.getBrevdataId()).get().getXmlInnhold())
                     .brevmal(sammenlign.getBrevmal())
                     .rediger(false)
                     .build());
