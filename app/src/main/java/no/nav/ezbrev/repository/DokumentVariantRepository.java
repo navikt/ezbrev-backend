@@ -18,7 +18,7 @@ public interface DokumentVariantRepository extends CrudRepository<Dokumentvarian
 
     List<Dokumentvariant> findAllByDokumentmal(Dokumentmal dokumentmal);
 
-    @Query(value = "select distinct d.DOKUMENTMAL_ID from T4_EZBREV.DOKUMENTVARIANT d where BREVDATA_ID=:brevdataId", nativeQuery = true)
+    @Query(value = "select distinct d.DOKUMENTMAL_ID from DOKUMENTVARIANT d where BREVDATA_ID=:brevdataId", nativeQuery = true)
     Long findDokumentIdByBrevdataId(@Param("brevdataId") Long brevdataId);
 
 }
