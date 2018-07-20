@@ -41,11 +41,6 @@ public class XMLController {
     @Inject
     private DokprodConsumer dokprodConsumer;
 
-    @GetMapping(value ="/brevdatatest")
-    public @ResponseBody Brevdata brevdatatest(){
-        return brevdataRepository.findBrevdataByBrevdataId((long) 1);
-    }
-
     @GetMapping(value ="/getbrevdatabyid/{brevdataID}")
     public @ResponseBody
     Brevdata getBrevdataByBrevdataId(@PathVariable("brevdataID") Long brevdataId) throws EzbrevFunctionalException {
@@ -70,7 +65,7 @@ public class XMLController {
 
     @GetMapping(value ="/{brevpakke}/{mal}/brevdata")
     public @ResponseBody
-    List<Brevdata> getAllLogiskeIDer(@PathVariable("mal") String mal, @PathVariable("brevpakke") String brevpakkeNavn) {
+    List<Brevdata> getBrevdataByBrevpakkeAndDokumentmal(@PathVariable("mal") String mal, @PathVariable("brevpakke") String brevpakkeNavn) {
         List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
         List<Dokumentmal> dokumentmaler = getDokumentmalsByBrevpakkelist(mal, brevpakker);
         List<Brevdata> brevdata = new ArrayList<>();
