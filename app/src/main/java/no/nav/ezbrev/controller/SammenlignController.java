@@ -87,7 +87,6 @@ public class SammenlignController {
     @PostMapping(value = "/sammenlignprosent/{env}")
     public RegtestTo sammenlignPercentage(@PathVariable("env") String env,
                                                @Valid @RequestBody Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
-        long startTime = System.nanoTime();
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
         BestillResponse response = dokprodConsumer.bestill(env, Bestill.builder()
                 .xml(brevdata.getXmlInnhold())
@@ -98,8 +97,6 @@ public class SammenlignController {
         sammenlign.setJournalpostId(response.getJournalpostId());
         sammenlign.setEnv(env);
         SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), sammenlign);
-        long endTime = System.nanoTime();
-        log.info(String.format("Time: %s", (endTime-startTime)/1000));
         return RegtestTo.builder()
                 .brevdataId(sammenlign.getBrevdataId())
                 .brevmal(sammenlign.getBrevmal())
