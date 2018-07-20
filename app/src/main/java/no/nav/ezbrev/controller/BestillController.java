@@ -50,42 +50,12 @@ public class BestillController {
     @Inject
     private MaskRepository maskRepository;
 
-    @GetMapping(value = "/logintest")
-    public @ResponseBody
-    String loginTest() {
-        User.assertAdmin();
-        log.info(String.valueOf(User.getUser().getRoles()));
-        return null;
-    }
-
     @GetMapping(value = "/brev/{env}/{journalpostId}/{dokumentId}")
     public BestillResponse getBrev(@PathVariable("env") String env,
                               @PathVariable("journalpostId") String journalpostId,
                               @PathVariable("dokumentId") String dokumentId)
             throws EzbrevTechnicalException, EzbrevFunctionalException {
         return hentDokumentConsumer.getDokument(journalpostId,dokumentId,env);
-    }
-
-    @GetMapping(value = "/dokprodtest")
-    public @ResponseBody
-    BestillResponse getDokprodV3() throws Exception {
-        Bestill b = Bestill.builder()
-                .xml(brevdataRepository.findById((long) 9446).get().getXmlInnhold())
-                .brevmal("000044")
-                .rediger(false)
-                .build();
-        return dokprodConsumer.bestill("q4", b);
-    }
-
-    @GetMapping(value = "/dokprodtestredigerbar")
-    public @ResponseBody
-    BestillResponse getTestRedigerbar() throws Exception {
-        Bestill b = Bestill.builder()
-                .xml(brevdataRepository.findById((long) 4).get().getXmlInnhold())
-                .brevmal("000064")
-                .rediger(false)
-                .build();
-        return dokprodConsumer.bestill("q4",b);
     }
 
     @PostMapping(value = "/bestill/{env}")

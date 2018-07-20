@@ -5,6 +5,7 @@ import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.to.*;
+import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.pdf.service.SammenlignService;
@@ -40,10 +41,18 @@ public class SammenlignController {
             throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
         String journalpostId, dokumentInfoId;
         String env = sammenlign.getEnv();
+        EzbrevAssert.hasText(env, "Miljø ikke spesifisert.");
         BestillResponse response;
+        log.info("sammenlign");
         if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
+            String xml;
+            if(sammenlign.getXml() != null)
+                xml = sammenlign.getXml();
+            else
+                xml = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId()).getXmlInnhold();
+            EzbrevAssert.notNull(xml, "Finner ikke XML.");
             response = dokprodConsumer.bestill(env, Bestill.builder()
-                    .xml(sammenlign.getXml())
+                    .xml(xml)
                     .brevmal(sammenlign.getBrevmal())
                     .rediger(false)
                     .build());
@@ -65,7 +74,7 @@ public class SammenlignController {
         BestillResponse response;
         if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
             response = dokprodConsumer.bestill(env, Bestill.builder()
-                    .xml(sammenlign.getXml())
+                    .xml(brevdataRepository.findById(sammenlign.getBrevdataId()).get().getXmlInnhold())
                     .brevmal(sammenlign.getBrevmal())
                     .rediger(false)
                     .build());
@@ -82,7 +91,6 @@ public class SammenlignController {
     @PostMapping(value = "/sammenlignprosent/{env}")
     public RegtestTo sammenlignPercentage(@PathVariable("env") String env,
                                                @Valid @RequestBody Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
-        long startTime = System.nanoTime();
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
         BestillResponse response = dokprodConsumer.bestill(env, Bestill.builder()
                 .xml(brevdata.getXmlInnhold())
@@ -93,8 +101,6 @@ public class SammenlignController {
         sammenlign.setJournalpostId(response.getJournalpostId());
         sammenlign.setEnv(env);
         SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), sammenlign);
-        long endTime = System.nanoTime();
-        log.info(String.format("Time: %s", (endTime-startTime)/1000));
         return RegtestTo.builder()
                 .brevdataId(sammenlign.getBrevdataId())
                 .brevmal(sammenlign.getBrevmal())
