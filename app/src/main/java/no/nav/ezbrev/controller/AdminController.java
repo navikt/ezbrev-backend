@@ -114,7 +114,7 @@ public class AdminController {
         String dokumenttypeId = dokumentmalRepository.findDokumenttypeIdbyDokumentmal(dokumentmalId);
 //        maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)).clear();
         for(Mask item : masks){
-            postMask(item, dokumenttypeId);
+            saveMask(item, dokumenttypeId);
         }
     }
 
