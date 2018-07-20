@@ -52,8 +52,8 @@ public class SammenlignController {
                 xml = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId()).getXmlInnhold();
             EzbrevAssert.notNull(xml, "Finner ikke XML.");
             response = dokprodConsumer.bestill(env, Bestill.builder()
-                    .xml(sammenlign.getXml())
-                    .brevmal(xml)
+                    .xml(xml)
+                    .brevmal(sammenlign.getBrevmal())
                     .rediger(false)
                     .build());
         } else {
