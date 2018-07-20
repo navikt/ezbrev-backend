@@ -89,10 +89,19 @@ public class XMLController {
 
     @PostMapping(value ="/postbrevdata")
     public @ResponseBody
-    Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws EzbrevFunctionalException{
+    Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws EzbrevFunctionalException, EzbrevTechnicalException{
         MDC.put(Constants.USER_ID, User.getUser().getUsername() + " - " + User.getUser().getDisplayName());
 
         assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
+
+        try{
+            dokprodConsumer.createDomElement(lagreNyBrevdataFormat.getXml());
+        } catch (IllegalStateException e){
+            log.warn("Kunne ikke parse XML. Ugyldig XML", e);
+            throw new EzbrevFunctionalException(
+                    String.format("Kunne ikke parse XML."), e,
+                    "Ugyldig XML", HttpStatus.BAD_REQUEST);
+        }
 
         String navn = lagreNyBrevdataFormat.getBrevpakkenavn();
         Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByNavnAndLeveranseAndBrevpakkeVersjon(lagreNyBrevdataFormat.brevpakkenavn, "Ikke i bruk", "Ikke i bruk");
@@ -105,7 +114,12 @@ public class XMLController {
         if (dokumentmal == null){
             createAndSaveNewDokumentmal(lagreNyBrevdataFormat, brevpakke);
         }
-        return createAndSaveNewBrevdata(lagreNyBrevdataFormat, dokumentmal);
+        try{
+            return createAndSaveNewBrevdata(lagreNyBrevdataFormat, dokumentmal);
+        } catch (Exception e){
+            log.warn("Det oppstod en feil under forsøk på å lagre til databasen", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til databasen. Se Kibana for mer informasjon", e);
+        }
     }
 
     @PostMapping(value ="/updatebrevdata")
