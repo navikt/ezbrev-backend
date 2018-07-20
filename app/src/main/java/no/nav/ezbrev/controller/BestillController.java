@@ -1,5 +1,8 @@
 package no.nav.ezbrev.controller;
 
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
@@ -58,6 +61,13 @@ public class BestillController {
         return hentDokumentConsumer.getDokument(journalpostId,dokumentId,env);
     }
 
+    @ApiOperation(value = "Bestill", notes = "Dette kallet tar inn en bestilling for et brev som skal produseres og gjør kall mot Dokprod for å " +
+            "produsere brevet. Brevet som blir produsert blir deretter returnert.")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+            @ApiResponse(code = 500, message = "Teknisk feil")
+    })
     @PostMapping(value = "/bestill/{env}")
     public @ResponseBody
     BestillResponse bestill(@PathVariable("env") String env, @RequestBody Bestill bestill)
@@ -67,6 +77,8 @@ public class BestillController {
         return dokprodConsumer.bestill(env, bestill);
     }
 
+    @ApiOperation(value = "Bestill", notes = "Dette kallet tar inn en bestilling for et brev som skal produseres og gjør kall mot Dokprod for å " +
+            "produsere brevet. Brevdata med gitt id hentes fra databasen. Kun journalpostId og dokumentInfoId returneres.")
     @PostMapping(value = "/bestillutendokument/{env}/{brevdataId}")
     public @ResponseBody
     JpDokId bestillUtenDokument(@PathVariable("env") String env,
@@ -79,6 +91,8 @@ public class BestillController {
         return dokprodConsumer.produserBrev(bestill,env);
     }
 
+    @ApiOperation(value = "Bestill", notes = "Dette kallet tar inn en bestilling for et brev som skal produseres og gjør kall mot Dokprod for å " +
+            "produsere brevet. Brevdata med gitt id hentes fra databasen. Brevet som blir produsert blir deretter returnert.")
     @PostMapping(value = "/bestill/{env}/{brevdataId}")
     public BestillResponse bestillBrevdata(@PathVariable("env") String env,
                                            @PathVariable("brevdataId") Long brevdataId,
