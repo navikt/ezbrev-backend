@@ -1,6 +1,7 @@
 package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.security.internal.User;
 import no.nav.ezbrev.service.GodkjennService;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
@@ -69,12 +70,14 @@ public class GodkjennController {
     }
 
     @GetMapping(value = "/brevdata/hentLastGodkjent/{brevdataId}")
-    public BestillResponse hentLastGodkjent(@PathVariable(value = "brevdataId") Long brevdataId) {
+    public BestillResponse hentLastGodkjent(@PathVariable(value = "brevdataId") Long brevdataId) throws EzbrevFunctionalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-        Assert.notNull(brevdata, "Finner ikke brevdata med ID " + brevdataId.toString());
+        EzbrevAssert.notNull(brevdata, "Finner ikke brevdata med ID " + brevdataId.toString());
 
         Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
+        EzbrevAssert.notNull(dokumentvariant, "Finner ingen dokumentvariant for denne brevdataen");
         List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
+        EzbrevAssert.notEmpty(filInfos, "Ingen godkjente filer funnet for dokumentvarianten.");
 
         ArrayList<byte[]> files = new ArrayList<>();
         for (FilInfo filInfo : filInfos) {
