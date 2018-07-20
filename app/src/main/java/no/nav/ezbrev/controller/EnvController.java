@@ -1,5 +1,8 @@
 package no.nav.ezbrev.controller;
 
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
 import no.nav.ezbrev.consumer.FasitConsumer;
@@ -53,11 +56,21 @@ public class EnvController {
 		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid, env);
 	}
 
+    @ApiOperation(value = "Env", notes = "Dette kallet returnerer alle tilgjengelige miljøer.")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 500, message = "Teknisk feil")
+    })
 	@GetMapping(value = "/env") public @ResponseBody List<String> getEnvs() {
 		List<AppInfo> appInfoList = Arrays.asList(restTemplate.getForObject(GET_ENVS_URL, AppInfo[].class));
 		return appInfoList.stream().map(appInfo -> appInfo.toString()).collect(Collectors.toList());
 	}
 
+    @ApiOperation(value = "Sammenlign", notes = "Dette kallet returnerer alle brevmalene som er tilgjengelig for det gitte miljøet.")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 500, message = "Teknisk feil, miljøet finnes ikke")
+    })
 	@GetMapping(value ="brevmaler/{env}")
 	@Cacheable(BREVMALER_CACHENAME)
 	public @ResponseBody List<InfoFrontend> getBrevmaler(@PathVariable("env") String env) {
@@ -67,10 +80,15 @@ public class EnvController {
 			x.setInfoFrontend();
 			brevmaler.add(x.getInfoFrontend());
 		});
-		log.info("getBrevmaler()");
 		return brevmaler;
 	}
 
+    @ApiOperation(value = "Sammenlign", notes = "Dette kallet returnerer brevpakkeversjonen for den gitte brevpakken i det gitte miljøet.")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+            @ApiResponse(code = 500, message = "Teknisk feil, miljø eller brevpakke finnes ikke")
+    })
     @GetMapping(value ="/brevpakkeversjon/{brevpakke}/{env}")
     public @ResponseBody BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke, @PathVariable("env") String env) {
         String brevpakkeNavn = getBrevpakkeNavn(brevpakke, env);

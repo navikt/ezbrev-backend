@@ -1,5 +1,8 @@
 package no.nav.ezbrev.controller;
 
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
@@ -36,6 +39,13 @@ public class SammenlignController {
     private DokprodConsumer dokprodConsumer;
 
 
+    @ApiOperation(value = "Sammenlign", notes = "Dette kallet tar inn en request som spesifiserer hvilket brev som skal sammenlignes med det " +
+            "brevet som liger som godkjent i databasen.")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+            @ApiResponse(code = 500, message = "Teknisk feil")
+    })
     @PostMapping(value = "/sammenlign")
     public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign)
             throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
@@ -66,32 +76,19 @@ public class SammenlignController {
         return sp;
     }
 
-    @PostMapping(value = "/sammenligntest")
-    public SammenlignReply sammenlignTest( @Valid @RequestBody Sammenlign sammenlign)
-            throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
-        String journalpostId, dokumentInfoId;
-        String env = sammenlign.getEnv();
-        BestillResponse response;
-        if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
-            response = dokprodConsumer.bestill(env, Bestill.builder()
-                    .xml(brevdataRepository.findById(sammenlign.getBrevdataId()).get().getXmlInnhold())
-                    .brevmal(sammenlign.getBrevmal())
-                    .rediger(false)
-                    .build());
-        } else {
-            journalpostId = sammenlign.getJournalpostId();
-            dokumentInfoId = sammenlign.getDokumentInfoId();
-            response = hentDokumentConsumer.getDokument(journalpostId, dokumentInfoId, env);
-        }
-        SammenlignReply sp = sammenlignService.sammenlign(response.getDocument(), sammenlign);
-
-        return sp;
-    }
-
+    @ApiOperation(value = "Sammenlignprosent", notes = "Dette kallet tar inn en request som spesifiserer hvilket brev som skal sammenlignes med det " +
+            "brevet som liger som godkjent i databasen og returnerer prosentvis likhet mellom de to brevene.")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+            @ApiResponse(code = 500, message = "Teknisk feil")
+    })
     @PostMapping(value = "/sammenlignprosent/{env}")
     public RegtestTo sammenlignPercentage(@PathVariable("env") String env,
                                                @Valid @RequestBody Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
+        EzbrevAssert.notNull(sammenlign.getBrevmal(), "Brevmal må spesifiseres.");
+        EzbrevAssert.notNull(brevdata, "Finner ikke brevdata");
         BestillResponse response = dokprodConsumer.bestill(env, Bestill.builder()
                 .xml(brevdata.getXmlInnhold())
                 .brevmal(sammenlign.getBrevmal())

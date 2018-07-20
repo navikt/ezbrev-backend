@@ -35,6 +35,7 @@ public class SwaggerConfig {
     @Bean
     public Docket api() {
         return new Docket(DocumentationType.SWAGGER_2)
+                .groupName("Rest")
                 .select()
                 .apis(RequestHandlerSelectors.any())
                 .paths(PathSelectors.ant("/rest/**"))
@@ -46,7 +47,7 @@ public class SwaggerConfig {
     @Bean
     public Docket internalApi() {
         return new Docket(DocumentationType.SWAGGER_2)
-                .groupName("Internal")
+                .groupName("Selftest")
                 .select()
                 .apis(RequestHandlerSelectors.any())
                 .paths(PathSelectors.ant("/internal/**"))
