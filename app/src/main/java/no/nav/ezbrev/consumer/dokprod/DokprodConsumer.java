@@ -61,7 +61,7 @@ public class DokprodConsumer {
     public BestillResponse bestill(String env, Bestill bestill)
             throws EzbrevFunctionalException, EzbrevTechnicalException {
         if (bestill.isRediger()){
-            if (brevmalIsRedigerbar(bestill.getBrevmal())){
+            if (brevmalIsRedigerbar(bestill.getBrevmal(), env)){
                 ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env,bestill);
                 return BestillResponse.builder()
                         .journalpostId(redigerbartDokumentResponse.getJournalpostId())
@@ -80,23 +80,23 @@ public class DokprodConsumer {
         }
     }
 
-    private boolean brevmalIsRedigerbar(String brevmal) throws EzbrevFunctionalException, EzbrevTechnicalException {
-        return dokumentkatalogAdmin.getDokumenttypeInfo(brevmal).getRedigerbarMalId() != null;
+    private boolean brevmalIsRedigerbar(String brevmal, String env) throws EzbrevFunctionalException, EzbrevTechnicalException {
+        return dokumentkatalogAdmin.getDokumenttypeInfo(brevmal, env).getRedigerbarMalId() != null;
     }
 
-    private boolean brevmalIsVedlegg(String brevmal) throws EzbrevFunctionalException, EzbrevTechnicalException {
-        return dokumentkatalogAdmin.getDokumenttypeInfo(brevmal).isVedlegg();
+    private boolean brevmalIsVedlegg(String brevmal, String env) throws EzbrevFunctionalException, EzbrevTechnicalException {
+        return dokumentkatalogAdmin.getDokumenttypeInfo(brevmal, env).isVedlegg();
     }
 
     public JpDokId produserBrev (Bestill bestill, String env)
             throws EzbrevTechnicalException, EzbrevFunctionalException {
-        if (brevmalIsRedigerbar(bestill.getBrevmal())){
+        if (brevmalIsRedigerbar(bestill.getBrevmal(), env)){
             ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env,bestill);
             log.info("finalize document");
             metawriteConsumer.finalizeMetaforceDocument(env, redigerbartDokumentResponse.getMetaforceURI());
             return JpDokId.builder().jpId(redigerbartDokumentResponse.getJournalpostId())
                     .dokId(redigerbartDokumentResponse.getDokumentId()).build();
-        } else if (brevmalIsVedlegg(bestill.getBrevmal())){
+        } else if (brevmalIsVedlegg(bestill.getBrevmal(), env)){
             return prodIkkeRedVedlegg(env, bestill);
         } else {
             ProduserIkkeredigerbartDokumentResponse ikkeredigerbartDokumentResponse = bestillIkkeRedigertbart(env,bestill);
