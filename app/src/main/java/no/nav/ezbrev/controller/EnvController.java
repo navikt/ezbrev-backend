@@ -46,19 +46,16 @@ public class EnvController {
 	@Inject
 	private CacheManager cacheManager;
 
-	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}")
+	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}/{env}")
 	public @ResponseBody
-	DokumenttypeInfoTo getDokumenttypeInfo(@PathVariable String dokumenttypeid) throws EzbrevTechnicalException, EzbrevFunctionalException {
+	DokumenttypeInfoTo getDokumenttypeInfo(@PathVariable String dokumenttypeid, @PathVariable String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		log.info(String.format("Processing request for dokumenttypeid=%s", dokumenttypeid));
-		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid);
+		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid, env);
 	}
 
 	@GetMapping(value = "/env") public @ResponseBody List<String> getEnvs() {
 		List<AppInfo> appInfoList = Arrays.asList(restTemplate.getForObject(GET_ENVS_URL, AppInfo[].class));
-		//return appInfoList.stream().map(appInfo -> appInfo.toString()).collect(Collectors.toList());
-		ArrayList<String> environments = new ArrayList<>();
-		appInfoList.forEach(x ->environments.add(x.getEnvironment()));
-		return environments;
+		return appInfoList.stream().map(appInfo -> appInfo.toString()).collect(Collectors.toList());
 	}
 
 	@GetMapping(value ="brevmaler/{env}")

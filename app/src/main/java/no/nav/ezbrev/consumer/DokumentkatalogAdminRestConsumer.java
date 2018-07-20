@@ -12,6 +12,7 @@ import no.nav.dokkat.api.tkat020.v4.DokumentTypeInfoToV4;
 import no.nav.ezbrev.domain.to.DokumenttypeInfoTo;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.service.fasit.DokkatVersion;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.retry.annotation.Backoff;
@@ -20,6 +21,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
+
+import javax.inject.Inject;
 
 /**
  * @author Ugur Alpay Cenar, Visma Consulting.
@@ -30,14 +33,14 @@ public class DokumentkatalogAdminRestConsumer {
 
 	private final RestTemplate restTemplate;
 
-	private final String dokumenttypeInfoUrl;
+	@Inject
+	private FasitConsumer fasitConsumer;
 
 	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
 
 	public DokumentkatalogAdminRestConsumer(RestTemplate restTemplate,
 											@Value("${dokumenttypeinfov4.url}") String dokumenttypeInfoV4Url) {
 		this.restTemplate = restTemplate;
-		this.dokumenttypeInfoUrl = dokumenttypeInfoV4Url;
 	}
 
 	/**
@@ -49,11 +52,12 @@ public class DokumentkatalogAdminRestConsumer {
 	 */
 	@Cacheable(value = TKAT020_CACHE, key = "#dokumenttypeId")
 	@Retryable(include = EzbrevTechnicalException.class, maxAttempts = 3, backoff = @Backoff(delay = 200, multiplier = 2), exceptionExpression = EXCEPTION_EXPRESSION_STRING)
-	public DokumenttypeInfoTo getDokumenttypeInfo(final String dokumenttypeId) throws EzbrevTechnicalException, EzbrevFunctionalException {
+	public DokumenttypeInfoTo getDokumenttypeInfo(final String dokumenttypeId, String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		Histogram.Timer requestTimer = requestLatency.labels("", "", "Dokkat::TKAT020:getDokumentTypeInfo")
 				.startTimer();
 		try {
-			DokumentTypeInfoToV4 response = restTemplate.getForObject(this.dokumenttypeInfoUrl + "/" + dokumenttypeId, DokumentTypeInfoToV4.class);
+			String dokumenttypeInfoUrl = fasitConsumer.getDokkatRest(env, DokkatVersion.V4);
+			DokumentTypeInfoToV4 response = restTemplate.getForObject(dokumenttypeInfoUrl + "/" + dokumenttypeId, DokumentTypeInfoToV4.class);
 			return mapResponse(response);
 		} catch (HttpClientErrorException e) {
 			throw new EzbrevFunctionalException(String.format("TKAT020 feilet med statusKode=%s. Fant ingen dokumenttypeInfo med dokumenttypeId=%s. FeilMelding=%s", e
