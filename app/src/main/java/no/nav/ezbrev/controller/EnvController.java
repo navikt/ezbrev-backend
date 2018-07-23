@@ -58,7 +58,6 @@ public class EnvController {
 		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid, env);
 	}
 
-    @Timed(value = "dok_request", extraTags = {"process_code", "envcontroller.env"}, percentiles = {0.5, 0.95})
     @ApiOperation(value = "Env", notes = "Dette kallet returnerer alle tilgjengelige miljøer.")
     @ApiResponses(value = {
             @ApiResponse(code = 200, message = "OK"),
