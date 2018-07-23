@@ -1,5 +1,6 @@
 package no.nav.ezbrev.consumer.dokprod;
 
+import no.nav.ezbrev.config.alias.EngagnsstonadAlias;
 import no.nav.ezbrev.consumer.AbstractVersionedClient;
 import no.nav.ezbrev.service.fasit.DokprodVersion;
 import no.nav.ezbrev.service.fasit.WebVersion;
@@ -9,6 +10,7 @@ import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.binding.Dokumentproduksj
 import org.apache.cxf.endpoint.Client;
 import org.apache.cxf.frontend.ClientProxy;
 
+import javax.inject.Inject;
 import javax.xml.namespace.QName;
 import javax.xml.ws.BindingProvider;
 

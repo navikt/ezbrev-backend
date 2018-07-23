@@ -17,6 +17,8 @@ public class Bestill {
 
 	private boolean rediger;
 
+	private boolean utledRegisterInfo;
+
 	private String journalpostId;
 
 	@Override
