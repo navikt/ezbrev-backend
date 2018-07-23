@@ -14,6 +14,7 @@ import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import javax.inject.Inject;
@@ -61,8 +62,13 @@ public class EnvController {
             @ApiResponse(code = 200, message = "OK"),
             @ApiResponse(code = 500, message = "Teknisk feil")
     })
-	@GetMapping(value = "/env") public @ResponseBody List<String> getEnvs() {
-		List<AppInfo> appInfoList = Arrays.asList(restTemplate.getForObject(GET_ENVS_URL, AppInfo[].class));
+	@GetMapping(value = "/env") public @ResponseBody List<String> getEnvs() throws EzbrevTechnicalException {
+        List<AppInfo> appInfoList;
+	    try {
+            appInfoList = Arrays.asList(restTemplate.getForObject(GET_ENVS_URL, AppInfo[].class));
+        } catch (RestClientException e){
+	        throw new EzbrevTechnicalException("Rest client exception. Client-side HTTP error.");
+        }
 		return appInfoList.stream().map(appInfo -> appInfo.toString()).collect(Collectors.toList());
 	}
 
