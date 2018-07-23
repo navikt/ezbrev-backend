@@ -35,6 +35,9 @@ public class SelftestController {
 	// Application is up but refusing connections
 	public static final String APPLICATION_DOWN = "application: DOWN";
 
+	@Value("${APP_VERSION}")
+	private String version;
+
 	//@Value("${applicationName}")
 	//private String applicationName;
 	//@Value("${applicationVersion}")
@@ -104,8 +107,8 @@ public class SelftestController {
 
 	private SelftestResponse performSelftest(String env) {
 		SelftestResponse response = new SelftestResponse();
-		response.setApplication("ezbrev4");
-		response.setVersion("0.0.99");
+		response.setApplication("Ezbrev");
+		response.setVersion(version);
 		response.setNode(getServerAddress());
 
 		if (env != null) {

@@ -1,6 +1,7 @@
 package no.nav.ezbrev.consumer.dokprod;
 
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.config.alias.EngagnsstonadAlias;
 import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
 import no.nav.ezbrev.consumer.HentDokumentClient;
 import no.nav.ezbrev.consumer.metaforce.MetawriteConsumer;
@@ -10,12 +11,12 @@ import no.nav.ezbrev.domain.to.JpDokId;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.security.internal.User;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserIkkeredigerbartDokumentDokumentErRedigerbart;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserIkkeredigerbartDokumentDokumentErVedlegg;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserRedigerbartDokumentDokumentErVedlegg;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserRedigerbartDokumentDokumentIkkeRedigerbart;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.informasjon.*;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.*;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.*;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.*;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.*;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserIkkeredigerbartDokumentResponse;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserIkkeredigerbartVedleggResponse;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserRedigerbartDokumentResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.w3c.dom.Document;
@@ -47,6 +48,9 @@ public class DokprodConsumer {
     private DokprodV2Client dokprodV2Client;
 
     @Inject
+    private DokprodV3Client dokprodV3Client;
+
+    @Inject
     private MetawriteConsumer metawriteConsumer;
 
     @Inject
@@ -54,6 +58,9 @@ public class DokprodConsumer {
 
     @Inject
     private HentDokumentClient hentConsumerUtil;
+
+    @Inject
+    private EngagnsstonadAlias engagnsstonadAlias;
 
     public DokprodConsumer() {
     }
@@ -111,7 +118,8 @@ public class DokprodConsumer {
         log.info(String.format("Processing request for dokprodv2"));
         ProduserIkkeredigerbartDokumentRequest request = new ProduserIkkeredigerbartDokumentRequest();
         request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser().getDisplayName()), bestill.getBrevmal(), true));
-        try{
+        request.getDokumentbestillingsinformasjon().setUtledRegisterInfo(bestill.isUtledRegisterInfo());
+        try {
             request.setBrevdata(createDomElement(bestill.getXml()));
         } catch (IllegalStateException e){
             log.warn("Kunne ikke parse XML", e);
@@ -120,7 +128,9 @@ public class DokprodConsumer {
                     "Ugyldig XML", HttpStatus.BAD_REQUEST);
         }
         try {
-            return dokprodV2Client.getClient(env).produserIkkeredigerbartDokument(request);
+            engagnsstonadAlias.postConstruct();
+            return dokprodV3Client.getClient(env).produserIkkeredigerbartDokument(request);
+
         } catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart produserIkkeredigerbartDokumentDokumentErRedigerbart) {
             log.warn("Brevmalen er ikke redigerbar", produserIkkeredigerbartDokumentDokumentErRedigerbart);
             throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar",
@@ -145,7 +155,7 @@ public class DokprodConsumer {
         log.info(String.format("Processing request for dokprodv2"));
         ProduserRedigerbartDokumentRequest request = new ProduserRedigerbartDokumentRequest();
         request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser().getDisplayName()), bestill.getBrevmal(), true));
-        request.setBrevdata(createDomElement(bestill.getXml()));
+        request.getDokumentbestillingsinformasjon().setUtledRegisterInfo(bestill.isUtledRegisterInfo());
         try {
             request.setBrevdata(createDomElement(bestill.getXml()));
         } catch (IllegalStateException e){
@@ -155,7 +165,8 @@ public class DokprodConsumer {
                             "Ugyldig XML", HttpStatus.BAD_REQUEST);
         }
         try {
-            return dokprodV2Client.getClient(env).produserRedigerbartDokument(request);
+            engagnsstonadAlias.postConstruct();
+            return dokprodV3Client.getClient(env).produserRedigerbartDokument(request);
         } catch (ProduserRedigerbartDokumentDokumentIkkeRedigerbart produserRedigerbartDokumentDokumentIkkeRedigerbart) {
             log.warn("Malen er ikke redigerbar", produserRedigerbartDokumentDokumentIkkeRedigerbart);
             throw new EzbrevTechnicalException("Malen er ikke redigerbar, kan ikke produsere et redigerbart brev.");
@@ -177,7 +188,6 @@ public class DokprodConsumer {
         ProduserIkkeredigerbartVedleggRequest request = new ProduserIkkeredigerbartVedleggRequest();
         request.setDokumentTypeId(bestill.getBrevmal());
         request.setJournalpostId(bestill.getJournalpostId());
-        request.setBrevdata(createDomElement(bestill.getXml()));
         try {
             request.setBrevdata(createDomElement(bestill.getXml()));
         } catch (IllegalStateException e){
@@ -188,7 +198,8 @@ public class DokprodConsumer {
         }
         ProduserIkkeredigerbartVedleggResponse ikkeredigerbartVedlegg = null;
         try {
-            ikkeredigerbartVedlegg = dokprodV2Client.getClient(env)
+            engagnsstonadAlias.postConstruct();
+            ikkeredigerbartVedlegg = dokprodV3Client.getClient(env)
                     .produserIkkeredigerbartVedlegg(request);
         } catch (Exception e) {
             log.warn("Kunne ikke produsere ikke redigerbart vedlegg", e);
@@ -234,7 +245,7 @@ public class DokprodConsumer {
         info.setBestillendeFagsystem(bestillendeFagsystem);
         info.setSakstilhoerendeFagsystem(bestillendeFagsystem);
 
-        info.setDokumenttilhoerendeFagomraade(createFagomraader("GEN"));
+        info.setDokumenttilhoerendeFagomraade(createFagomraader("FOR"));
 
         info.setMottaker(aktoer);
         info.setBruker(aktoer);

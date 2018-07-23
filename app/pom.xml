@@ -85,6 +85,12 @@
             <artifactId>metaforce-metawrite-service-tjenestespesifikasjon</artifactId>
         </dependency>
 
+		<dependency>
+			<groupId>no.nav.tjenester</groupId>
+			<artifactId>nav-dokumentproduksjon-v3-tjenestespesifikasjon</artifactId>
+			<classifier>jaxws</classifier>
+		</dependency>
+
 		<!--Spring retry-->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

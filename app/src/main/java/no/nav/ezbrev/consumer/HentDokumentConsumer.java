@@ -2,6 +2,7 @@ package no.nav.ezbrev.consumer;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
+import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.config.cxf.CxfTimeoutOutInterceptor;
 import no.nav.ezbrev.config.cxf.DokumentproduksjonInfoV1Timeouts;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
@@ -59,6 +60,9 @@ public class HentDokumentConsumer {
     @Inject
     private FasitConsumer fasitConsumer;
 
+    @Inject
+    private ServiceuserAlias serviceuserAlias;
+
     public HentDokumentConsumer() {
 
     }
@@ -94,7 +98,7 @@ public class HentDokumentConsumer {
 
     public JournalV2 getjournalV2(String env) {
         String endpointurl = fasitConsumer.getJoarkJournalUrl(env) + "/v2";
-        System.out.println(endpointurl);
+        serviceuserAlias.postConstruct();
         navAppCertAlias.postConstruct();
         JaxWsProxyFactoryBean clientFactory = new JaxWsProxyFactoryBean();
         clientFactory.setServiceClass(JournalV2.class);

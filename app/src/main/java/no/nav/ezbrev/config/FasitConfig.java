@@ -2,6 +2,7 @@ package no.nav.ezbrev.config;
 
 import no.nav.brevogarkiv.common.fasit.FasitClient;
 import no.nav.brevogarkiv.common.fasit.FasitUtils;
+import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
 import no.nav.ezbrev.service.fasit.to.Credential;
 import no.nav.ezbrev.consumer.dokprod.DokprodV2Client;
 import no.nav.ezbrev.consumer.FasitConsumer;
@@ -19,6 +20,11 @@ public class FasitConfig {
             @Value("${SRVEZBREVFASIT.USERNAME}") String fasitUsername,
             @Value("${SRVEZBREVFASIT.PASSWORD}") String fasitPassword) {
         return new FasitClient(FasitUtils.FASIT_BASE_URL, fasitUsername, fasitPassword);
+    }
+
+    @Bean
+    public DokprodV3Client dokprodV3Client() {
+        return new DokprodV3Client();
     }
 
     @Bean

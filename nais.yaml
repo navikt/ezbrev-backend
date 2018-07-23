@@ -65,6 +65,11 @@ fasitResources:
       keystore: SRVEZBREVCERT_KEYSTORE
       keystorealias: SRVEZBREVCERT_KEYSTOREALIAS
       password: SRVEZBREVCERT_PASSWORD
+  - alias: srvengangsstonad
+    resourceType: certificate
+    propertyMap:
+      username: srvengangsstonad_username
+      password: srvengangsstonad_password
   - alias: ezbrevldap
     resourceType: ldap
     propertyMap:
