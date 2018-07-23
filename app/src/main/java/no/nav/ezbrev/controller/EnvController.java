@@ -1,5 +1,6 @@
 package no.nav.ezbrev.controller;
 
+import io.micrometer.core.annotation.Timed;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
@@ -57,6 +58,7 @@ public class EnvController {
 		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid, env);
 	}
 
+    @Timed(value = "dok_request", extraTags = {"process_code", "envcontroller.env"}, percentiles = {0.5, 0.95})
     @ApiOperation(value = "Env", notes = "Dette kallet returnerer alle tilgjengelige miljøer.")
     @ApiResponses(value = {
             @ApiResponse(code = 200, message = "OK"),
@@ -79,10 +81,15 @@ public class EnvController {
     })
 	@GetMapping(value ="brevmaler/{env}")
 	@Cacheable(BREVMALER_CACHENAME)
-	public @ResponseBody List<InfoFrontend> getBrevmaler(@PathVariable("env") String env) {
-		List<DokkatTo> dokumentTypeInfo = Arrays.asList(restTemplate.getForObject(fasitConsumer.getDokkatRest(env, DokkatVersion.V4), DokkatTo[].class));
+	public @ResponseBody List<InfoFrontend> getBrevmaler(@PathVariable("env") String env) throws EzbrevTechnicalException {
+        List<DokkatTo> dokumentTypeInfo;
+	    try {
+            dokumentTypeInfo = Arrays.asList(restTemplate.getForObject(fasitConsumer.getDokkatRest(env, DokkatVersion.V4), DokkatTo[].class));
+        } catch (RestClientException e){
+	        throw new EzbrevTechnicalException("Rest client exception. Client-side HTTP error.");
+        }
 		ArrayList<InfoFrontend> brevmaler = new ArrayList<>();
-		dokumentTypeInfo.stream().filter(x -> x.getDokumentProduksjonsInfo()!=null).forEach(x-> {
+		dokumentTypeInfo.stream().filter(x -> x.getDokumentProduksjonsInfo()!= null).forEach(x-> {
 			x.setInfoFrontend();
 			brevmaler.add(x.getInfoFrontend());
 		});
@@ -96,14 +103,14 @@ public class EnvController {
             @ApiResponse(code = 500, message = "Teknisk feil, miljø eller brevpakke finnes ikke")
     })
     @GetMapping(value ="/brevpakkeversjon/{brevpakke}/{env}")
-    public @ResponseBody BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke, @PathVariable("env") String env) {
+    public @ResponseBody BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke, @PathVariable("env") String env) throws EzbrevTechnicalException {
         String brevpakkeNavn = getBrevpakkeNavn(brevpakke, env);
         List<BrevpakkeVersion> versions = Arrays.asList(restTemplate.getForObject(String.format(VERA_VERSION_URL,brevpakkeNavn,env), BrevpakkeVersion[].class));
         Assert.isTrue(versions.size() == 1, "Fant ikke brevpakkeversjon");
         return BrevpakkeVersion.builder().version(versions.get(0).getVersion()).build();
     }
 
-    private String getBrevpakkeNavn (String brevpakke, String env){
+    private String getBrevpakkeNavn (String brevpakke, String env) throws EzbrevTechnicalException {
 	    for (InfoFrontend brevmal : getBrevmaler(env)) if(brevmal.getBrevPakke().equals(brevpakke)) return brevmal.getBrevpakkenavn();
 	    return null;
     }

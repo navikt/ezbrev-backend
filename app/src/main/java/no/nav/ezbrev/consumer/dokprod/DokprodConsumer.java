@@ -10,12 +10,12 @@ import no.nav.ezbrev.domain.to.JpDokId;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.security.internal.User;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserIkkeredigerbartDokumentDokumentErRedigerbart;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserIkkeredigerbartDokumentDokumentErVedlegg;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserRedigerbartDokumentDokumentErVedlegg;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.ProduserRedigerbartDokumentDokumentIkkeRedigerbart;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.informasjon.*;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.meldinger.*;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.*;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.*;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.*;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserIkkeredigerbartDokumentResponse;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserIkkeredigerbartVedleggResponse;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserRedigerbartDokumentResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.w3c.dom.Document;
@@ -45,6 +45,9 @@ public class DokprodConsumer {
 
     @Inject
     private DokprodV2Client dokprodV2Client;
+
+    @Inject
+    private DokprodV3Client dokprodV3Client;
 
     @Inject
     private MetawriteConsumer metawriteConsumer;
@@ -120,7 +123,8 @@ public class DokprodConsumer {
                     "Ugyldig XML", HttpStatus.BAD_REQUEST);
         }
         try {
-            return dokprodV2Client.getClient(env).produserIkkeredigerbartDokument(request);
+            return dokprodV3Client.getClient(env).produserIkkeredigerbartDokument(request);
+
         } catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart produserIkkeredigerbartDokumentDokumentErRedigerbart) {
             log.warn("Brevmalen er ikke redigerbar", produserIkkeredigerbartDokumentDokumentErRedigerbart);
             throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar",
@@ -155,7 +159,7 @@ public class DokprodConsumer {
                             "Ugyldig XML", HttpStatus.BAD_REQUEST);
         }
         try {
-            return dokprodV2Client.getClient(env).produserRedigerbartDokument(request);
+            return dokprodV3Client.getClient(env).produserRedigerbartDokument(request);
         } catch (ProduserRedigerbartDokumentDokumentIkkeRedigerbart produserRedigerbartDokumentDokumentIkkeRedigerbart) {
             log.warn("Malen er ikke redigerbar", produserRedigerbartDokumentDokumentIkkeRedigerbart);
             throw new EzbrevTechnicalException("Malen er ikke redigerbar, kan ikke produsere et redigerbart brev.");
@@ -188,7 +192,7 @@ public class DokprodConsumer {
         }
         ProduserIkkeredigerbartVedleggResponse ikkeredigerbartVedlegg = null;
         try {
-            ikkeredigerbartVedlegg = dokprodV2Client.getClient(env)
+            ikkeredigerbartVedlegg = dokprodV3Client.getClient(env)
                     .produserIkkeredigerbartVedlegg(request);
         } catch (Exception e) {
             log.warn("Kunne ikke produsere ikke redigerbart vedlegg", e);

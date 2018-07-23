@@ -162,6 +162,12 @@
 
 			<!-- Tjenestespesifikasjoner -->
 			<dependency>
+				<groupId>no.nav.tjenester</groupId>
+				<artifactId>nav-dokumentproduksjon-v3-tjenestespesifikasjon</artifactId>
+				<version>3.2.0</version>
+				<classifier>jaxws</classifier>
+			</dependency>
+			<dependency>
 				<groupId>no.nav.tjenester.fim</groupId>
 				<artifactId>nav-fim-dokumentproduksjon-v2-tjenestespesifikasjon</artifactId>
 				<version>2.1.7</version>
