@@ -7,8 +7,10 @@ import no.nav.ezbrev.sql.BestillingXmlService;
 import no.nav.ezbrev.sql.support.BestillingXmlDelegatorService;
 import no.nav.ezbrev.sql.to.XmlResult;
 import org.springframework.web.bind.annotation.*;
+import no.nav.ezbrev.sql.to.XmlResult;
 
 import javax.inject.Inject;
+import java.util.stream.Collectors;
 
 /**
  * @author Andreas Skomedal, Visma Consulting.
@@ -45,6 +47,25 @@ public class XMLInspeksjonController {
             log.warn("Det oppstod en feil under forsøk på henting av XML", e);
             throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på henting av XML. Se Kibana for mer informasjon", e);
         }
+    }
+
+    @GetMapping(value = "/{env}/{brevsystem}/hurtigmottaker/{mottakerId}")
+    public XmlResult xmlForMottakerIdHurtig(@PathVariable("env") String env,
+                                      @PathVariable("mottakerId") String mottakerId,
+                                      @PathVariable("brevsystem") Brevsystem brevsystem) throws EzbrevTechnicalException{
+        try{
+            XmlResult xmlResult = getForSystem(brevsystem).getXmlForMottakerId(mottakerId, env);
+            xmlResult.getJournalposts().forEach(item -> {
+                for(XmlResult.Dokument dok : item.getDokuments()){
+                    dok.setXml(null);
+                }
+            });
+            return xmlResult;
+        } catch (Exception e){
+            log.warn("Det oppstod en feil under forsøk på henting av XML", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på henting av XML. Se Kibana for mer infomasjon", e);
+        }
+
     }
 
     @GetMapping(value = "/{env}/{brevsystem}/mottaker/{mottakerId}")
