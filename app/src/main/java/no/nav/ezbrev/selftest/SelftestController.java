@@ -149,6 +149,7 @@ public class SelftestController {
 		response.addCheck(new AbstractSelftest("metaforce IMetaWriteService", env) {
 			@Override
 			protected void doCheck() throws Exception {
+
 				metawriteClient.getClient(env).mwGetInfoAndFonts("Arena");
 			}
 		}.check());
