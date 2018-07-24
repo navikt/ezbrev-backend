@@ -111,7 +111,7 @@ public class BestillController {
         return bestill(env, bestill);
     }
 
-    @ApiOperation(value = "Hent png", notes = "Dette kallet tar inn brevdataiden for å finne tilhørende png-sider.")
+    @ApiOperation(value = "Hent png", notes = "Dette kallet tar inn brevdataiden for å finne tilhørende png-sider med maskering.")
     @ApiResponses(value = {
             @ApiResponse(code = 200, message = "OK"),
             @ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),

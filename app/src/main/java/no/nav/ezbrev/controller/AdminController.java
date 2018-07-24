@@ -1,5 +1,6 @@
 package no.nav.ezbrev.controller;
 
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.objects.*;
@@ -127,6 +128,8 @@ public class AdminController {
 //        }
 //    }
 
+    @ApiOperation(value = "Legge til maske", notes = "Dette kallet tar inn brevdataId og miljøet det er i, samt den nye masken.")
+
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/brevdata/{brevdataId}/masks/{env}")
@@ -175,6 +178,8 @@ public class AdminController {
         }
     }
 
+    @ApiOperation(value = "Slette brevdata", notes = "Dette kallet tar inn brevdataId og sletter den brevdataen.")
+
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.OK)
     @DeleteMapping(value = "/brevdata/{brevdataId}")
@@ -219,6 +224,7 @@ public class AdminController {
             throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting av maskering i databasen. Se Kibana for mer informasjon", e);
         }
     }
+    @ApiOperation(value = "Slette masker", notes = "Dette kallet tar inn brevdataId og miljøet det er i, og sletter alle maskeringer som tilhører brevdatas dokumentmal.")
 
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.OK)
@@ -237,6 +243,8 @@ public class AdminController {
         }
     }
 
+    //Denne funksjonen finner den nyligste dokumentmalId-en basert på dokumenttypeId. Dette er nødvendig siden frontend kun har dokumenttypeId, noe som ikke er unik i Ezbrev databasen.
+    // Helst vil en at frontend sender brevdataId eller annet unike id-er.
     private Long getDokumentIdfromDokumenttypeId(String dokumenttypeId){
         List<Long> dokumentmalIdList = dokumentmalRepository.findDokumentmalIdBydokumenttypeId(dokumenttypeId);
         if(dokumentmalIdList.size() == 1) {
