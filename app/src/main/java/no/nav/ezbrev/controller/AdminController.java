@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.inject.Inject;
 import javax.transaction.Transactional;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -46,6 +47,9 @@ public class AdminController {
 
     @Inject
     private FilinfoRepository filinfoRepository;
+
+    @Inject
+    private BestillController bestillController;
 
 
     @GetMapping(value = "/isAdmin")
@@ -103,19 +107,34 @@ public class AdminController {
 
     }
 
+////    @SecureAdmin
+//    @ResponseStatus(HttpStatus.CREATED)
+//    @PostMapping(value = "/brevdata/{brevdataId}/masks")
+//    public void saveMasksForBrevdata(@RequestBody @Validated ArrayList<Mask> masks, @PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException, EzbrevTechnicalException {
+//        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+//        EzbrevAssert.notNull(brevdata, "Fant ingen brevdata med brevdataId = " + brevdataId);
+//        Long dokumentmalId = brevdata.getDokumentmal().getDokumentmalId();
+//        EzbrevAssert.notNull(dokumentmalId, "Fant ingen dokumentmal tilhørende denne brevdataen");
+//        String dokumenttypeId = dokumentmalRepository.findDokumenttypeIdbyDokumentmal(dokumentmalId);
+////        maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)).clear();
+//        for(Mask item : masks){
+//            saveMask(item, dokumenttypeId);
+//        }
+//    }
+
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/brevdata/{brevdataId}/masks")
-    public void saveMasksForBrevdata(@RequestBody @Validated ArrayList<Mask> masks, @PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException, EzbrevTechnicalException {
+    public byte[] saveMaskForBrevdata(@RequestBody @Validated Mask mask, @PathVariable("brevdataId") Long brevdataId)
+            throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         EzbrevAssert.notNull(brevdata, "Fant ingen brevdata med brevdataId = " + brevdataId);
         Long dokumentmalId = brevdata.getDokumentmal().getDokumentmalId();
         EzbrevAssert.notNull(dokumentmalId, "Fant ingen dokumentmal tilhørende denne brevdataen");
         String dokumenttypeId = dokumentmalRepository.findDokumenttypeIdbyDokumentmal(dokumentmalId);
 //        maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)).clear();
-        for(Mask item : masks){
-            saveMask(item, dokumenttypeId);
-        }
+        log.info(saveMask(mask, dokumenttypeId).toString());
+        return bestillController.maskedPage(brevdataId,mask.getSidenr());
     }
 
 //    @SecureAdmin

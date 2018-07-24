@@ -20,7 +20,6 @@ public class HentDokumentClient {
 
     @Retryable(include = {EzbrevFunctionalException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500, multiplier = 1))
     public BestillResponse hentRedigerbartDokument (JpDokId jpDokId, String env) throws EzbrevFunctionalException, EzbrevTechnicalException {
-        log.info("Trying");
         return hentDokumentConsumer.getDokument(jpDokId.getJpId(),
                 jpDokId.getDokId(),env);
     }

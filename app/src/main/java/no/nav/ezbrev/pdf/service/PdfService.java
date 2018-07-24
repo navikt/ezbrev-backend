@@ -146,4 +146,18 @@ public class PdfService {
 		ImageIO.write(imagePage, PNG, output);
 		return output.toByteArray();
 	}
+
+	public byte[] maskPageOpacity(byte[] page, Collection<Mask> censors) throws IOException {
+		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
+		Graphics2D g = imagePage.createGraphics();
+		g.setColor(new Color(255, 20,147, 127));
+		try {
+			censors.forEach(section -> g.fillRect(section.getXStart(), section.getYStart(), section.getWidth(), section.getHeight()));
+		} finally {
+			g.dispose();
+		}
+		ByteArrayOutputStream output = new ByteArrayOutputStream();
+		ImageIO.write(imagePage, PNG, output);
+		return output.toByteArray();
+	}
 }

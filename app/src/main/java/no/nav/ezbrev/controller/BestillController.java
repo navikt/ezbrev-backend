@@ -125,6 +125,7 @@ public class BestillController {
         EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = "  + brevdataId);
         Set<Mask> masks = maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()).stream().filter(m -> Objects.equals(m.getSidenr(), page)).collect(toSet());
         byte[] fil = hentDokumentConsumer.getPng(brevdataId).get(page);
-        return pdfService.maskPage(fil, masks);
+        shellUtils.saveToFile(pdfService.maskPageOpacity(fil, masks));
+        return pdfService.maskPageOpacity(fil, masks);
     }
 }

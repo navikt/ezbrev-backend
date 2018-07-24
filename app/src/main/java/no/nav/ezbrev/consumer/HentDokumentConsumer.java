@@ -33,7 +33,9 @@ import org.springframework.stereotype.Component;
 import javax.inject.Inject;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toList;
 
@@ -119,8 +121,7 @@ public class HentDokumentConsumer {
         if(dokumentvariant == null) return null;
         List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
         if(filInfos == null) return null;
-        log.info(filinfoRepository.findOpprettetAv(filInfos.get(0).getFilInfoId()));
-        return filInfos.stream().filter(f -> f.getFiltypeKode() == FiltypeKode.PNG).collect(toList()).stream().map(FilInfo::getFil).collect(toList());
+        return filInfos.stream().sorted(Comparator.comparing(FilInfo::getFilnavn)).filter(f -> f.getFiltypeKode() == FiltypeKode.PNG).collect(toList()).stream().map(FilInfo::getFil).collect(toList());
     }
 
     public GodkjentPdf getPdf(long brevdataId) throws EzbrevTechnicalException {
