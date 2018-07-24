@@ -1,6 +1,9 @@
 package no.nav.ezbrev.controller;
 
 
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
 import no.nav.ezbrev.domain.Constants;
@@ -41,6 +44,12 @@ public class XMLController {
     @Inject
     private DokprodConsumer dokprodConsumer;
 
+    @ApiOperation(value = "Brevdata", notes = "Dette kallet tar inn brevdataiden for å finne tilhørende png-sider.")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+            @ApiResponse(code = 500, message = "Teknisk feil")
+    })
     @GetMapping(value ="/getbrevdatabyid/{brevdataID}")
     public @ResponseBody
     Brevdata getBrevdataByBrevdataId(@PathVariable("brevdataID") Long brevdataId) throws EzbrevFunctionalException {

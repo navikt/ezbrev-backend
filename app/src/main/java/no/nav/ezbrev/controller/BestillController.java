@@ -79,6 +79,11 @@ public class BestillController {
 
     @ApiOperation(value = "Bestill", notes = "Dette kallet tar inn en bestilling for et brev som skal produseres og gjør kall mot Dokprod for å " +
             "produsere brevet. Brevdata med gitt id hentes fra databasen. Kun journalpostId og dokumentInfoId returneres.")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+            @ApiResponse(code = 500, message = "Teknisk feil")
+    })
     @PostMapping(value = "/bestillutendokument/{env}/{brevdataId}")
     public @ResponseBody
     JpDokId bestillUtenDokument(@PathVariable("env") String env,
@@ -93,6 +98,11 @@ public class BestillController {
 
     @ApiOperation(value = "Bestill", notes = "Dette kallet tar inn en bestilling for et brev som skal produseres og gjør kall mot Dokprod for å " +
             "produsere brevet. Brevdata med gitt id hentes fra databasen. Brevet som blir produsert blir deretter returnert.")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+            @ApiResponse(code = 500, message = "Teknisk feil")
+    })
     @PostMapping(value = "/bestill/{env}/{brevdataId}")
     public BestillResponse bestillBrevdata(@PathVariable("env") String env,
                                            @PathVariable("brevdataId") Long brevdataId,
@@ -103,6 +113,12 @@ public class BestillController {
         return bestill(env, bestill);
     }
 
+    @ApiOperation(value = "Hent png", notes = "Dette kallet tar inn brevdataiden for å finne tilhørende png-sider.")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+            @ApiResponse(code = 500, message = "Teknisk feil")
+    })
     @GetMapping(value = "/bestill/pngpages/{env}/{brevdataId}")
     public List<byte[]> pngPages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId)
             throws EzbrevTechnicalException, EzbrevFunctionalException{
@@ -118,6 +134,12 @@ public class BestillController {
     }
 
 //  @GetMapping(value = "/bestill/masked/{brevdataId}/{page}", produces = MediaType.IMAGE_PNG_VALUE)
+    @ApiOperation(value = "Hent masker", notes = "Dette kallet tar inn brevdataiden og sidenummeret for å finne tilhørende maskerte side.")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+            @ApiResponse(code = 500, message = "Teknisk feil")
+    })
     @GetMapping(value = "/bestill/masked/{brevdataId}/{page}")
     public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId, @PathVariable("page") Integer page)
             throws IOException, EzbrevFunctionalException {

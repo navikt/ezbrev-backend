@@ -3,6 +3,7 @@ package no.nav.ezbrev.controller;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.objects.*;
+import no.nav.ezbrev.domain.to.MaskReply;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
@@ -125,7 +126,7 @@ public class AdminController {
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/brevdata/{brevdataId}/masks")
-    public byte[] saveMaskForBrevdata(@RequestBody @Validated Mask mask, @PathVariable("brevdataId") Long brevdataId)
+    public MaskReply saveMaskForBrevdata(@RequestBody @Validated Mask mask, @PathVariable("brevdataId") Long brevdataId)
             throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
         EzbrevAssert.notNull(mask.getXStart(), "Kan ikke lagre maskering. Mangler x_start");
         EzbrevAssert.notNull(mask.getXSlutt(), "Kan ikke lagre maskering. Mangler x_slutt");
@@ -151,7 +152,7 @@ public class AdminController {
         }
 //        maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)).clear();
 
-        return bestillController.maskedPage(brevdataId,mask.getSidenr());
+        return MaskReply.builder().png(bestillController.maskedPage(brevdataId,mask.getSidenr())).build();
     }
 
 //    @SecureAdmin

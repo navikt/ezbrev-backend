@@ -1,5 +1,8 @@
 package no.nav.ezbrev.controller;
 
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.security.internal.User;
@@ -51,6 +54,13 @@ public class GodkjennController {
     @Inject
     FilinfoRepository filinfoRepository;
 
+    @ApiOperation(value = "Godkjenn", notes = "Dette kallet tar inn et godkjenn-objekt og returnerer en respons med en melding om" +
+            "resultatet av godkjenningen.")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+            @ApiResponse(code = 500, message = "Teknisk feil")
+    })
     @PostMapping(value = "/brevdata/godkjenn")
     public @ResponseBody
     GodkjennResponse godkjenn(@RequestBody Godkjenn godkjenn) throws EzbrevFunctionalException, EzbrevTechnicalException {
@@ -69,6 +79,12 @@ public class GodkjennController {
         return GodkjennResponse.builder().message("Brevdata godkjent").build();
     }
 
+    @ApiOperation(value = "Hent godkjent", notes = "Dette kallet tar inn brevdataiden for å finne tilhørende godkjente pdf.")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+            @ApiResponse(code = 500, message = "Teknisk feil")
+    })
     @GetMapping(value = "/brevdata/hentLastGodkjent/{brevdataId}")
     public BestillResponse hentLastGodkjent(@PathVariable(value = "brevdataId") Long brevdataId) throws EzbrevFunctionalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
