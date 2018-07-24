@@ -69,7 +69,6 @@ public class AdminController {
     @GetMapping(value = "/dokumentmal/{dokumenttypeId}/masks")
     public @ResponseBody List<Mask> findMasksForDokumentmal(@PathVariable("dokumenttypeId") String dokumenttypeId) throws EzbrevFunctionalException{
         Long dokumentmalId = getDokumentIdfromDokumenttypeId(dokumenttypeId);
-        System.out.println(dokumentmalId);
         Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
         EzbrevAssert.notNull(dokumentmal, "Finner ikke dokumentmal med dokumenttypeId = " + dokumenttypeId);
         List<Mask> maskList= new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmal));
@@ -150,10 +149,10 @@ public class AdminController {
         Dokumentmal censorDokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
         mask.setDokumentmal(censorDokumentmal);
         try {
-            System.out.println(maskRepository.save(mask));
+            maskRepository.save(mask);
         } catch(Exception e){
-                log.warn("Det oppstod en feil under forsøk på å lagre til databasen", e);
-                throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til databasen. Se Kibana for mer informasjon", e);
+            log.warn("Det oppstod en feil under forsøk på å lagre til databasen", e);
+            throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til databasen. Se Kibana for mer informasjon", e);
         }
 //        maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)).clear();
 
