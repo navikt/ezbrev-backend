@@ -3,11 +3,13 @@ package no.nav.ezbrev.pdf.service;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
+import no.nav.ezbrev.domain.to.GodkjentPdf;
 import no.nav.ezbrev.domain.to.Sammenlign;
 import no.nav.ezbrev.domain.to.SammenlignReply;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.pdf.to.Diff;
 import no.nav.ezbrev.repository.BrevdataRepository;
+import no.nav.ezbrev.repository.FilinfoRepository;
 import no.nav.ezbrev.repository.MaskRepository;
 import org.springframework.stereotype.Component;
 
@@ -34,13 +36,16 @@ public class SammenlignService {
     @Inject
     private MaskRepository maskRepository;
 
+    @Inject
+    private FilinfoRepository filinfoRepository;
+
 	public SammenlignReply sammenlign(byte[] dokument,
 									  Sammenlign request) throws EzbrevTechnicalException, IOException {
 
         List<byte[]> godkjent = hentDokumentConsumer.getPng(request.getBrevdataId());
         List<byte[]> ny = pdfService.pdfToPng(dokument);
 
-		byte[] godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
+		GodkjentPdf godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
 
         if(godkjentPdf == null){
             throw new EzbrevTechnicalException(String.format("Ingen godkjent PDF for brevdataId=%s", request.getBrevdataId().toString()));
@@ -56,14 +61,15 @@ public class SammenlignService {
 
 		Diff diff = pdfService.comparePngs(godkjent, ny,
                 maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
-				.merge(pdfService.comparePdfText(godkjentPdf, dokument));
-
+				.merge(pdfService.comparePdfText(godkjentPdf.getPdf(), dokument));
 
 		return SammenlignReply.builder()
                 .sider(diff.getPngDiffs())
                 .unifiedDiff(diff.getUnifiedDiff())
                 .errors(diff.getPngErrorCount())
                 .textErrorCount(diff.getTextErrorCount())
+                .godkjentAv(godkjentPdf.getGodkjentAv())
+                .godkjentDato(godkjentPdf.getGodkjentDato())
                 .build();
 	}
 

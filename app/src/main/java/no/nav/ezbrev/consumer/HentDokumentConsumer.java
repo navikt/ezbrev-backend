@@ -10,6 +10,7 @@ import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Dokumentvariant;
 import no.nav.ezbrev.domain.objects.FilInfo;
 import no.nav.ezbrev.domain.to.BestillResponse;
+import no.nav.ezbrev.domain.to.GodkjentPdf;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
@@ -118,19 +119,23 @@ public class HentDokumentConsumer {
         if(dokumentvariant == null) return null;
         List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
         if(filInfos == null) return null;
+        log.info(filinfoRepository.findOpprettetAv(filInfos.get(0).getFilInfoId()));
         return filInfos.stream().filter(f -> f.getFiltypeKode() == FiltypeKode.PNG).collect(toList()).stream().map(FilInfo::getFil).collect(toList());
     }
 
-    public byte[] getPdf(long brevdataId){
+    public GodkjentPdf getPdf(long brevdataId) throws EzbrevTechnicalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
         List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
         List<byte[]> pdf = filInfos.stream().filter(f -> f.getFiltypeKode() == FiltypeKode.PDF).collect(toList()).stream().map(FilInfo::getFil).collect(toList());
         if (pdf.size() == 1){
-            return pdf.get(0);
+            return GodkjentPdf.builder()
+                    .pdf(pdf.get(0))
+                    .godkjentAv(filinfoRepository.findOpprettetAv(filInfos.get(0).getFilInfoId()))
+                    .godkjentDato(filinfoRepository.findOpprettetDato(filInfos.get(0).getFilInfoId()).toString())
+                    .build();
         } else {
-            return null;
+            throw new EzbrevTechnicalException("Finner ikke godkjent PDF.");
         }
     }
-
 }
