@@ -23,9 +23,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.inject.Inject;
 import java.io.IOException;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 import static java.util.stream.Collectors.toSet;
 
@@ -120,7 +118,26 @@ public class BestillController {
             @ApiResponse(code = 500, message = "Teknisk feil")
     })
     @GetMapping(value = "/bestill/pngpages/{env}/{brevdataId}")
-    public List<byte[]> pngPages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId)
+    public List<byte[]> pngMaskedPages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId)
+            throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+        List<byte[]> pngList = pngPages(env, brevdataId);
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = "  + brevdataId);
+        Set<Mask> masks = maskRepository.findAllByDokumentmal(brevdata.getDokumentmal());
+        List<byte[]> finalList = new ArrayList<>();
+        for(int i = 0; i < pngList.size(); i++){
+            Set<Mask> tempSet = new HashSet<>();
+            for(Mask mask : masks){
+                if (mask.getSidenr() == i){
+                    tempSet.add(mask);
+                }
+            }
+            finalList.add(pdfService.maskPageOpacity(pngList.get(i), tempSet));
+        }
+        return finalList;
+    }
+
+    public List<byte[]> pngPages(String env, Long brevdataId)
             throws EzbrevTechnicalException, EzbrevFunctionalException{
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = "  + brevdataId);
@@ -133,21 +150,31 @@ public class BestillController {
         return pdfService.pdfToPng(bestillResponse.getDocument());
     }
 
-//  @GetMapping(value = "/bestill/masked/{brevdataId}/{page}", produces = MediaType.IMAGE_PNG_VALUE)
     @ApiOperation(value = "Hent masker", notes = "Dette kallet tar inn brevdataiden og sidenummeret for å finne tilhørende maskerte side.")
     @ApiResponses(value = {
             @ApiResponse(code = 200, message = "OK"),
             @ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
             @ApiResponse(code = 500, message = "Teknisk feil")
     })
-    @GetMapping(value = "/bestill/masked/{brevdataId}/{page}")
-    public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId, @PathVariable("page") Integer page)
-            throws IOException, EzbrevFunctionalException {
+    @GetMapping(value = "/bestill/masked/{brevdataId}/{page}/{env}")
+    public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId, @PathVariable("page") Integer page, @PathVariable("env") String env)
+            throws IOException, EzbrevFunctionalException, EzbrevTechnicalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = "  + brevdataId);
         Set<Mask> masks = maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()).stream().filter(m -> Objects.equals(m.getSidenr(), page)).collect(toSet());
-        byte[] fil = hentDokumentConsumer.getPng(brevdataId).get(page);
-        shellUtils.saveToFile(pdfService.maskPageOpacity(fil, masks));
+        byte[] fil = pngPages(env, brevdataId).get(page);
         return pdfService.maskPageOpacity(fil, masks);
     }
+
+//  @GetMapping(value = "/bestill/masked/{brevdataId}/{page}", produces = MediaType.IMAGE_PNG_VALUE)
+//    @GetMapping(value = "/bestill/masked/{brevdataId}/{page}/{env}")
+//    public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId, @PathVariable("page") Integer page, @PathVariable("env") String env)
+//            throws IOException, EzbrevFunctionalException {
+//        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+//        EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = "  + brevdataId);
+//        Set<Mask> masks = maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()).stream().filter(m -> Objects.equals(m.getSidenr(), page)).collect(toSet());
+//        byte[] fil = hentDokumentConsumer.getPng(brevdataId).get(page);
+//        shellUtils.saveToFile(pdfService.maskPageOpacity(fil, masks));
+//        return pdfService.maskPageOpacity(fil, masks);
+//    }
 }

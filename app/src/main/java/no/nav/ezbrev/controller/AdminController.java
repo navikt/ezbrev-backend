@@ -10,6 +10,7 @@ import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.*;
 import no.nav.ezbrev.security.internal.ApplicationRole;
 import no.nav.ezbrev.security.internal.User;
+import no.nav.ezbrev.util.ShellUtils;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.inject.Inject;
 import javax.transaction.Transactional;
+import javax.ws.rs.Path;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +53,9 @@ public class AdminController {
 
     @Inject
     private BestillController bestillController;
+
+    @Inject
+    private ShellUtils shellUtils;
 
 
     @GetMapping(value = "/isAdmin")
@@ -125,8 +130,8 @@ public class AdminController {
 
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping(value = "/brevdata/{brevdataId}/masks")
-    public MaskReply saveMaskForBrevdata(@RequestBody @Validated Mask mask, @PathVariable("brevdataId") Long brevdataId)
+    @PostMapping(value = "/brevdata/{brevdataId}/masks/{env}")
+    public MaskReply saveMaskForBrevdata(@RequestBody @Validated Mask mask, @PathVariable("brevdataId") Long brevdataId, @PathVariable("env") String env)
             throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
         EzbrevAssert.notNull(mask.getXStart(), "Kan ikke lagre maskering. Mangler x_start");
         EzbrevAssert.notNull(mask.getXSlutt(), "Kan ikke lagre maskering. Mangler x_slutt");
@@ -152,7 +157,7 @@ public class AdminController {
         }
 //        maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)).clear();
 
-        return MaskReply.builder().png(bestillController.maskedPage(brevdataId,mask.getSidenr())).build();
+        return MaskReply.builder().png(bestillController.maskedPage(brevdataId,mask.getSidenr(),env)).build();
     }
 
 //    @SecureAdmin
@@ -218,14 +223,15 @@ public class AdminController {
 
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.OK)
-    @DeleteMapping(value = "/brevdata/{brevdataId}/masks")
-    public void deleteMasksForBrevdata(@PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException, EzbrevTechnicalException{
+    @DeleteMapping(value = "/brevdata/{brevdataId}/masks/{env}")
+    public List<byte[]> deleteMasksForBrevdata(@PathVariable("brevdataId") Long brevdataId, @PathVariable("env") String env) throws EzbrevFunctionalException, EzbrevTechnicalException{
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         EzbrevAssert.notNull(brevdata, "Fant ingen brevdata med brevdataId = " + brevdataId);
         Dokumentmal dokumentmal = brevdata.getDokumentmal();
         EzbrevAssert.notNull(dokumentmal, "Fant ingen dokumentmal tilhørende denne brevdataen");
         try{
             maskRepository.deleteMasksByDokumentmal(dokumentmal);
+            return bestillController.pngPages(env, brevdataId);
         }catch(Exception e){
             log.warn("Det oppstod en feil under forsøk på sletting av maskeringer i databasen", e);
             throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting av maskeringer i databasen. Se Kibana for mer informasjon", e);
