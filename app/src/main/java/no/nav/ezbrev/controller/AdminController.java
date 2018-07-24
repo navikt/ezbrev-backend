@@ -127,13 +127,30 @@ public class AdminController {
     @PostMapping(value = "/brevdata/{brevdataId}/masks")
     public byte[] saveMaskForBrevdata(@RequestBody @Validated Mask mask, @PathVariable("brevdataId") Long brevdataId)
             throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
+        EzbrevAssert.notNull(mask.getXStart(), "Kan ikke lagre maskering. Mangler x_start");
+        EzbrevAssert.notNull(mask.getXSlutt(), "Kan ikke lagre maskering. Mangler x_slutt");
+        EzbrevAssert.notNull(mask.getYStart(), "Kan ikke lagre maskering. Mangler y_start");
+        EzbrevAssert.notNull(mask.getYSlutt(), "Kan ikke lagre maskering. Mangler y_slutt");
+        EzbrevAssert.notNull(mask.getSidenr(), "Kan ikke lagre maskering. Mangler sidenummer");
+
+        mask.arrange();
+        MDC.put(Constants.USER_ID, User.getUser().getUsername() + " - " + User.getUser().getDisplayName());
+
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         EzbrevAssert.notNull(brevdata, "Fant ingen brevdata med brevdataId = " + brevdataId);
         Long dokumentmalId = brevdata.getDokumentmal().getDokumentmalId();
         EzbrevAssert.notNull(dokumentmalId, "Fant ingen dokumentmal tilhørende denne brevdataen");
-        String dokumenttypeId = dokumentmalRepository.findDokumenttypeIdbyDokumentmal(dokumentmalId);
+
+        Dokumentmal censorDokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
+        mask.setDokumentmal(censorDokumentmal);
+        try {
+            System.out.println(maskRepository.save(mask));
+        } catch(Exception e){
+                log.warn("Det oppstod en feil under forsøk på å lagre til databasen", e);
+                throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til databasen. Se Kibana for mer informasjon", e);
+        }
 //        maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)).clear();
-        log.info(saveMask(mask, dokumenttypeId).toString());
+
         return bestillController.maskedPage(brevdataId,mask.getSidenr());
     }
 
