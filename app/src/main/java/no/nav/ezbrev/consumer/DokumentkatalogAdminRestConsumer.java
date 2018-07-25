@@ -38,9 +38,9 @@ public class DokumentkatalogAdminRestConsumer {
 
 	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
 
-	public DokumentkatalogAdminRestConsumer(RestTemplate restTemplate,
+	public DokumentkatalogAdminRestConsumer(RestTemplate restTemplate_q,
 											@Value("${dokumenttypeinfov4.url}") String dokumenttypeInfoV4Url) {
-		this.restTemplate = restTemplate;
+		this.restTemplate = restTemplate_q;
 	}
 
 	/**

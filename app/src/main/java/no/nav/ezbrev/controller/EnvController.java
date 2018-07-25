@@ -22,6 +22,7 @@ import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
@@ -43,13 +44,13 @@ public class EnvController {
 	private DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
 
 	@Inject
-	private RestTemplate restTemplate;
-
-	@Inject
 	private FasitConsumer fasitConsumer;
 
 	@Inject
 	private CacheManager cacheManager;
+
+	@Inject
+	private Map<String, RestTemplate> restTemplateMap;
 
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}/{env}")
 	public @ResponseBody
@@ -66,7 +67,7 @@ public class EnvController {
 	@GetMapping(value = "/env") public @ResponseBody List<String> getEnvs() throws EzbrevTechnicalException {
         List<AppInfo> appInfoList;
 	    try {
-            appInfoList = Arrays.asList(restTemplate.getForObject(GET_ENVS_URL, AppInfo[].class));
+            appInfoList = Arrays.asList(restTemplateMap.get("restTemplate_q").getForObject(GET_ENVS_URL, AppInfo[].class));
         } catch (RestClientException e){
 	        throw new EzbrevTechnicalException("Rest client exception. Client-side HTTP error.");
         }
@@ -83,8 +84,9 @@ public class EnvController {
 	public @ResponseBody List<InfoFrontend> getBrevmaler(@PathVariable("env") String env) throws EzbrevTechnicalException {
         List<DokkatTo> dokumentTypeInfo;
 	    try {
-            dokumentTypeInfo = Arrays.asList(restTemplate.getForObject(fasitConsumer.getDokkatRest(env, DokkatVersion.V4), DokkatTo[].class));
+            dokumentTypeInfo = Arrays.asList(restTemplateMap.get("restTemplate_"+env.charAt(0)).getForObject(fasitConsumer.getDokkatRest(env, DokkatVersion.V4), DokkatTo[].class));
         } catch (RestClientException e){
+	    	log.warn("Rest client exception", e);
 	        throw new EzbrevTechnicalException("Rest client exception. Client-side HTTP error.");
         }
 		ArrayList<InfoFrontend> brevmaler = new ArrayList<>();
@@ -104,7 +106,7 @@ public class EnvController {
     @GetMapping(value ="/brevpakkeversjon/{brevpakke}/{env}")
     public @ResponseBody BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke, @PathVariable("env") String env) throws EzbrevTechnicalException {
         String brevpakkeNavn = getBrevpakkeNavn(brevpakke, env);
-        List<BrevpakkeVersion> versions = Arrays.asList(restTemplate.getForObject(String.format(VERA_VERSION_URL,brevpakkeNavn,env), BrevpakkeVersion[].class));
+        List<BrevpakkeVersion> versions = Arrays.asList(restTemplateMap.get("restTemplate_"+env.charAt(0)).getForObject(String.format(VERA_VERSION_URL,brevpakkeNavn,env), BrevpakkeVersion[].class));
         Assert.isTrue(versions.size() == 1, "Fant ikke brevpakkeversjon");
         return BrevpakkeVersion.builder().version(versions.get(0).getVersion()).build();
     }
