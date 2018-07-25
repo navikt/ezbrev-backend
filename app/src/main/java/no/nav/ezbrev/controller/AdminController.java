@@ -128,8 +128,7 @@ public class AdminController {
 //        }
 //    }
 
-    @ApiOperation(value = "Legge til maske", notes = "Dette kallet tar inn brevdataId og miljøet det er i, samt den nye masken.")
-
+    @ApiOperation(value = "Legge til maske", notes = "Dette kallet tar inn brevdataId og miljøet det er i, samt den nye masken. Deretter returneres den nye siden med maskeringen nå markert.")
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/brevdata/{brevdataId}/masks/{env}")
@@ -179,7 +178,6 @@ public class AdminController {
     }
 
     @ApiOperation(value = "Slette brevdata", notes = "Dette kallet tar inn brevdataId og sletter den brevdataen.")
-
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.OK)
     @DeleteMapping(value = "/brevdata/{brevdataId}")
@@ -224,8 +222,8 @@ public class AdminController {
             throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting av maskering i databasen. Se Kibana for mer informasjon", e);
         }
     }
-    @ApiOperation(value = "Slette masker", notes = "Dette kallet tar inn brevdataId og miljøet det er i, og sletter alle maskeringer som tilhører brevdatas dokumentmal.")
 
+    @ApiOperation(value = "Slette masker", notes = "Dette kallet tar inn brevdataId og miljøet det er i, og sletter alle maskeringer som tilhører brevdatas dokumentmal. Deretter sendes det nye dokumentet - nå uten maskering.")
 //    @SecureAdmin
     @ResponseStatus(HttpStatus.OK)
     @DeleteMapping(value = "/brevdata/{brevdataId}/masks/{env}")
