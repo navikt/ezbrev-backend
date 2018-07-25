@@ -53,8 +53,9 @@ public class EnvController {
 	private Map<String, RestTemplate> restTemplateMap;
 
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}/{env}")
-	public @ResponseBody
-	DokumenttypeInfoTo getDokumenttypeInfo(@PathVariable String dokumenttypeid, @PathVariable String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
+	public @ResponseBody DokumenttypeInfoTo getDokumenttypeInfo(@PathVariable String dokumenttypeid,
+																@PathVariable String env)
+			throws EzbrevTechnicalException, EzbrevFunctionalException {
 		log.info(String.format("Processing request for dokumenttypeid=%s", dokumenttypeid));
 		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid, env);
 	}
@@ -64,7 +65,9 @@ public class EnvController {
             @ApiResponse(code = 200, message = "OK"),
             @ApiResponse(code = 500, message = "Teknisk feil")
     })
-	@GetMapping(value = "/env") public @ResponseBody List<String> getEnvs() throws EzbrevTechnicalException {
+	@GetMapping(value = "/env")
+	public @ResponseBody List<String> getEnvs()
+			throws EzbrevTechnicalException {
         List<AppInfo> appInfoList;
 	    try {
             appInfoList = Arrays.asList(restTemplateMap.get("restTemplate_q").getForObject(GET_ENVS_URL, AppInfo[].class));
@@ -82,7 +85,8 @@ public class EnvController {
     })
 	@GetMapping(value ="brevmaler/{env}")
 	@Cacheable(BREVMALER_CACHENAME)
-	public @ResponseBody List<InfoFrontend> getBrevmaler(@PathVariable("env") String env) throws EzbrevTechnicalException {
+	public @ResponseBody List<InfoFrontend> getBrevmaler(@PathVariable("env") String env)
+			throws EzbrevTechnicalException {
         List<DokkatTo> dokumentTypeInfo;
 	    try {
             dokumentTypeInfo = Arrays.asList(restTemplateMap.get("restTemplate_"+env.charAt(0)).getForObject(fasitConsumer.getDokkatRest(env, DokkatVersion.V4), DokkatTo[].class));
@@ -105,7 +109,9 @@ public class EnvController {
             @ApiResponse(code = 500, message = "Teknisk feil, miljø eller brevpakke finnes ikke")
     })
     @GetMapping(value ="/brevpakkeversjon/{brevpakke}/{env}")
-    public @ResponseBody BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke, @PathVariable("env") String env) throws EzbrevTechnicalException {
+    public @ResponseBody BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke,
+															  @PathVariable("env") String env)
+			throws EzbrevTechnicalException {
         String brevpakkeNavn = getBrevpakkeNavn(brevpakke, env);
         List<BrevpakkeVersion> versions = Arrays.asList(restTemplateMap.get("restTemplate_"+env.charAt(0)).getForObject(String.format(VERA_VERSION_URL,brevpakkeNavn,env), BrevpakkeVersion[].class));
         Assert.isTrue(versions.size() == 1, "Fant ikke brevpakkeversjon");

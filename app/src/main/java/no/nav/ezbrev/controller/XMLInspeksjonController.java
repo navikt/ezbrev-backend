@@ -28,7 +28,8 @@ public class XMLInspeksjonController {
     @GetMapping(value = "/{env}/{brevsystem}/jpid/{journalpostId}")
     public XmlResult xmlForJpid(@PathVariable("env") String env,
                                 @PathVariable("journalpostId") Long journalpostId,
-                                @PathVariable("brevsystem") Brevsystem brevsystem) throws EzbrevTechnicalException {
+                                @PathVariable("brevsystem") Brevsystem brevsystem)
+            throws EzbrevTechnicalException {
         try{
             return getForSystem(brevsystem).getXmlForJpId(journalpostId, env);
         } catch (Exception e){
@@ -40,7 +41,8 @@ public class XMLInspeksjonController {
     @GetMapping(value = "/{env}/{brevsystem}/dokid/{dokumentInfoId}")
     public XmlResult xmlForDokId(@PathVariable("env") String env,
                                  @PathVariable("dokumentInfoId") Long dokumentInfoId,
-                                 @PathVariable("brevsystem") Brevsystem brevsystem) throws EzbrevTechnicalException {
+                                 @PathVariable("brevsystem") Brevsystem brevsystem)
+            throws EzbrevTechnicalException {
         try{
             return getForSystem(brevsystem).getXmlForDokId(dokumentInfoId, env);
         } catch (Exception e){
@@ -52,7 +54,8 @@ public class XMLInspeksjonController {
     @GetMapping(value = "/{env}/{brevsystem}/hurtigmottaker/{mottakerId}")
     public XmlResult xmlForMottakerIdHurtig(@PathVariable("env") String env,
                                       @PathVariable("mottakerId") String mottakerId,
-                                      @PathVariable("brevsystem") Brevsystem brevsystem) throws EzbrevTechnicalException{
+                                      @PathVariable("brevsystem") Brevsystem brevsystem)
+            throws EzbrevTechnicalException{
         try{
             XmlResult xmlResult = getForSystem(brevsystem).getXmlForMottakerId(mottakerId, env);
             xmlResult.getJournalposts().forEach(item -> {
@@ -65,20 +68,19 @@ public class XMLInspeksjonController {
             log.warn("Det oppstod en feil under forsøk på henting av XML", e);
             throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på henting av XML. Se Kibana for mer infomasjon", e);
         }
-
     }
 
     @GetMapping(value = "/{env}/{brevsystem}/mottaker/{mottakerId}")
     public XmlResult xmlForMottakerId(@PathVariable("env") String env,
                                       @PathVariable("mottakerId") String mottakerId,
-                                      @PathVariable("brevsystem") Brevsystem brevsystem) throws EzbrevTechnicalException{
+                                      @PathVariable("brevsystem") Brevsystem brevsystem)
+            throws EzbrevTechnicalException{
         try{
             return getForSystem(brevsystem).getXmlForMottakerId(mottakerId, env);
         } catch (Exception e){
             log.warn("Det oppstod en feil under forsøk på henting av XML", e);
             throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på henting av XML. Se Kibana for mer infomasjon", e);
         }
-
     }
 
     private BestillingXmlService getForSystem(Brevsystem brevsystem) {

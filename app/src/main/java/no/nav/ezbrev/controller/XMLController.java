@@ -51,15 +51,17 @@ public class XMLController {
             @ApiResponse(code = 500, message = "Teknisk feil")
     })
     @GetMapping(value ="/getbrevdatabyid/{brevdataID}")
-    public @ResponseBody
-    Brevdata getBrevdataByBrevdataId(@PathVariable("brevdataID") Long brevdataId) throws EzbrevFunctionalException {
+    public @ResponseBody Brevdata getBrevdataByBrevdataId(@PathVariable("brevdataID") Long brevdataId)
+            throws EzbrevFunctionalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         EzbrevAssert.notNull(brevdata, "Finner ikke brevdata med brevdataId = " + brevdataId);
         return brevdata;
     }
 
     @PostMapping(value = "/{brevpakke}/getBrevdatasByDokumentmalIds")
-    public @ResponseBody ArrayList<Brevdata> getBrevdatasByDokumentmals(@PathVariable("brevpakke") String brevpakkeNavn, @RequestBody Brevmals brevmals) throws EzbrevFunctionalException{
+    public @ResponseBody ArrayList<Brevdata> getBrevdatasByDokumentmals(@PathVariable("brevpakke") String brevpakkeNavn,
+                                                                        @RequestBody Brevmals brevmals)
+            throws EzbrevFunctionalException{
         EzbrevAssert.notEmpty(brevmals.getBrevmalIds(), "Ingen dokumentmaler ble sendt");
         List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
         List<Dokumentmal> dokumentmaler = new ArrayList<>();
@@ -73,8 +75,8 @@ public class XMLController {
     }
 
     @GetMapping(value ="/{brevpakke}/{mal}/brevdata")
-    public @ResponseBody
-    List<Brevdata> getBrevdataByBrevpakkeAndDokumentmal(@PathVariable("mal") String mal, @PathVariable("brevpakke") String brevpakkeNavn) {
+    public @ResponseBody List<Brevdata> getBrevdataByBrevpakkeAndDokumentmal(@PathVariable("mal") String mal,
+                                                                             @PathVariable("brevpakke") String brevpakkeNavn) {
         List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
         List<Dokumentmal> dokumentmaler = getDokumentmalsByBrevpakkelist(mal, brevpakker);
         List<Brevdata> brevdata = new ArrayList<>();
@@ -97,10 +99,8 @@ public class XMLController {
     }
 
     @PostMapping(value ="/postbrevdata")
-    public @ResponseBody
-    Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws EzbrevFunctionalException, EzbrevTechnicalException{
-        MDC.put(Constants.USER_ID, User.getUser().getUsername() + " - " + User.getUser().getDisplayName());
-
+    public @ResponseBody Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat)
+            throws EzbrevFunctionalException, EzbrevTechnicalException{
         assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
 
         try{
@@ -132,10 +132,8 @@ public class XMLController {
     }
 
     @PostMapping(value ="/updatebrevdata")
-    public @ResponseBody
-    Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat) throws EzbrevFunctionalException, EzbrevTechnicalException{
-        MDC.put(Constants.USER_ID, User.getUser().getUsername() + " - " + User.getUser().getDisplayName());
-
+    public @ResponseBody Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat)
+            throws EzbrevFunctionalException, EzbrevTechnicalException{
         EzbrevAssert.notNull(updateBrevdataFormat.getBrevdataId(), "Kan ikke oppdatatere brevdata, må ha brevdataId");
         EzbrevAssert.hasText(updateBrevdataFormat.getXml(), "Kan ikke oppdatatere brevdata, må ha Xml");
 
@@ -197,5 +195,4 @@ public class XMLController {
         EzbrevAssert.hasText(lagreNyBrevdataFormat.getBrevpakkenavn(), "Kan ikke lagre brevdata. Mangler Brevpakkenavn");
         EzbrevAssert.hasText(lagreNyBrevdataFormat.getTittel(), "Kan ikke lagre brevdata. Mangler Tittel");
     }
-
 }
