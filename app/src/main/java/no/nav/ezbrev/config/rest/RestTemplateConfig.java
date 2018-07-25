@@ -1,6 +1,7 @@
 package no.nav.ezbrev.config.rest;
 
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
+import no.nav.ezbrev.config.alias.ServiceuserTAlias;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,13 +28,13 @@ public class RestTemplateConfig {
 	}
 
 	@Bean
-	public RestTemplate restTemplate_t(RestTemplateBuilder restTemplateBuilder, final ServiceuserAlias serviceuserAlias) {
+	public RestTemplate restTemplate_t(RestTemplateBuilder restTemplateBuilder, final ServiceuserTAlias serviceuserTAlias) {
 		return restTemplateBuilder
 //				.requestFactory(new HttpComponentsClientHttpRequestFactory())
 				.interceptors(new CallIdInterceptor())
 				.setReadTimeout(TIMEOUT)
 				.setConnectTimeout(TIMEOUT)
-				.basicAuthorization(serviceuserAlias.getUsername(), serviceuserAlias.getPassword()).build();
+				.basicAuthorization(serviceuserTAlias.getUsername(), serviceuserTAlias.getPassword()).build();
 	}
 
 	@Bean

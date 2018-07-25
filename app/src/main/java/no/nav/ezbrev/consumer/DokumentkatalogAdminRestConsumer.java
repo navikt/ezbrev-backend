@@ -23,6 +23,7 @@ import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import javax.inject.Inject;
+import java.util.Map;
 
 /**
  * @author Ugur Alpay Cenar, Visma Consulting.
@@ -31,16 +32,16 @@ import javax.inject.Inject;
 @Component
 public class DokumentkatalogAdminRestConsumer {
 
-	private final RestTemplate restTemplate;
+	private final Map<String, RestTemplate> restTemplateMap;
 
 	@Inject
 	private FasitConsumer fasitConsumer;
 
 	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
 
-	public DokumentkatalogAdminRestConsumer(RestTemplate restTemplate_q,
+	public DokumentkatalogAdminRestConsumer(Map<String, RestTemplate> restTemplateMap,
 											@Value("${dokumenttypeinfov4.url}") String dokumenttypeInfoV4Url) {
-		this.restTemplate = restTemplate_q;
+		this.restTemplateMap = restTemplateMap;
 	}
 
 	/**
@@ -57,7 +58,7 @@ public class DokumentkatalogAdminRestConsumer {
 				.startTimer();
 		try {
 			String dokumenttypeInfoUrl = fasitConsumer.getDokkatRest(env, DokkatVersion.V4);
-			DokumentTypeInfoToV4 response = restTemplate.getForObject(dokumenttypeInfoUrl + "/" + dokumenttypeId, DokumentTypeInfoToV4.class);
+			DokumentTypeInfoToV4 response = restTemplateMap.get("restTemplate_"+env.charAt(0)).getForObject(dokumenttypeInfoUrl + "/" + dokumenttypeId, DokumentTypeInfoToV4.class);
 			return mapResponse(response);
 		} catch (HttpClientErrorException e) {
 			throw new EzbrevFunctionalException(String.format("TKAT020 feilet med statusKode=%s. Fant ingen dokumenttypeInfo med dokumenttypeId=%s. FeilMelding=%s", e

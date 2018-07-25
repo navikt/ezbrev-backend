@@ -1,6 +1,7 @@
 package no.nav.ezbrev.config.sts;
 
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
+import no.nav.ezbrev.config.alias.ServiceuserTAlias;
 import org.apache.cxf.endpoint.Client;
 import org.apache.cxf.frontend.ClientProxy;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,6 +21,9 @@ public class STSConfig {
 
 	@Inject
 	private ServiceuserAlias serviceuserAlias;
+
+	@Inject
+	private ServiceuserTAlias serviceuserTAlias;
 
 	public void configureSTS(Object port) {
 		Client client = ClientProxy.getClient(port);

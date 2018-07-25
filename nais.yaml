@@ -59,6 +59,11 @@ fasitResources:
     propertyMap:
       username: SERVICEUSER_USERNAME
       password: SERVICEUSER_PASSWORD
+  - alias: srvezbrev_t
+    resourceType: credential
+    propertyMap:
+      username: SERVICEUSERT_USERNAME
+      password: SERVICEUSERT_PASSWORD
   - alias: srvezbrev
     resourceType: certificate
     propertyMap:

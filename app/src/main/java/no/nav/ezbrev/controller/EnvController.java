@@ -69,6 +69,7 @@ public class EnvController {
 	    try {
             appInfoList = Arrays.asList(restTemplateMap.get("restTemplate_q").getForObject(GET_ENVS_URL, AppInfo[].class));
         } catch (RestClientException e){
+	        log.warn("Reast Client Exception", e);
 	        throw new EzbrevTechnicalException("Rest client exception. Client-side HTTP error.");
         }
 		return appInfoList.stream().map(appInfo -> appInfo.toString()).collect(Collectors.toList());

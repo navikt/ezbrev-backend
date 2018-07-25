@@ -122,7 +122,6 @@ public class DokprodConsumer {
 
     private ProduserIkkeredigerbartDokumentResponse bestillIkkeRedigertbart(String env, Bestill bestill)
             throws EzbrevFunctionalException, EzbrevTechnicalException {
-        log.info(String.format("Processing request for dokprodv2"));
         ProduserIkkeredigerbartDokumentRequest request = new ProduserIkkeredigerbartDokumentRequest();
         request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser().getDisplayName()), bestill.getBrevmal(), true));
         request.getDokumentbestillingsinformasjon().setUtledRegisterInfo(bestill.isUtledRegisterInfo());
@@ -159,7 +158,6 @@ public class DokprodConsumer {
 
     private ProduserRedigerbartDokumentResponse bestillRedigertbart(String env, Bestill bestill)
             throws EzbrevFunctionalException, EzbrevTechnicalException {
-        log.info(String.format("Processing request for dokprodv2"));
         ProduserRedigerbartDokumentRequest request = new ProduserRedigerbartDokumentRequest();
         request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser().getDisplayName()), bestill.getBrevmal(), true));
         request.getDokumentbestillingsinformasjon().setUtledRegisterInfo(bestill.isUtledRegisterInfo());
