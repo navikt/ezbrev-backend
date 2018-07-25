@@ -62,10 +62,8 @@ public class GodkjennController {
             @ApiResponse(code = 500, message = "Teknisk feil")
     })
     @PostMapping(value = "/brevdata/godkjenn")
-    public @ResponseBody
-    GodkjennResponse godkjenn(@RequestBody Godkjenn godkjenn) throws EzbrevFunctionalException, EzbrevTechnicalException {
-        MDC.put(Constants.USER_ID, User.getUser().getUsername() + " - " + User.getUser().getDisplayName());
-
+    public @ResponseBody GodkjennResponse godkjenn(@RequestBody Godkjenn godkjenn)
+            throws EzbrevFunctionalException, EzbrevTechnicalException {
         assertGodkjenHasNecessaryAttributes(godkjenn);
 
         BestillResponse response = hentDokumentConsumer.getDokument(godkjenn.getJournalpostId(),
@@ -86,7 +84,8 @@ public class GodkjennController {
             @ApiResponse(code = 500, message = "Teknisk feil")
     })
     @GetMapping(value = "/brevdata/hentLastGodkjent/{brevdataId}")
-    public BestillResponse hentLastGodkjent(@PathVariable(value = "brevdataId") Long brevdataId) throws EzbrevFunctionalException {
+    public BestillResponse hentLastGodkjent(@PathVariable(value = "brevdataId") Long brevdataId)
+            throws EzbrevFunctionalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         EzbrevAssert.notNull(brevdata, "Finner ikke brevdata med ID " + brevdataId.toString());
 

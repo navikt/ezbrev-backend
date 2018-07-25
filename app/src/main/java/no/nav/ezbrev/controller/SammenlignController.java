@@ -38,7 +38,6 @@ public class SammenlignController {
     @Inject
     private DokprodConsumer dokprodConsumer;
 
-
     @ApiOperation(value = "Sammenlign", notes = "Dette kallet tar inn en request som spesifiserer hvilket brev som skal sammenlignes med det " +
             "brevet som liger som godkjent i databasen.")
     @ApiResponses(value = {
@@ -85,7 +84,8 @@ public class SammenlignController {
     })
     @PostMapping(value = "/sammenlignprosent/{env}")
     public RegtestTo sammenlignPercentage(@PathVariable("env") String env,
-                                               @Valid @RequestBody Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+                                          @Valid @RequestBody Sammenlign sammenlign)
+            throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
         EzbrevAssert.notNull(sammenlign.getBrevmal(), "Brevmal må spesifiseres.");
         EzbrevAssert.notNull(brevdata, "Finner ikke brevdata");

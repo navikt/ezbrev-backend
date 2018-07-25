@@ -53,8 +53,8 @@ public class BestillController {
 
     @GetMapping(value = "/brev/{env}/{journalpostId}/{dokumentId}")
     public BestillResponse getBrev(@PathVariable("env") String env,
-                              @PathVariable("journalpostId") String journalpostId,
-                              @PathVariable("dokumentId") String dokumentId)
+                                   @PathVariable("journalpostId") String journalpostId,
+                                   @PathVariable("dokumentId") String dokumentId)
             throws EzbrevTechnicalException, EzbrevFunctionalException {
         return hentDokumentConsumer.getDokument(journalpostId,dokumentId,env);
     }
@@ -68,7 +68,8 @@ public class BestillController {
     })
     @PostMapping(value = "/bestill/{env}")
     public @ResponseBody
-    BestillResponse bestill(@PathVariable("env") String env, @RequestBody Bestill bestill)
+    BestillResponse bestill(@PathVariable("env") String env,
+                            @RequestBody Bestill bestill)
             throws EzbrevTechnicalException, EzbrevFunctionalException {
         EzbrevAssert.hasText(bestill.getBrevmal(),"mangler brevmal");
         EzbrevAssert.hasText(bestill.getXml(),"mangler xml");
@@ -120,7 +121,8 @@ public class BestillController {
             @ApiResponse(code = 500, message = "Teknisk feil")
     })
     @GetMapping(value = "/bestill/pngpages/{env}/{brevdataId}")
-    public List<byte[]> pngMaskedPages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId)
+    public List<byte[]> pngMaskedPages(@PathVariable("env") String env,
+                                       @PathVariable("brevdataId") Long brevdataId)
             throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
         List<byte[]> pngList = pngPages(env, brevdataId);
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
@@ -159,7 +161,9 @@ public class BestillController {
             @ApiResponse(code = 500, message = "Teknisk feil")
     })
     @GetMapping(value = "/bestill/masked/{brevdataId}/{page}/{env}")
-    public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId, @PathVariable("page") Integer page, @PathVariable("env") String env)
+    public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId,
+                             @PathVariable("page") Integer page,
+                             @PathVariable("env") String env)
             throws IOException, EzbrevFunctionalException, EzbrevTechnicalException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = "  + brevdataId);
