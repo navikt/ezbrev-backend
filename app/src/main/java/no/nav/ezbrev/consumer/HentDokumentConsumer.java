@@ -5,6 +5,8 @@ import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.config.cxf.CxfTimeoutOutInterceptor;
 import no.nav.ezbrev.config.cxf.DokumentproduksjonInfoV1Timeouts;
+import no.nav.ezbrev.config.cxf.SystemuserPasswordCallback;
+import no.nav.ezbrev.config.sts.STSConfig;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Dokumentvariant;
@@ -25,6 +27,9 @@ import no.nav.tjeneste.virksomhet.journal.v2.meldinger.HentDokumentRequest;
 import no.nav.tjeneste.virksomhet.journal.v2.meldinger.HentDokumentResponse;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
 import org.apache.cxf.ws.addressing.WSAddressingFeature;
+import org.apache.cxf.ws.security.wss4j.WSS4JOutInterceptor;
+import org.apache.wss4j.dom.WSConstants;
+import org.apache.wss4j.dom.handler.WSHandlerConstants;
 import org.springframework.http.HttpStatus;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
@@ -33,8 +38,10 @@ import org.springframework.stereotype.Component;
 import javax.inject.Inject;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toList;
@@ -65,6 +72,9 @@ public class HentDokumentConsumer {
 
     @Inject
     private ServiceuserAlias serviceuserAlias;
+
+    @Inject
+	private STSConfig stsConfig;
 
     public HentDokumentConsumer() {
 
@@ -108,10 +118,12 @@ public class HentDokumentConsumer {
         clientFactory.setAddress(endpointurl);
         clientFactory.setFeatures(Collections.singletonList(new WSAddressingFeature()));
         clientFactory.setOutInterceptors(Arrays.asList(
-                new CxfTimeoutOutInterceptor(timeouts.getDefaultReceiveTimeoutms(), timeouts.getOperationsTimeouts()),
-                new SystemSAMLOutInterceptor())
+                new CxfTimeoutOutInterceptor(timeouts.getDefaultReceiveTimeoutms(), timeouts.getOperationsTimeouts()))
         );
-        return (JournalV2) clientFactory.create();
+
+        JournalV2 journalV2 = (JournalV2) clientFactory.create();
+        stsConfig.configureSTS(journalV2);
+        return journalV2;
     }
 
     public List<byte[]> getPng(long brevdataId) {

@@ -1,7 +1,6 @@
 package no.nav.ezbrev.consumer.dokprod;
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.config.alias.EngagnsstonadAlias;
 import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
 import no.nav.ezbrev.consumer.HentDokumentClient;
 import no.nav.ezbrev.consumer.metaforce.MetawriteConsumer;
@@ -11,11 +10,22 @@ import no.nav.ezbrev.domain.to.JpDokId;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.security.internal.User;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.*;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.*;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.*;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.ProduserIkkeredigerbartDokumentDokumentErRedigerbart;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.ProduserIkkeredigerbartDokumentDokumentErVedlegg;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.ProduserRedigerbartDokumentDokumentErVedlegg;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.ProduserRedigerbartDokumentDokumentIkkeRedigerbart;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.Aktoer;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.Dokumentbestillingsinformasjon;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.Fagomraader;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.Fagsystemer;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.Landkoder;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.NorskPostadresse;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.Person;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserIkkeredigerbartDokumentRequest;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserIkkeredigerbartDokumentResponse;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserIkkeredigerbartVedleggRequest;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserIkkeredigerbartVedleggResponse;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserRedigerbartDokumentRequest;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserRedigerbartDokumentResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -58,9 +68,6 @@ public class DokprodConsumer {
 
     @Inject
     private HentDokumentClient hentConsumerUtil;
-
-    @Inject
-    private EngagnsstonadAlias engagnsstonadAlias;
 
     public DokprodConsumer() {
     }
@@ -129,7 +136,6 @@ public class DokprodConsumer {
                     "Ugyldig XML", HttpStatus.BAD_REQUEST);
         }
         try {
-            engagnsstonadAlias.postConstruct();
             return dokprodV3Client.getClient(env).produserIkkeredigerbartDokument(request);
 
         } catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart produserIkkeredigerbartDokumentDokumentErRedigerbart) {
@@ -166,7 +172,6 @@ public class DokprodConsumer {
                             "Ugyldig XML", HttpStatus.BAD_REQUEST);
         }
         try {
-            engagnsstonadAlias.postConstruct();
             return dokprodV3Client.getClient(env).produserRedigerbartDokument(request);
         } catch (ProduserRedigerbartDokumentDokumentIkkeRedigerbart produserRedigerbartDokumentDokumentIkkeRedigerbart) {
             log.warn("Malen er ikke redigerbar", produserRedigerbartDokumentDokumentIkkeRedigerbart);
@@ -199,7 +204,6 @@ public class DokprodConsumer {
         }
         ProduserIkkeredigerbartVedleggResponse ikkeredigerbartVedlegg = null;
         try {
-            engagnsstonadAlias.postConstruct();
             ikkeredigerbartVedlegg = dokprodV3Client.getClient(env)
                     .produserIkkeredigerbartVedlegg(request);
         } catch (Exception e) {

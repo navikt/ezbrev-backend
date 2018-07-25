@@ -54,22 +54,17 @@ fasitResources:
     propertyMap:
       username: SRVEZBREVFASIT_USERNAME
       password: SRVEZBREVFASIT_PASSWORD
-  - alias: srvdokprod
+  - alias: srvezbrev
     resourceType: credential
     propertyMap:
       username: SERVICEUSER_USERNAME
       password: SERVICEUSER_PASSWORD
-  - alias: srvdokprod
+  - alias: srvezbrev
     resourceType: certificate
     propertyMap:
       keystore: SRVEZBREVCERT_KEYSTORE
       keystorealias: SRVEZBREVCERT_KEYSTOREALIAS
       password: SRVEZBREVCERT_PASSWORD
-  - alias: srvengangsstonad
-    resourceType: credential
-    propertyMap:
-      username: srvengangsstonad_username
-      password: srvengangsstonad_password
   - alias: ezbrevldap
     resourceType: ldap
     propertyMap:

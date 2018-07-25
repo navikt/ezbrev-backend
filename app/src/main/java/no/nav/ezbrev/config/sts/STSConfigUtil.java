@@ -7,6 +7,7 @@ import org.apache.cxf.endpoint.Endpoint;
 import org.apache.cxf.interceptor.LoggingInInterceptor;
 import org.apache.cxf.interceptor.LoggingOutInterceptor;
 import org.apache.cxf.service.model.EndpointInfo;
+import org.apache.cxf.ws.addressing.WSAddressingFeature;
 import org.apache.cxf.ws.policy.EndpointPolicy;
 import org.apache.cxf.ws.policy.PolicyBuilder;
 import org.apache.cxf.ws.policy.PolicyEngine;
@@ -15,7 +16,10 @@ import org.apache.cxf.ws.policy.attachment.reference.RemoteReferenceResolver;
 import org.apache.cxf.ws.security.SecurityConstants;
 import org.apache.cxf.ws.security.trust.STSClient;
 import org.apache.neethi.Policy;
+import sun.rmi.runtime.Log;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 
 /**
@@ -23,17 +27,18 @@ import java.util.HashMap;
  */
 public class STSConfigUtil {
 
+
 	private static final String STS_REQUEST_SAML_POLICY = "classpath:policy/requestSamlPolicy.xml";
 	private static final String STS_CLIENT_AUTHENTICATION_POLICY = "classpath:policy/untPolicy.xml";
 
-	public static void configureStsRequestSamlToken(Client client, String stsUrl, String username, String password) {
+	public static void configureStsRequestSamlToken(Client client,String stsUrl, String username, String password ) {
 		STSClient stsClient = new STSClient(client.getBus());
 		configureSTSClient(stsClient, stsUrl, username, password);
 
 		client.getRequestContext().put(SecurityConstants.STS_CLIENT, stsClient);
 		//Using CXF cache
-		client.getRequestContext().put(SecurityConstants.CACHE_ISSUED_TOKEN_IN_ENDPOINT, false);
-		
+		client.getRequestContext().put(SecurityConstants.CACHE_ISSUED_TOKEN_IN_ENDPOINT, true);
+
 		setClientEndpointPolicy(client, resolvePolicyReference(client, STS_REQUEST_SAML_POLICY));
 	}
 
@@ -43,17 +48,12 @@ public class STSConfigUtil {
 		stsClient.setAllowRenewing(false);
 		stsClient.setLocation(location);
 
-		HashMap<String, Object> properties = new HashMap<String, Object>();
+		HashMap<String, Object> properties = new HashMap<>();
 		properties.put(SecurityConstants.USERNAME, username);
 		properties.put(SecurityConstants.PASSWORD, password);
 
 		stsClient.setProperties(properties);
-		LoggingOutInterceptor loggingOutInterceptor = new LoggingOutInterceptor();
-		loggingOutInterceptor.setPrettyLogging(true);
-		stsClient.getOutInterceptors().add(loggingOutInterceptor);
-		LoggingInInterceptor loggingInInterceptor = new LoggingInInterceptor();
-		loggingInInterceptor.setPrettyLogging(true);
-		stsClient.getInInterceptors().add(loggingInInterceptor);
+
 		//used for the STS client to authenticate itself to the STS provider.
 		stsClient.setPolicy(STS_CLIENT_AUTHENTICATION_POLICY);
 

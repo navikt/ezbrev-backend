@@ -2,9 +2,9 @@ package no.nav.ezbrev;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import no.nav.ezbrev.config.alias.DokprodV2Alias;
-import no.nav.ezbrev.config.alias.EngagnsstonadAlias;
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
+import no.nav.ezbrev.config.sts.STSConfig;
 import no.nav.ezbrev.metrics.DokTimedAspect;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -17,8 +17,7 @@ import org.springframework.retry.annotation.EnableRetry;
 @EnableConfigurationProperties(value = {
 		ServiceuserAlias.class,
 		DokprodV2Alias.class,
-		NavAppCertAlias.class,
-        EngagnsstonadAlias.class
+		NavAppCertAlias.class
 })
 
 @Configuration
