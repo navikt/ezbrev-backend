@@ -10,10 +10,7 @@ import no.nav.ezbrev.domain.to.JpDokId;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.security.internal.User;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.ProduserIkkeredigerbartDokumentDokumentErRedigerbart;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.ProduserIkkeredigerbartDokumentDokumentErVedlegg;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.ProduserRedigerbartDokumentDokumentErVedlegg;
-import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.ProduserRedigerbartDokumentDokumentIkkeRedigerbart;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.*;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.Aktoer;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.Dokumentbestillingsinformasjon;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.Fagomraader;
@@ -136,7 +133,6 @@ public class DokprodConsumer {
         }
         try {
             return dokprodV3Client.getClient(env).produserIkkeredigerbartDokument(request);
-
         } catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart produserIkkeredigerbartDokumentDokumentErRedigerbart) {
             log.warn("Brevmalen er ikke redigerbar", produserIkkeredigerbartDokumentDokumentErRedigerbart);
             throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar",
@@ -145,13 +141,16 @@ public class DokprodConsumer {
         } catch (ProduserIkkeredigerbartDokumentDokumentErVedlegg produserIkkeredigerbartDokumentDokumentErVedlegg) {
             log.warn("Brevmalen er et vedlegg", produserIkkeredigerbartDokumentDokumentErVedlegg);
             throw new EzbrevTechnicalException("Brevmalen er et vedlegg");
+        } catch (ProduserIkkeredigerbartDokumentBrevdataValideringFeilet e){
+            log.warn("Brevdata validering feilet", e);
+            throw new EzbrevFunctionalException("Brevdata validering feilet.", e, HttpStatus.BAD_REQUEST);
         } catch (SOAPFaultException e) {
             log.warn("SOAPFaultException ved kall til Dokprod. Kan skyldes feil ved XMLen", e);
             throw new EzbrevTechnicalException("Exception ved kall til Dokprod. Dette kan skyldes feil med XML. Pass på at XML strukturen er lik den beskrevet for brevmalen på Confluence.");
         } catch (Exception e){
-            log.warn("Dokprod feilet. Kan skyldes feil ved databasen til Dokprod eller feil ved XML.", e);
+            log.warn("Dokprod feilet.", e);
             throw new EzbrevTechnicalException(
-                    "Dokprod feilet. Kan skyldes feil ved databasen til Dokprod eller feil ved XML.", e,
+                    "Dokprod feilet: " + e.getMessage(), e,
                     e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
@@ -177,13 +176,16 @@ public class DokprodConsumer {
         } catch (ProduserRedigerbartDokumentDokumentErVedlegg produserRedigerbartDokumentDokumentErVedlegg) {
             log.warn("Dokumentet er et vedlegg. Kan ikke produsere redigerbart brev", produserRedigerbartDokumentDokumentErVedlegg);
             throw new EzbrevTechnicalException("Dokumentet er et vedlegg. Kan ikke produsere et redigerbart brev av et vedlegg.");
+        } catch (ProduserRedigerbartDokumentBrevdataValideringFeilet e){
+            log.warn("Brevdata validering feilet", e);
+            throw new EzbrevFunctionalException("Brevdata validering feilet.", e, HttpStatus.BAD_REQUEST);
         } catch (SOAPFaultException e) {
             log.warn("SOAPFaultException ved kall til Dokprod. Kan skyldes feil ved XMLen", e);
             throw new EzbrevTechnicalException("Exception ved kall til Dokprod. Dette kan skyldes feil med XML. Pass på at XML strukturen er lik den beskrevet for brevmalen på Confluence.");
         } catch (Exception e){
-            log.warn("Dokprod feilet. Kan skyldes feil ved databasen til Dokprod eller feil ved XML.", e);
+            log.warn("Dokprod feilet.", e);
             throw new EzbrevTechnicalException(
-                    "Dokprod feilet. Kan skyldes feil ved databasen til Dokprod eller feil ved XML.", e,
+                    "Dokprod feilet: " + e.getMessage(), e,
                     e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
