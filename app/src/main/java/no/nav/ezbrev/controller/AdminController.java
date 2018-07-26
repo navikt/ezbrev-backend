@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 import static java.util.stream.Collectors.groupingBy;
+import static org.springframework.security.authorization.AuthorityReactiveAuthorizationManager.hasRole;
 
 @RestController
 @RequestMapping("rest/admin")
@@ -61,7 +62,7 @@ public class AdminController {
 
     @GetMapping(value = "/isAdmin")
     public Boolean isUserAdmin() {
-        if (User.getUser().getRoles().contains(ApplicationRole.ROLE_ADMIN)) {
+        if (User.getUser().getRoles().contains(ApplicationRole.ROLE_ADMIN.name())) {
             return true;
         }
         return false;

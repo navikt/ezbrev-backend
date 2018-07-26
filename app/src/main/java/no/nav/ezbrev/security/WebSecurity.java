@@ -44,16 +44,6 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
 	@Override
 	protected void configure(HttpSecurity http) throws Exception {
 		http.csrf().disable();
-//		if (!disable) {
-//			http.authorizeRequests()
-//					.antMatchers(HttpMethod.OPTIONS, "/donna/**").permitAll()
-//					.antMatchers("/donna/**").hasRole("READ")
-//					.and().httpBasic()
-//					.and().anonymous()
-//					.principal(User.anonPrincipal())
-//					.authorities(User.anonRoles());
-//					.authorities(User.anonRoles());
-//		}
 		if (!disable) {
 			http.authorizeRequests()
 					.antMatchers(HttpMethod.OPTIONS, "/rest/**").permitAll()
