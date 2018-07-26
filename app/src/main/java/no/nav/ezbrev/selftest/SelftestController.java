@@ -2,7 +2,7 @@ package no.nav.ezbrev.selftest;
 
 import no.nav.ezbrev.consumer.FasitConsumer;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
-import no.nav.ezbrev.consumer.dokprod.DokprodV2Client;
+import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
 import no.nav.ezbrev.consumer.metaforce.MetawriteClient;
 import no.nav.ezbrev.controller.EnvController;
 import no.nav.ezbrev.selftest.support.AbstractSelftest;
@@ -46,7 +46,7 @@ public class SelftestController {
 	private EzbrevDsSelfTest ezbrevDsSelfTest;
 
 	@Inject
-	private DokprodV2Client dokprodV2Client;
+	private DokprodV3Client dokprodV3Client;
 
 	@Inject
 	private MetawriteClient metawriteClient;
@@ -126,10 +126,10 @@ public class SelftestController {
 	}
 
 	private void addEnvSpecific(SelftestResponse response, final String env) {
-		response.addCheck(new AbstractSelftest("dokprod Dokumentproduksjon_v2", env) {
+		response.addCheck(new AbstractSelftest("dokprod Dokumentproduksjon_v3", env) {
 			@Override
 			protected void doCheck() throws Exception {
-				dokprodV2Client.getClient(env).ping();
+				dokprodV3Client.getClient(env).ping();
 			}
 		}.check());
 		response.addCheck(new AbstractSelftest("dokkat V4", env){
