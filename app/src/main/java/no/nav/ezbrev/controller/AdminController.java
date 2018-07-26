@@ -116,7 +116,7 @@ public class AdminController {
     }
 
     @ApiOperation(value = "Legge til maske", notes = "Dette kallet tar inn brevdataId og miljøet det er i, samt den nye masken. Deretter returneres den nye siden med maskeringen nå markert.")
-//    @SecureAdmin
+    @SecureAdmin
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/brevdata/{brevdataId}/masks/{env}")
     public @ResponseBody MaskReply saveMaskForBrevdata(@RequestBody @Validated Mask mask,
@@ -166,7 +166,7 @@ public class AdminController {
     }
 
     @ApiOperation(value = "Slette brevdata", notes = "Dette kallet tar inn brevdataId og sletter den brevdataen.")
-//    @SecureAdmin
+    @SecureAdmin
     @ResponseStatus(HttpStatus.OK)
     @DeleteMapping(value = "/brevdata/{brevdataId}")
     public void deleteBrevdata(@PathVariable("brevdataId") Long brevdataId)
@@ -214,7 +214,7 @@ public class AdminController {
     }
 
     @ApiOperation(value = "Slette masker", notes = "Dette kallet tar inn brevdataId og miljøet det er i, og sletter alle maskeringer som tilhører brevdatas dokumentmal. Deretter sendes det nye dokumentet - nå uten maskering.")
-//    @SecureAdmin
+    @SecureAdmin
     @ResponseStatus(HttpStatus.OK)
     @DeleteMapping(value = "/brevdata/{brevdataId}/masks/{env}")
     public @ResponseBody List<byte[]> deleteMasksForBrevdata(@PathVariable("brevdataId") Long brevdataId,
