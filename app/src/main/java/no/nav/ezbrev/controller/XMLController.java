@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 
 @RestController
@@ -174,7 +175,7 @@ public class XMLController {
         dokumentmal.setTittel(lagreNyBrevdataFormat.getTittel());
         dokumentmal.setRedigerbar(lagreNyBrevdataFormat.isRedigerbar());
         dokumentmal.setBrevpakke(brevpakke);
-        dokumentmal.setMalId("Ikke i bruk");
+        dokumentmal.setMalId(UUID.randomUUID().toString()); //This have to be unique
         dokumentmalRepository.save(dokumentmal);
     }
 
