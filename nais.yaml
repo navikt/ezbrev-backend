@@ -15,7 +15,7 @@ healthcheck:
     timeout: 3
 prometheus:
   enabled: true
-  path: /prometheus
+  path: /actuator/prometheus
 resources:
   limits:
     cpu: 5000m
