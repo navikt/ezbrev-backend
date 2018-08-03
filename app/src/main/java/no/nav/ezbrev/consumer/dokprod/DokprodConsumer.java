@@ -80,9 +80,8 @@ public class DokprodConsumer {
 		if (bestill.isRediger()) {
 			if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
 				ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env, bestill);
-				log.info(String.format("Redigerbart dokument med dokumenttypeId=%s bestilt. journalpostId=%s, dokumentInfoId=%s, metawriteUri=%s", bestill
-						.getBrevmal(), redigerbartDokumentResponse.getJournalpostId(), redigerbartDokumentResponse.getDokumentId(), redigerbartDokumentResponse
-						.getMetaforceURI()));
+				log.info(String.format("Redigerbart dokument med dokumenttypeId=%s bestilt. journalpostId=%s, dokumentInfoId=%s", bestill
+						.getBrevmal(), redigerbartDokumentResponse.getJournalpostId(), redigerbartDokumentResponse.getDokumentId()));
 				return BestillResponse.builder()
 						.journalpostId(redigerbartDokumentResponse.getJournalpostId())
 						.dokumentInfoId(redigerbartDokumentResponse.getDokumentId())
@@ -90,15 +89,13 @@ public class DokprodConsumer {
 						.build();
 			} else {
 				log.warn("Brevmalen er ikke redigerbar");
-				throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar",
-						new Exception(), "Kan ikke produsere brev",
-						HttpStatus.FORBIDDEN);
+				throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar", new Exception(), "Kan ikke produsere brev", HttpStatus.FORBIDDEN);
 			}
 		} else {
 			JpDokId jpDokId = produserBrev(bestill, env);
 			BestillResponse response = hentConsumerUtil.hentRedigerbartDokument(jpDokId, env);
-			log.info(String.format("IkkeRedigerbart dokument med dokumenttypeId=%s bestilt. journalpostId=%s, dokumentInfoId=%s, metawriteUri=%s", bestill
-					.getBrevmal(), response.getJournalpostId(), response.getDokumentInfoId(), response.getMetawriteUri()));
+			log.info(String.format("IkkeRedigerbart dokument med dokumenttypeId=%s bestilt. journalpostId=%s, dokumentInfoId=%s", bestill
+					.getBrevmal(), response.getJournalpostId(), response.getDokumentInfoId()));
 			return response;
 		}
 	}
@@ -146,9 +143,7 @@ public class DokprodConsumer {
 			return dokprodV3Client.getClient(env).produserIkkeredigerbartDokument(request);
 		} catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart produserIkkeredigerbartDokumentDokumentErRedigerbart) {
 			log.warn("Brevmalen er ikke redigerbar", produserIkkeredigerbartDokumentDokumentErRedigerbart);
-			throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar",
-					produserIkkeredigerbartDokumentDokumentErRedigerbart, "Kan ikke produsere brev",
-					HttpStatus.FORBIDDEN);
+			throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar", produserIkkeredigerbartDokumentDokumentErRedigerbart, "Kan ikke produsere brev", HttpStatus.FORBIDDEN);
 		} catch (ProduserIkkeredigerbartDokumentDokumentErVedlegg produserIkkeredigerbartDokumentDokumentErVedlegg) {
 			log.warn("Brevmalen er et vedlegg", produserIkkeredigerbartDokumentDokumentErVedlegg);
 			throw new EzbrevTechnicalException("Brevmalen er et vedlegg");
