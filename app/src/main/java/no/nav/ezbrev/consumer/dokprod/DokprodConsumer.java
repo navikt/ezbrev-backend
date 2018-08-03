@@ -80,8 +80,9 @@ public class DokprodConsumer {
 		if (bestill.isRediger()) {
 			if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
 				ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env, bestill);
-				log.info(String.format("Redigerbart dokument bestilt. journalpostId={}, dokumentInfoId={}, metawriteUri={]", redigerbartDokumentResponse
-						.getJournalpostId(), redigerbartDokumentResponse.getDokumentId(), redigerbartDokumentResponse.getMetaforceURI()));
+				log.info(String.format("Redigerbart dokument med dokumenttypeId=%s bestilt. journalpostId=%s, dokumentInfoId=%s, metawriteUri=%s", bestill
+						.getBrevmal(), redigerbartDokumentResponse.getJournalpostId(), redigerbartDokumentResponse.getDokumentId(), redigerbartDokumentResponse
+						.getMetaforceURI()));
 				return BestillResponse.builder()
 						.journalpostId(redigerbartDokumentResponse.getJournalpostId())
 						.dokumentInfoId(redigerbartDokumentResponse.getDokumentId())
@@ -95,7 +96,10 @@ public class DokprodConsumer {
 			}
 		} else {
 			JpDokId jpDokId = produserBrev(bestill, env);
-			return hentConsumerUtil.hentRedigerbartDokument(jpDokId, env);
+			BestillResponse response = hentConsumerUtil.hentRedigerbartDokument(jpDokId, env);
+			log.info(String.format("IkkeRedigerbart dokument med dokumenttypeId=%s bestilt. journalpostId=%s, dokumentInfoId=%s, metawriteUri=%s", bestill
+					.getBrevmal(), response.getJournalpostId(), response.getDokumentInfoId(), response.getMetawriteUri()));
+			return response;
 		}
 	}
 
@@ -149,8 +153,10 @@ public class DokprodConsumer {
 			log.warn("Brevmalen er et vedlegg", produserIkkeredigerbartDokumentDokumentErVedlegg);
 			throw new EzbrevTechnicalException("Brevmalen er et vedlegg");
 		} catch (ProduserIkkeredigerbartDokumentBrevdataValideringFeilet e) {
-			log.warn((String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e.getMessage())), e);
-			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e.getMessage()), e, HttpStatus.BAD_REQUEST);
+			log.warn((String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
+					.getMessage())), e);
+			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
+					.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {
 			log.warn("SOAPFaultException ved kall til Dokprod.", e);
 			throw new EzbrevTechnicalException("SoapFaultException ved kall til Dokprod. ");
@@ -180,8 +186,10 @@ public class DokprodConsumer {
 			log.warn("Dokumentet er et vedlegg. Kan ikke produsere redigerbart brev", produserRedigerbartDokumentDokumentErVedlegg);
 			throw new EzbrevTechnicalException("Dokumentet er et vedlegg. Kan ikke produsere et redigerbart brev av et vedlegg.");
 		} catch (ProduserRedigerbartDokumentBrevdataValideringFeilet e) {
-			log.warn((String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e.getMessage())), e);
-			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e.getMessage()), e, HttpStatus.BAD_REQUEST);
+			log.warn((String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
+					.getMessage())), e);
+			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
+					.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {
 			log.warn("SOAPFaultException ved kall til Dokprod.", e);
 			throw new EzbrevTechnicalException("SoapFaultException ved kall til Dokprod. ");
