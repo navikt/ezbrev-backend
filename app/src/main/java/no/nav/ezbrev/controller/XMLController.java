@@ -112,14 +112,15 @@ public class XMLController {
 	Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws EzbrevFunctionalException, EzbrevTechnicalException {
 		assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
 
-		try {
-			Brevdata brevdata = brevdataRepository.findBrevdataByBeskrivelse(lagreNyBrevdataFormat.getBeskrivelse());
-			if (brevdata != null) {
-				throw new EzbrevFunctionalException("Et innslag med samme beskrivelse finnes allerede i databasen", HttpStatus.CONFLICT);
-			}
-		} catch (IncorrectResultSizeDataAccessException e) {
-			throw new EzbrevFunctionalException("To eller flere innslag med samme beskrivelse finnes allerede i databasen. Vennligst rydd opp!", HttpStatus.CONFLICT);
-		}
+//		Kommenterte ut fiks som forhindrer duplikatlagring av beskrivelse
+//		try {
+//			Brevdata brevdata = brevdataRepository.findBrevdataByBeskrivelse(lagreNyBrevdataFormat.getBeskrivelse());
+//			if (brevdata != null) {
+//				throw new EzbrevFunctionalException("Et innslag med samme beskrivelse finnes allerede i databasen", HttpStatus.CONFLICT);
+//			}
+//		} catch (IncorrectResultSizeDataAccessException e) {
+//			throw new EzbrevFunctionalException("To eller flere innslag med samme beskrivelse finnes allerede i databasen. Vennligst rydd opp!", HttpStatus.CONFLICT);
+//		}
 
 		try {
 			dokprodConsumer.createDomElement(lagreNyBrevdataFormat.getXml());
