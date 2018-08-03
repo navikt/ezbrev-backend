@@ -35,6 +35,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+import org.xml.sax.SAXParseException;
 
 import javax.inject.Inject;
 import javax.xml.parsers.DocumentBuilder;
@@ -134,10 +135,8 @@ public class DokprodConsumer {
 		try {
 			request.setBrevdata(createDomElement(bestill.getXml()));
 		} catch (IllegalStateException e) {
-			log.warn("Kunne ikke parse XML", e);
-			throw new EzbrevFunctionalException(
-					String.format("Kunne ikke parse XML."), e,
-					"Ugyldig XML", HttpStatus.BAD_REQUEST);
+			log.warn(e.getMessage(), e);
+			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
 		}
 		try {
 			return dokprodV3Client.getClient(env).produserIkkeredigerbartDokument(request);
@@ -150,16 +149,14 @@ public class DokprodConsumer {
 			log.warn("Brevmalen er et vedlegg", produserIkkeredigerbartDokumentDokumentErVedlegg);
 			throw new EzbrevTechnicalException("Brevmalen er et vedlegg");
 		} catch (ProduserIkkeredigerbartDokumentBrevdataValideringFeilet e) {
-			log.warn("Brevdata validering feilet. ", e);
-			throw new EzbrevFunctionalException("Brevdata validering feilet. Pass på at XML strukturen er lik den beskrevet for brevmalen på Confluence.", e, HttpStatus.BAD_REQUEST);
+			log.warn((String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e.getMessage())), e);
+			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {
 			log.warn("SOAPFaultException ved kall til Dokprod.", e);
 			throw new EzbrevTechnicalException("SoapFaultException ved kall til Dokprod. ");
 		} catch (Exception e) {
 			log.warn("Dokprod feilet.", e);
-			throw new EzbrevTechnicalException(
-					"Dokprod feilet: " + e.getMessage(), e,
-					e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+			throw new EzbrevTechnicalException("Dokprod feilet: " + e.getMessage(), e, e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}
 
@@ -171,10 +168,8 @@ public class DokprodConsumer {
 		try {
 			request.setBrevdata(createDomElement(bestill.getXml()));
 		} catch (IllegalStateException e) {
-			log.warn(String.format("Kunne ikke parse XML. Feilmelding: ", e.getMessage()), e);
-			throw new EzbrevFunctionalException(
-					String.format("Kunne ikke parse XML. Feilmelding: ", e.getMessage()), e,
-					"Ugyldig XML", HttpStatus.BAD_REQUEST);
+			log.warn(e.getMessage(), e);
+			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
 		}
 		try {
 			return dokprodV3Client.getClient(env).produserRedigerbartDokument(request);
@@ -185,16 +180,14 @@ public class DokprodConsumer {
 			log.warn("Dokumentet er et vedlegg. Kan ikke produsere redigerbart brev", produserRedigerbartDokumentDokumentErVedlegg);
 			throw new EzbrevTechnicalException("Dokumentet er et vedlegg. Kan ikke produsere et redigerbart brev av et vedlegg.");
 		} catch (ProduserRedigerbartDokumentBrevdataValideringFeilet e) {
-			log.warn("Brevdata validering feilet", e);
-			throw new EzbrevFunctionalException("Brevdata validering feilet. Pass på at XML strukturen er lik den beskrevet for brevmalen på Confluence.", e, HttpStatus.BAD_REQUEST);
+			log.warn((String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e.getMessage())), e);
+			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {
 			log.warn("SOAPFaultException ved kall til Dokprod.", e);
 			throw new EzbrevTechnicalException("SoapFaultException ved kall til Dokprod. ");
 		} catch (Exception e) {
 			log.warn("Dokprod feilet.", e);
-			throw new EzbrevTechnicalException(
-					"Dokprod feilet: " + e.getMessage(), e,
-					e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+			throw new EzbrevTechnicalException("Dokprod feilet: " + e.getMessage(), e, e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}
 
@@ -205,10 +198,8 @@ public class DokprodConsumer {
 		try {
 			request.setBrevdata(createDomElement(bestill.getXml()));
 		} catch (IllegalStateException e) {
-			log.warn(String.format("Kunne ikke parse XML. Feilmelding: ", e.getMessage()), e);
-			throw new EzbrevFunctionalException(
-					String.format("Kunne ikke parse XML. Feilmelding: ", e.getMessage()), e,
-					"Ugyldig XML", HttpStatus.BAD_REQUEST);
+			log.warn(e.getMessage(), e);
+			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
 		}
 		ProduserIkkeredigerbartVedleggResponse ikkeredigerbartVedlegg = null;
 		try {
@@ -231,14 +222,17 @@ public class DokprodConsumer {
 		try {
 			documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
 			parse = documentBuilder.parse(new InputSource(new StringReader(fletteDataXml)));
+		} catch (SAXParseException e) {
+			throw new IllegalStateException(String.format("Kunne ikke parse XML. Feil i linje %s, kolonne %s. Feilmelding: %s", e
+					.getLineNumber(), e.getColumnNumber(), e.getMessage(), e));
 		} catch (SAXException | ParserConfigurationException | IOException e) {
-			throw new IllegalStateException("Could not parse: " + fletteDataXml, e);
+			throw new IllegalStateException(String.format("Kunne ikke parse XML. Feilmelding: %s.", e.getMessage()), e);
 		}
 
 		if (parse != null) {
 			return parse.getDocumentElement();
 		} else {
-			throw new IllegalStateException("Could not parse: " + fletteDataXml);
+			throw new IllegalStateException("Kunne ikke parse XML");
 		}
 	}
 
