@@ -9,4 +9,5 @@ import lombok.Setter;
 public class UpdateBrevdataFormat {
     private Long brevdataId;
     private String xml;
+    private String beskrivelse;
 }

@@ -174,6 +174,9 @@ public class XMLController {
 		}
 
 		brevdata.setXmlInnhold(updateBrevdataFormat.getXml());
+		if (updateBrevdataFormat.getBeskrivelse() != null) {
+			brevdata.setBeskrivelse(updateBrevdataFormat.getBeskrivelse());
+		}
 		try {
 			Brevdata response = brevdataRepository.save(brevdata);
 			log.info(String.format("Brevdata med brevdataId=%s, dokumentmalId=%s og brevpakkeId=%s oppdatert", response.getBrevdataId(), response
