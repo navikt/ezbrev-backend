@@ -112,15 +112,14 @@ public class XMLController {
 	Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws EzbrevFunctionalException, EzbrevTechnicalException {
 		assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
 
-//		Kommenterte ut fiks som forhindrer duplikatlagring av beskrivelse
-//		try {
-//			Brevdata brevdata = brevdataRepository.findBrevdataByBeskrivelse(lagreNyBrevdataFormat.getBeskrivelse());
-//			if (brevdata != null) {
-//				throw new EzbrevFunctionalException("Et innslag med samme beskrivelse finnes allerede i databasen", HttpStatus.CONFLICT);
-//			}
-//		} catch (IncorrectResultSizeDataAccessException e) {
-//			throw new EzbrevFunctionalException("To eller flere innslag med samme beskrivelse finnes allerede i databasen. Vennligst rydd opp!", HttpStatus.CONFLICT);
-//		}
+		try {
+			Brevdata brevdata = brevdataRepository.findBrevdataByBeskrivelse(lagreNyBrevdataFormat.getBeskrivelse());
+			if (brevdata != null) {
+				throw new EzbrevFunctionalException("Et innslag med samme beskrivelse finnes allerede i databasen", HttpStatus.CONFLICT);
+			}
+		} catch (IncorrectResultSizeDataAccessException e) {
+			throw new EzbrevFunctionalException("To eller flere innslag med samme beskrivelse finnes allerede i databasen. Vennligst rydd opp!", HttpStatus.CONFLICT);
+		}
 
 		try {
 			dokprodConsumer.createDomElement(lagreNyBrevdataFormat.getXml());
@@ -138,16 +137,23 @@ public class XMLController {
 		String dokumenttypeId = lagreNyBrevdataFormat.getDokumentmal();
 		Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumenttypeIdAndBrevpakke(dokumenttypeId, brevpakke);
 		if (dokumentmal == null) {
-			createAndSaveNewDokumentmal(lagreNyBrevdataFormat, brevpakke);
+			dokumentmal = createAndSaveNewDokumentmal(lagreNyBrevdataFormat, brevpakke);
 		}
 
 		try {
-			return createAndSaveNewBrevdata(lagreNyBrevdataFormat, dokumentmal);
+			Brevdata response = createAndSaveNewBrevdata(lagreNyBrevdataFormat, dokumentmal);
+			log.info(String.format("Ny brevdata med brevdataId=%s, dokumentmalId=%s og brevpakkeId=%s lagret i databasen", response
+					.getBrevdataId(), response.getDokumentmal().getDokumentmalId(), response.getDokumentmal()
+					.getBrevpakke()
+					.getBrevpakkeId()));
+			return response;
 		} catch (Exception e) {
 			log.warn(String.format("Det oppstod en feil under forsøk på å lagre til databasen. Feilmelding: %s", e.getMessage()), e);
 			throw new EzbrevTechnicalException(String.format("Det oppstod en feil under forsøk på å lagre til databasen. Se Kibana for mer informasjon. Feilmelding: %s", e
 					.getMessage()), e);
 		}
+
+
 	}
 
 	@PostMapping(value = "/updatebrevdata")
@@ -169,10 +175,14 @@ public class XMLController {
 
 		brevdata.setXmlInnhold(updateBrevdataFormat.getXml());
 		try {
-			return brevdataRepository.save(brevdata);
+			Brevdata response = brevdataRepository.save(brevdata);
+			log.info(String.format("Brevdata med brevdataId=%s, dokumentmalId=%s og brevpakkeId=%s oppdatert", response.getBrevdataId(), response
+					.getDokumentmal().getDokumentmalId(), response.getDokumentmal().getBrevpakke().getBrevpakkeId()));
+			return response;
 		} catch (Exception e) {
-			log.warn("Det oppstod en feil under forsøk på å lagre til databasen", e);
-			throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til databasen. Se Kibana for mer informasjon", e);
+			log.warn(String.format("Det oppstod en feil under forsøk på å lagre til databasen. Feilmelding: %s", e.getMessage()), e);
+			throw new EzbrevTechnicalException(String.format("Det oppstod en feil under forsøk på å lagre til databasen. Feilmelding: %s", e
+					.getMessage()), e);
 		}
 	}
 
@@ -186,14 +196,14 @@ public class XMLController {
 		return brevdata;
 	}
 
-	private void createAndSaveNewDokumentmal(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat, Brevpakke brevpakke) {
+	private Dokumentmal createAndSaveNewDokumentmal(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat, Brevpakke brevpakke) {
 		Dokumentmal dokumentmal = new Dokumentmal();
 		dokumentmal.setDokumenttypeId(lagreNyBrevdataFormat.getDokumentmal());
 		dokumentmal.setTittel(lagreNyBrevdataFormat.getTittel());
 		dokumentmal.setRedigerbar(lagreNyBrevdataFormat.isRedigerbar());
 		dokumentmal.setBrevpakke(brevpakke);
 		dokumentmal.setMalId(UUID.randomUUID().toString()); //This have to be unique
-		dokumentmalRepository.save(dokumentmal);
+		return dokumentmalRepository.save(dokumentmal);
 	}
 
 	private Brevpakke createAndSaveNewBrevpakke(String navn) {
