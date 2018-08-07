@@ -18,6 +18,7 @@ import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentmalRepository;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -68,14 +69,13 @@ public class XMLController {
 	@PostMapping(value = "/{brevpakke}/getBrevdatasByDokumentmalIds")
 	public @ResponseBody
 	ArrayList<Brevdata> getBrevdatasByDokumentmals(@PathVariable("brevpakke") String brevpakkeNavn,
-												   @RequestBody Brevmals brevmals)
-			throws EzbrevFunctionalException {
+												   @RequestBody Brevmals brevmals) throws EzbrevFunctionalException {
 		EzbrevAssert.notEmpty(brevmals.getBrevmalIds(), "Ingen dokumentmaler ble sendt");
 		List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
 		brevmals.getBrevmalIds().forEach(brevmal -> dokumentmaler.addAll(getDokumentmalsByBrevpakkelist(brevmal, brevpakker)));
 		ArrayList<Brevdata> brevdata = new ArrayList<>();
-		dokumentmaler.forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
+		dokumentmaler.stream().filter(dokumentmal -> StringUtils.isNumeric(dokumentmal.getDokumenttypeId())).forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
 		brevdata.forEach(x -> {
 			x.setXmlInnhold(null);
 		});
@@ -89,7 +89,7 @@ public class XMLController {
 		List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
 		List<Dokumentmal> dokumentmaler = getDokumentmalsByBrevpakkelist(mal, brevpakker);
 		List<Brevdata> brevdata = new ArrayList<>();
-		dokumentmaler.forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
+		dokumentmaler.stream().filter(dokumentmal -> StringUtils.isNumeric(dokumentmal.getDokumenttypeId())).forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
 		brevdata.forEach(x -> {
 			x.setXmlInnhold(null);
 		});
@@ -100,7 +100,7 @@ public class XMLController {
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
 		brevpakker.stream().forEach(brevpakke -> {
 			Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumenttypeIdAndBrevpakke(mal, brevpakke);
-			if (dokumentmal != null) {
+			if (dokumentmal != null &&  StringUtils.isNumeric(dokumentmal.getDokumenttypeId())) {
 				dokumentmaler.add(dokumentmal);
 			}
 		});
