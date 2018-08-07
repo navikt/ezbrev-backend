@@ -18,7 +18,6 @@ import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentmalRepository;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -75,7 +74,7 @@ public class XMLController {
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
 		brevmals.getBrevmalIds().forEach(brevmal -> dokumentmaler.addAll(getDokumentmalsByBrevpakkelist(brevmal, brevpakker)));
 		ArrayList<Brevdata> brevdata = new ArrayList<>();
-		dokumentmaler.stream().filter(dokumentmal -> StringUtils.isNumeric(dokumentmal.getDokumenttypeId())).forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
+		dokumentmaler.stream().forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
 		brevdata.forEach(x -> {
 			x.setXmlInnhold(null);
 		});
@@ -89,7 +88,7 @@ public class XMLController {
 		List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
 		List<Dokumentmal> dokumentmaler = getDokumentmalsByBrevpakkelist(mal, brevpakker);
 		List<Brevdata> brevdata = new ArrayList<>();
-		dokumentmaler.stream().filter(dokumentmal -> StringUtils.isNumeric(dokumentmal.getDokumenttypeId())).forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
+		dokumentmaler.stream().forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
 		brevdata.forEach(x -> {
 			x.setXmlInnhold(null);
 		});
@@ -100,7 +99,7 @@ public class XMLController {
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
 		brevpakker.stream().forEach(brevpakke -> {
 			Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumenttypeIdAndBrevpakke(mal, brevpakke);
-			if (dokumentmal != null &&  StringUtils.isNumeric(dokumentmal.getDokumenttypeId())) {
+			if (dokumentmal != null) {
 				dokumentmaler.add(dokumentmal);
 			}
 		});
