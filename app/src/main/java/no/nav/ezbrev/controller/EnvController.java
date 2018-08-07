@@ -110,7 +110,8 @@ public class EnvController {
 		ArrayList<InfoFrontend> brevmaler = new ArrayList<>();
 		dokumentTypeInfo.stream()
 				.filter(x -> x.getDokumentProduksjonsInfo() != null)
-				.filter(x -> StringUtils.isNumeric(x.getDokumenttypeId()))
+				.filter(x -> StringUtils.isNumeric(x.getDokumenttypeId()) || x.getDokumenttypeId()
+						.startsWith("v") || x.getDokumenttypeId().startsWith("V"))
 				.forEach(x -> {
 					x.setInfoFrontend();
 					brevmaler.add(x.getInfoFrontend());
