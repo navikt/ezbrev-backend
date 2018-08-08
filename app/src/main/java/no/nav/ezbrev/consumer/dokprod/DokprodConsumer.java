@@ -153,8 +153,9 @@ public class DokprodConsumer {
 			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
 					.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {
-			log.warn("SOAPFaultException ved kall til Dokprod.", e);
-			throw new EzbrevTechnicalException("SoapFaultException ved kall til Dokprod. ");
+			log.warn("SOAPFaultException ved kall til Dokprod. Feilmelding: {}", e.getMessage(), e);
+			throw new EzbrevTechnicalException(String.format("SoapFaultException ved kall til Dokprod. Feilmelding: %s\n\n Dersom feilmmeldingen lyder: \"Unmarshalling Error: unexpected element (uri:\"\", local:\"utledRegisterInfo\")..\" skyldes dette at en gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. Oppgrader Dokprod eller bytt miljø!", e
+					.getMessage()));
 		} catch (Exception e) {
 			log.warn("Dokprod feilet.", e);
 			throw new EzbrevTechnicalException("Dokprod feilet: " + e.getMessage(), e, e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
@@ -186,10 +187,11 @@ public class DokprodConsumer {
 			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
 					.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {
-			log.warn("SOAPFaultException ved kall til Dokprod.", e);
-			throw new EzbrevTechnicalException("SoapFaultException ved kall til Dokprod. ");
+			log.warn("SOAPFaultException ved kall til Dokprod. Feilmelding: {}", e.getMessage(), e);
+			throw new EzbrevTechnicalException(String.format("SoapFaultException ved kall til Dokprod. Feilmelding: %s\n\n Dersom feilmmeldingen lyder: \"Unmarshalling Error: unexpected element (uri:\"\", local:\"utledRegisterInfo\")..\" skyldes dette at en gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. Oppgrader Dokprod eller bytt miljø!", e
+					.getMessage()));
 		} catch (Exception e) {
-			log.warn("Dokprod feilet.", e);
+			log.warn("Dokprod feilet. Feilmelding: {}", e.getMessage(), e);
 			throw new EzbrevTechnicalException("Dokprod feilet: " + e.getMessage(), e, e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}

@@ -66,7 +66,7 @@ public class EnvController {
 	DokumenttypeInfoTo getDokumenttypeInfo(@PathVariable String dokumenttypeid,
 										   @PathVariable String env)
 			throws EzbrevTechnicalException, EzbrevFunctionalException {
-		log.info(String.format("Processing request for dokumenttypeid=%s", dokumenttypeid));
+		log.info("Processing request for dokumenttypeid={}", dokumenttypeid);
 		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid, env);
 	}
 
