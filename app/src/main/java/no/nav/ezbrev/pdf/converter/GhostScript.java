@@ -59,6 +59,8 @@ public class GhostScript implements  Pdf2PngConverter {
 		args.add("-dLastPage=" + page);
 		// disable user interaction between pages converted
 		args.add("-dNOPAUSE");
+		//Transparent background
+		args.add("-dBackground transparent");
 		// disable user interaction at end of processing
 		args.add("-dBATCH");
 		// restrict file access to those given as parameters and ghostscript libraries
