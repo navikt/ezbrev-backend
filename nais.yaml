@@ -33,10 +33,6 @@ fasitResources:
     resourceType: restservice
     propertyMap:
       url: dokumenttypeinfov4_url
-  - alias: Dokumentproduksjoninfo_v1
-    resourceType: webserviceendpoint
-    propertyMap:
-      endpointUrl: dokumentproduksjoninfov1_url
   - alias: Journal_v2
     resourceType: webserviceendpoint
     propertyMap:
