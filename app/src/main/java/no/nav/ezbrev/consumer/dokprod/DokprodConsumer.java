@@ -116,8 +116,6 @@ public class DokprodConsumer {
 			metawriteConsumer.finalizeMetaforceDocument(env, redigerbartDokumentResponse.getMetaforceURI());
 			return JpDokId.builder().jpId(redigerbartDokumentResponse.getJournalpostId())
 					.dokId(redigerbartDokumentResponse.getDokumentId()).build();
-		} else if (brevmalIsVedlegg(bestill.getBrevmal(), env)) {
-			return prodIkkeRedVedlegg(env, bestill);
 		} else {
 			ProduserIkkeredigerbartDokumentResponse ikkeredigerbartDokumentResponse = bestillIkkeRedigertbart(env, bestill);
 			return JpDokId.builder().jpId(ikkeredigerbartDokumentResponse.getJournalpostId())
