@@ -206,6 +206,7 @@ public class DokprodConsumer {
 		ProduserIkkeredigerbartVedleggRequest request = new ProduserIkkeredigerbartVedleggRequest();
 		request.setDokumentTypeId(bestill.getBrevmal());
 		request.setJournalpostId(bestill.getJournalpostId());
+		request.setSaksbehandlernavn("Ezbrev Saksbehandler");
 		try {
 			request.setBrevdata(createDomElement(bestill.getXml()));
 		} catch (IllegalStateException e) {
