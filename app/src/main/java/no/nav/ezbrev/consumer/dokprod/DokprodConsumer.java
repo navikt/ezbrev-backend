@@ -121,22 +121,22 @@ public class DokprodConsumer {
 			ProduserIkkeredigerbartDokumentResponse ikkeredigerbartDokumentResponse = bestillIkkeRedigertbart(env, Bestill.builder()
 					.brevmal("000001")
 					.xml(stringFromClasspath("tdok001-brevdata-happy.xml"))
-					.build());
+					.build(), false);
 			bestill.setJournalpostId(ikkeredigerbartDokumentResponse.getJournalpostId());
 			return prodIkkeRedVedlegg(env, bestill);
 		} else {
-			ProduserIkkeredigerbartDokumentResponse ikkeredigerbartDokumentResponse = bestillIkkeRedigertbart(env, bestill);
+			ProduserIkkeredigerbartDokumentResponse ikkeredigerbartDokumentResponse = bestillIkkeRedigertbart(env, bestill, true);
 			return JpDokId.builder().jpId(ikkeredigerbartDokumentResponse.getJournalpostId())
 					.dokId(ikkeredigerbartDokumentResponse.getDokumentId()).build();
 		}
 	}
 
 
-	private ProduserIkkeredigerbartDokumentResponse bestillIkkeRedigertbart(String env, Bestill bestill)
+	private ProduserIkkeredigerbartDokumentResponse bestillIkkeRedigertbart(String env, Bestill bestill, boolean ferdigstillForsendelse)
 			throws EzbrevFunctionalException, EzbrevTechnicalException {
 		ProduserIkkeredigerbartDokumentRequest request = new ProduserIkkeredigerbartDokumentRequest();
 		request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser()
-				.getDisplayName()), bestill.getBrevmal(), true));
+				.getDisplayName()), bestill.getBrevmal(), ferdigstillForsendelse));
 		request.getDokumentbestillingsinformasjon().setUtledRegisterInfo(bestill.isUtledRegisterInfo());
 		//log.info(String.format("Utled registerinfo: %s", request.getDokumentbestillingsinformasjon().isUtledRegisterInfo()));
 		try {
