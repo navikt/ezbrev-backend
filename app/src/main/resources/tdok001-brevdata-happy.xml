@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<brevdata>
+	<felles>
+		<spraakkode>NB</spraakkode>
+		<fagsaksnummer>1911111142</fagsaksnummer>
+		<signerendeSaksbehandler>
+			<signerendeSaksbehandlerNavn>Sagne Sakbehandler</signerendeSaksbehandlerNavn>
+		</signerendeSaksbehandler>
+		<sakspart>
+			<sakspartId>***gammelt_fnr***</sakspartId>
+			<sakspartTypeKode>PERSON</sakspartTypeKode>
+			<sakspartNavn>Testine Testesen</sakspartNavn>
+		</sakspart>
+		<mottaker>
+			<mottakerId>***gammelt_fnr***</mottakerId>
+			<mottakerTypeKode>PERSON</mottakerTypeKode>
+			<mottakerNavn>Testine Testesen</mottakerNavn>
+			<mottakerAdresse>
+				<adresselinje1>Testveien 42</adresselinje1>
+				<adresselinje2>Oslo</adresselinje2>
+				<adresselinje3>Sandvika</adresselinje3>
+				<postNr>1337</postNr>
+				<poststed>SANDVIKA</poststed>
+				<land>Norge</land>
+			</mottakerAdresse>
+		</mottaker>
+		<navnAvsenderEnhet>Dagpenger Inn</navnAvsenderEnhet>
+		<kontaktInformasjon>
+			<kontaktTelefonnummer>55 55 33 33</kontaktTelefonnummer>
+			<returadresse>
+				<navEnhetsNavn>Dagpenger Inn</navEnhetsNavn>
+				<adresselinje>Postboks 6944 St.Olavs plass</adresselinje>
+				<postNr>0130</postNr>
+				<poststed>OSLO</poststed>
+			</returadresse>
+			<postadresse>
+				<navEnhetsNavn>Dagpenger Inn</navEnhetsNavn>
+				<adresselinje>Postboks 6944 St.Olavs plass</adresselinje>
+				<postNr>0130</postNr>
+				<poststed>OSLO</poststed>
+			</postadresse>
+			<besoksadresse>
+				<adresselinje>Adresselinje</adresselinje>
+				<postNr></postNr>
+				<poststed>Oslo</poststed>
+			</besoksadresse>
+		</kontaktInformasjon>
+	</felles>
+	<fag>
+		<aktivitetsNavn>aktivitet</aktivitetsNavn>
+		<aktivitetsType>AAPLOK</aktivitetsType>
+		<svarslipp>true</svarslipp>
+		<moteInfo>
+			<moteKontakt>Kurt Kursholder</moteKontakt>
+			<dato>2015-01-01</dato>
+			<klokkeslett>10:59</klokkeslett>
+			<sted>Oslo</sted>
+			<fristDato>2015-02-02</fristDato>
+			<brevTekst>Brevtekst</brevTekst>
+		</moteInfo>
+		<visReaksjon>true</visReaksjon>
+	</fag>
+</brevdata>

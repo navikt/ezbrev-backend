@@ -29,6 +29,7 @@ import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserIkkere
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserIkkeredigerbartVedleggResponse;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserRedigerbartDokumentRequest;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserRedigerbartDokumentResponse;
+import org.apache.commons.io.IOUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.w3c.dom.Document;
@@ -76,7 +77,7 @@ public class DokprodConsumer {
 	}
 
 	public BestillResponse bestill(String env, Bestill bestill)
-			throws EzbrevFunctionalException, EzbrevTechnicalException {
+			throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
 		if (bestill.isRediger()) {
 			if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
 				ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env, bestill);
@@ -109,13 +110,20 @@ public class DokprodConsumer {
 	}
 
 	public JpDokId produserBrev(Bestill bestill, String env)
-			throws EzbrevTechnicalException, EzbrevFunctionalException {
+			throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
 		if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
 			ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env, bestill);
 			log.info("finalize document");
 			metawriteConsumer.finalizeMetaforceDocument(env, redigerbartDokumentResponse.getMetaforceURI());
 			return JpDokId.builder().jpId(redigerbartDokumentResponse.getJournalpostId())
 					.dokId(redigerbartDokumentResponse.getDokumentId()).build();
+		} else if (brevmalIsVedlegg(bestill.getBrevmal(), env)) {
+			ProduserIkkeredigerbartDokumentResponse ikkeredigerbartDokumentResponse = bestillIkkeRedigertbart(env, Bestill.builder()
+					.brevmal("000001")
+					.xml(stringFromClasspath("tdok001-brevdata-happy.xml"))
+					.build());
+			bestill.setJournalpostId(ikkeredigerbartDokumentResponse.getJournalpostId());
+			return prodIkkeRedVedlegg(env, bestill);
 		} else {
 			ProduserIkkeredigerbartDokumentResponse ikkeredigerbartDokumentResponse = bestillIkkeRedigertbart(env, bestill);
 			return JpDokId.builder().jpId(ikkeredigerbartDokumentResponse.getJournalpostId())
@@ -237,6 +245,10 @@ public class DokprodConsumer {
 		} else {
 			throw new IllegalStateException("Kunne ikke parse XML");
 		}
+	}
+
+	protected String stringFromClasspath(String resourcename) throws IOException {
+		return IOUtils.toString(this.getClass().getClassLoader().getResourceAsStream(resourcename));
 	}
 
 	private String fixURI(String uri, String env) {
