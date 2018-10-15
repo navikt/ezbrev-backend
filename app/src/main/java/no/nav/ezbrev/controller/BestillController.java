@@ -80,7 +80,7 @@ public class BestillController {
 	public @ResponseBody
 	BestillResponse bestill(@PathVariable("env") String env,
 							@RequestBody Bestill bestill)
-			throws EzbrevTechnicalException, EzbrevFunctionalException {
+			throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
 		EzbrevAssert.hasText(bestill.getBrevmal(), "mangler brevmal");
 		EzbrevAssert.hasText(bestill.getXml(), "mangler xml");
 		return dokprodConsumer.bestill(env, bestill);
@@ -98,7 +98,7 @@ public class BestillController {
 	JpDokId bestillUtenDokument(@PathVariable("env") String env,
 								@PathVariable("brevdataId") Long brevdataId,
 								@RequestBody Bestill bestill)
-			throws EzbrevTechnicalException, EzbrevFunctionalException {
+			throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
 		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med gitt id.");
 		bestill.setXml(brevdata.getXmlInnhold());
@@ -116,7 +116,7 @@ public class BestillController {
 	public BestillResponse bestillBrevdata(@PathVariable("env") String env,
 										   @PathVariable("brevdataId") Long brevdataId,
 										   @RequestBody Bestill bestill)
-			throws EzbrevFunctionalException, EzbrevTechnicalException {
+			throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
 		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		EzbrevAssert.hasText(bestill.getBrevmal(), "Mangler brevmal.");
 		EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med gitt id.");
@@ -152,7 +152,7 @@ public class BestillController {
 	}
 
 	public List<byte[]> pngPages(String env, Long brevdataId)
-			throws EzbrevTechnicalException, EzbrevFunctionalException {
+			throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
 		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = " + brevdataId);
 		Bestill bestill = Bestill.builder()
