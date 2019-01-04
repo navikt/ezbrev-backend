@@ -20,6 +20,7 @@ import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentmalRepository;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -151,11 +152,10 @@ public class XMLController {
 			throw new EzbrevTechnicalException(String.format("Det oppstod en feil under forsøk på å lagre til databasen. Se Kibana for mer informasjon. Feilmelding: %s", e
 					.getMessage()), e);
 		}
-
-
 	}
 
 	@PostMapping(value = "/updatebrevdata")
+	@Transactional
 	public @ResponseBody
 	Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat)
 			throws EzbrevFunctionalException, EzbrevTechnicalException {
