@@ -38,7 +38,7 @@ public class ShellUtils {
 
 
 	public byte[] runcommand(String command, String[] args, InputStream inputStream, int timeout) {
-	    //logger.debug(SHELL_WORKDIR.toString());
+	    log.info(SHELL_WORKDIR.toString());
 		ExecuteWatchdog watchdog = new ExecuteWatchdog(timeout);
 		String errMsg = null;
 		try (ByteArrayOutputStream out = new ByteArrayOutputStream();

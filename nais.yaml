@@ -1,4 +1,5 @@
-image: "docker.adeo.no:5000/dok/ezbrev-backend"
+team: teamdokumenthandtering
+image: "repo.adeo.no:5443/dok/ezbrev-backend"
 replicas:
   min: 1
   max: 2
