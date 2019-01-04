@@ -13,7 +13,6 @@ RUN mkdir /tmp/shell_workdir
 
 ENV PATH=$PATH:"/usr/bin/gs"
 ENV PATH=$PATH:"/usr/bin/compare"
-RUN apk upgrade --update && apk add --no-cache --virtual .build-deps imagemagick
 
 COPY target/app.jar /app/app.jar
 
