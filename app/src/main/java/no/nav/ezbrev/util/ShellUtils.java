@@ -1,6 +1,7 @@
 package no.nav.ezbrev.util;
 
 import com.google.common.collect.Lists;
+import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.pdf.PdfConstants;
 import org.apache.commons.exec.CommandLine;
 import org.apache.commons.exec.DefaultExecutor;
@@ -27,6 +28,7 @@ import java.util.UUID;
  * @author Andreas Berg Skomedal, Visma Consulting.
  */
 @Component
+@Slf4j
 public class ShellUtils {
 
 	private static Logger logger = LoggerFactory.getLogger(ShellUtils.class);
@@ -52,6 +54,7 @@ public class ShellUtils {
 //			executor.setWorkingDirectory(new File(""));
 
 			try {
+				log.info("Executing command: "+cmdLine);
 				executor.execute(cmdLine);
 			} catch (Exception e) {
 				errMsg = err.toString();
