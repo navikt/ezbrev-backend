@@ -2,8 +2,8 @@ FROM navikt/java:8
 
 RUN apt-get install build-essential checkinstall && apt-get build-dep imagemagick -y &&
     wget http://www.imagemagick.org/download/ImageMagick-6.8.7-7.tar.gz &&
-    tar xzvf ImageMagick-6.8.7-1.tar.gz &&
-    cd ImageMagick-6.8.7-1/ &&
+    tar xzvf ImageMagick-6.8.7-7.tar.gz &&
+    cd ImageMagick-6.8.7-7/ &&
     ./configure --prefix=/opt/imagemagick-6.8 && make &&
     checkinstall
 
