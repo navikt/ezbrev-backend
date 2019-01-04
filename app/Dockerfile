@@ -1,6 +1,8 @@
 FROM navikt/java:8
 
-RUN apk upgrade --update && apk add --no-cache --virtual .build-deps imagemagick
+RUN apt-get install build-essential checkinstall && apt-get build-dep imagemagick -y
+
+RUN apt-get update && apt-get -y install ghostscript && apt-get clean
 
 COPY target/app.jar /app/app.jar
 
