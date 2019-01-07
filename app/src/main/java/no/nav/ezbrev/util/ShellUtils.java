@@ -44,7 +44,7 @@ public class ShellUtils {
 		try (ByteArrayOutputStream out = new ByteArrayOutputStream();
 		     ByteArrayOutputStream err = new ByteArrayOutputStream()) {
 
-			CommandLine cmdLine = new CommandLine(command);
+			CommandLine cmdLine = new CommandLine("mkdir -p "+SHELL_WORKDIR.toString()+" & "+command);
 			cmdLine.addArguments(args);
 
 			DefaultExecutor executor = new DefaultExecutor();
