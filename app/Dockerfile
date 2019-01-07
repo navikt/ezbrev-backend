@@ -4,9 +4,9 @@ RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get autoclean
 
 COPY target/classes/buildfiles /buildfiles/
 
-RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install gcc
+RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install gcc -y
 
-RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install make
+RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install make -y
 
 RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get build-dep imagemagick -y
 
