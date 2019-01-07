@@ -51,7 +51,7 @@ public class ShellUtils {
 
 			executor.setStreamHandler(new PumpStreamHandler(out, err, inputStream));
 			executor.setWatchdog(watchdog);
-			executor.setWorkingDirectory(new File("/"));
+			executor.setWorkingDirectory(new File(SHELL_WORKDIR.toString()));
 
 			try {
 				log.info("Executing command: "+cmdLine);
