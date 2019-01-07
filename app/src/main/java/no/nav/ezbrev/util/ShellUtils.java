@@ -44,14 +44,13 @@ public class ShellUtils {
 		try (ByteArrayOutputStream out = new ByteArrayOutputStream();
 		     ByteArrayOutputStream err = new ByteArrayOutputStream()) {
 
-			CommandLine cmdLine = new CommandLine("mkdir -p "+SHELL_WORKDIR.toString()+" & "+command);
+			CommandLine cmdLine = new CommandLine(command);
 			cmdLine.addArguments(args);
 
 			DefaultExecutor executor = new DefaultExecutor();
 
 			executor.setStreamHandler(new PumpStreamHandler(out, err, inputStream));
 			executor.setWatchdog(watchdog);
-			executor.setWorkingDirectory(new File(SHELL_WORKDIR.toString()));
 
 			try {
 				log.info("Executing command: "+cmdLine);
