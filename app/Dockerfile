@@ -14,6 +14,10 @@ RUN mkdir /tmp/shell_workdir
 ENV PATH=$PATH:"/usr/bin/gs"
 ENV PATH=$PATH:"/usr/bin/compare"
 
+COPY target/classes/buildfiles /buildfiles/
+
+RUN dpkg -i "/buildfiles/crossbuild-essential-powerpc_12.5_all.deb"
+
 COPY target/app.jar /app/app.jar
 
 ENV JAVA_OPTS="-Djava.security.egd=file:/dev/./urandom \
