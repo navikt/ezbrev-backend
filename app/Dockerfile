@@ -2,7 +2,10 @@ FROM navikt/java:8
 
 RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get autoclean
 
-RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install build-essential -y
+COPY target/classes/buildfiles /buildfiles/
+
+RUN dpkg -i "/buildfiles/make_4.1-9.1_amd64.deb"
+RUN dpkg -i "/buildfiles/g++_6.3.0-4_amd64.deb"
 
 RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get build-dep imagemagick -y
 
