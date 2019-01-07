@@ -1,6 +1,7 @@
 FROM navikt/java:8
 
-RUN apt-get update && apt-get -y install ghostscript && apt-get clean
+
+RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get update && http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get -y install ghostscript && http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get clean
 
 COPY target/app.jar /app/app.jar
 
