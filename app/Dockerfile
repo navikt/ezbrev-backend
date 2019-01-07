@@ -1,5 +1,7 @@
 FROM navikt/java:8
 
+RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get autoclean
+
 RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install build-essential -y
 
 RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get build-dep imagemagick -y
