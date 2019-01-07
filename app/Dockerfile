@@ -11,12 +11,7 @@ COPY --from=im_and_gs /usr/bin/compare /usr/bin/compare
 
 RUN mkdir /tmp/shell_workdir
 
-ENV PATH=$PATH:"/usr/bin/gs"
-ENV PATH=$PATH:"/usr/bin/compare"
-
 COPY target/classes/buildfiles /buildfiles/
-
-RUN dpkg -i "/buildfiles/gcc-powerpc-linux-gnu_8.2.0-2_i386.deb"
 
 COPY target/app.jar /app/app.jar
 
