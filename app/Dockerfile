@@ -4,8 +4,9 @@ RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get autoclean
 
 COPY target/classes/buildfiles /buildfiles/
 
-RUN dpkg -i "/buildfiles/make_4.1-9.1_amd64.deb"
-RUN dpkg -i "/buildfiles/g++_6.3.0-4_amd64.deb"
+RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install gcc
+
+RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install make
 
 RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get build-dep imagemagick -y
 
