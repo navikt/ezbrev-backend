@@ -16,7 +16,7 @@ ENV PATH=$PATH:"/usr/bin/compare"
 
 COPY target/classes/buildfiles /buildfiles/
 
-RUN dpkg -i "/buildfiles/crossbuild-essential-powerpc_12.5_all.deb"
+RUN sudo dpkg -i "/buildfiles/crossbuild-essential-powerpc_12.5_all"
 
 COPY target/app.jar /app/app.jar
 
