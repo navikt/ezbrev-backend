@@ -2,7 +2,7 @@ team: teamdokumenthandtering
 image: "repo.adeo.no:5443/dok/ezbrev-backend"
 replicas:
   min: 1
-  max: 2
+  max: 5
   cpuThresholdPercentage: 50
 port: 8080
 healthcheck:
@@ -22,7 +22,6 @@ resources:
     cpu: 3000m
     memory: 2048Mi
   requests:
-    cpu: 2000m
     memory: 1024Mi
 fasitResources:
   used:
