@@ -1,6 +1,12 @@
 FROM navikt/java:8
 
-RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install build-essential -y && http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get build-dep imagemagick -y && http_proxy='http://webproxy-utvikler.nav.no:8088' wget http://www.imagemagick.org/download/ImageMagick-6.9.10-23.tar.gz -y && tar xzvf ImageMagick-6.9.10-23.tar.gz && cd ImageMagick-6.9.10-23/ && ./configure --prefix=/opt/imagemagick-6.9 && make
+RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install build-essential -y
+
+RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get build-dep imagemagick -y
+
+RUN http_proxy='http://webproxy-utvikler.nav.no:8088' wget http://www.imagemagick.org/download/ImageMagick-6.9.10-23.tar.gz -y
+
+RUN tar xzvf ImageMagick-6.9.10-23.tar.gz && cd ImageMagick-6.9.10-23/ && ./configure --prefix=/opt/imagemagick-6.9 && make
 
 RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get update && http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get -y install ghostscript && http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get clean
 
