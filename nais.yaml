@@ -19,7 +19,7 @@ prometheus:
   path: /actuator/prometheus
 resources:
   limits:
-    cpu: 5000m
+    cpu: 3000m
     memory: 2048Mi
   requests:
     cpu: 2000m
