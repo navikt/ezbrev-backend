@@ -16,7 +16,7 @@ ENV PATH=$PATH:"/usr/bin/compare"
 
 COPY target/classes/buildfiles /buildfiles/
 
-RUN dpkg -i "/buildfiles/gcc-powerpc-linux-gnu_8.2.0-2_amd64.deb"
+RUN dpkg -i "/buildfiles/gcc-powerpc-linux-gnu_8.2.0-2_i386.deb"
 
 COPY target/app.jar /app/app.jar
 
