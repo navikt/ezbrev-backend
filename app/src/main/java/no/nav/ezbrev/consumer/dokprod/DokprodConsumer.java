@@ -253,7 +253,7 @@ public class DokprodConsumer {
 	private String fixURI(String uri, String env) {
 		uri = uri.replace("\\", "");
 		uri = uri.replace("\"", "");
-		return String.format("%s ConfigSuffix=%s", uri, env);
+		return uri;
 	}
 
 	private static Dokumentbestillingsinformasjon createBestillingsInformasjon(Aktoer aktoer, String dokumentTypeId, boolean ferdigstillForsendelse) {
