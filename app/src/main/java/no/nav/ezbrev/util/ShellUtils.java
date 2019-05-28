@@ -82,7 +82,7 @@ public class ShellUtils {
      */
 	public void runcommand(String command, ErrorCallback errorCallback) {
 		try {
-			logger.debug("Running command: " + command);
+			logger.info("Running command: " + command);
 			Process p = runtime.exec(command);
 			p.waitFor();
 
@@ -92,7 +92,7 @@ public class ShellUtils {
 				logger.error("stdout: {}", stdOut);
 			}
 			if (p.exitValue() != 0 || stdErr.length() > 0) {
-				logger.error("stderr: {}, stdOut: {}", stdErr, stdOut);
+				logger.error("stderr: {}, stdOut: {} exitvalue: {}", stdErr, stdOut, p.exitValue());
 				errorCallback.error(stdErr, p.exitValue());
 			}
 		} catch (IOException | InterruptedException e) {
