@@ -67,6 +67,7 @@ public class GhostScript implements  Pdf2PngConverter {
 		args.add("-sDEVICE=png16m");
 		// disable ghostscript verbose
 		args.add("-q");
+		args.add("-c 90000000 setvmthreshold -f");
 		// DPI of output
 		args.add("-r" + dpi);
 		// read stdin
