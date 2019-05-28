@@ -89,10 +89,10 @@ public class ShellUtils {
 			String stdOut = IOUtils.toString(p.getInputStream());
 			String stdErr = IOUtils.toString(p.getErrorStream());
 			if (stdOut.length() > 0) {
-				logger.debug("stdout: {}", stdOut);
+				logger.error("stdout: {}", stdOut);
 			}
 			if (p.exitValue() != 0 || stdErr.length() > 0) {
-				logger.debug("stderr: {}", stdErr);
+				logger.error("stderr: {}", stdErr);
 				errorCallback.error(stdErr, p.exitValue());
 			}
 		} catch (IOException | InterruptedException e) {
