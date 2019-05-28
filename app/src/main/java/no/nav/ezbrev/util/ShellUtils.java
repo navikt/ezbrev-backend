@@ -96,7 +96,7 @@ public class ShellUtils {
 				errorCallback.error(stdErr, p.exitValue());
 			}
 		} catch (IOException | InterruptedException e) {
-			throw new RuntimeException("command failed", e);
+			throw  	new RuntimeException("command failed", e);
 		}
 	}
 

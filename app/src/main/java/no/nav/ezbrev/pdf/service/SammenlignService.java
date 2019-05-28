@@ -48,11 +48,11 @@ public class SammenlignService {
 		GodkjentPdf godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
 
         if(godkjentPdf == null){
-            throw new EzbrevTechnicalException(String.format("Ingen godkjent PDF for brevdataId=%s", request.getBrevdataId().toString()));
+            throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen", request.getJournalpostId(), request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId().toString()));
         }
 
         if(godkjent == null){
-            throw new EzbrevTechnicalException(String.format("Ingen godkjent PNG for brevdataId=%s", request.getBrevdataId().toString()));
+			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
         }
 
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
@@ -81,7 +81,7 @@ public class SammenlignService {
 
 
         if(godkjent == null){
-            throw new EzbrevTechnicalException(String.format("Ingen godkjent PNG for brevdataId=%s", request.getBrevdataId().toString()));
+			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
         }
 
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());

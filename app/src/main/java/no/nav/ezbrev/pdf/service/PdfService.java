@@ -65,7 +65,7 @@ public class PdfService {
 			return comparePngs0(mask(original, masks), mask(compareTo, masks));
 		} catch (Exception e) {
 			log.error("Sammenligning feilet. Dette er sannsynligvis grunnet for mange kall samtidig", e);
-			throw new EzbrevTechnicalException("Sammenligning feilet. Dette er sannsynligvis grunnet for mange kall samtidig. Prøv igjen", e);
+			throw new EzbrevTechnicalException("Sammenligning feilet. Prøv å kjøre sammelign på nytt. Hvis ikke det løser seg så kontakt utviklerne.", e);
 		}
 	}
 

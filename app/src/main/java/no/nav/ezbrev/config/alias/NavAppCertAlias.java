@@ -7,7 +7,6 @@ import static no.nav.modig.security.ws.AbstractSAMLOutInterceptor.SYSTEM_PROPERT
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-import org.hibernate.validator.constraints.NotEmpty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -24,11 +23,8 @@ import javax.annotation.PostConstruct;
 @Validated
 public class NavAppCertAlias {
 
-	@NotEmpty
 	private String keystore;
-	@NotEmpty
 	private String keystorealias;
-	@NotEmpty
 	private String password;
 
 	@PostConstruct
