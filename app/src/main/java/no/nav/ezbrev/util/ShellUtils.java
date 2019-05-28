@@ -92,7 +92,7 @@ public class ShellUtils {
 				logger.error("stdout: {}", stdOut);
 			}
 			if (p.exitValue() != 0 || stdErr.length() > 0) {
-				logger.error("stderr: {}", stdErr);
+				logger.error("stderr: {}, stdOut: {}", stdErr, stdOut);
 				errorCallback.error(stdErr, p.exitValue());
 			}
 		} catch (IOException | InterruptedException e) {
