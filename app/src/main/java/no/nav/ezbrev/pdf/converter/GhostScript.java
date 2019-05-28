@@ -70,6 +70,8 @@ public class GhostScript implements  Pdf2PngConverter {
 		args.add("-c 90000000 setvmthreshold -f");
 		// DPI of output
 		args.add("-r" + dpi);
+		// write stdout
+		args.add("-sOutputFile=%stdout%");
 		// read stdin
 		args.add("-_");
 
