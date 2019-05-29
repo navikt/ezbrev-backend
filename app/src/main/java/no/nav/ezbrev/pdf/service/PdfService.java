@@ -29,6 +29,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
+import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
 
 /**
@@ -74,14 +75,18 @@ public class PdfService {
 	}
 
 	private Diff comparePngs0(List<byte[]> original, List<byte[]> compareTo) throws IOException {
+		log.info("original size={} compareTo size={}", original.size(), compareTo.size());
 		if (original.size() < compareTo.size()) {
 			padPages(original, compareTo.size());
 		} else if (compareTo.size() < original.size()) {
 			padPages(compareTo, original.size());
 		}
+
 		List<Path> compareToPngs = shell.saveToFiles(compareTo);
 		List<Path> originalPngs = shell.saveToFiles(original);
 
+		log.info("originalPngs={}", originalPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
+		log.info("compareToPngs={}", compareToPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
 		Diff pngDiff = imageMagick.compareImages(originalPngs, compareToPngs);
 
 		// cleanup workarea
