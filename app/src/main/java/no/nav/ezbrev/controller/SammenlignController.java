@@ -13,6 +13,7 @@ import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.pdf.service.SammenlignService;
 import no.nav.ezbrev.repository.BrevdataRepository;
+import no.nav.ezbrev.repository.DokumentVariantRepository;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,6 +35,10 @@ public class SammenlignController {
 
     @Inject
     private BrevdataRepository brevdataRepository;
+
+
+    @Inject
+    private DokumentVariantRepository d;
 
     @Inject
     private DokprodConsumer dokprodConsumer;
@@ -66,23 +71,12 @@ public class SammenlignController {
                     .brevmal(sammenlign.getBrevmal())
                     .rediger(false)
                     .build());
-            godkjent = dokprodConsumer.bestill("q0", Bestill.builder()
-                    .xml(xml)
-                    .brevmal(sammenlign.getBrevmal())
-                    .rediger(false)
-                    .build());
         } else {
             journalpostId = sammenlign.getJournalpostId();
             dokumentInfoId = sammenlign.getDokumentInfoId();
             response = hentDokumentConsumer.getDokument(journalpostId, dokumentInfoId, env);
-            Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
-            godkjent = dokprodConsumer.bestill("q0", Bestill.builder()
-                    .xml(brevdata.getXmlInnhold())
-                    .brevmal(brevdata.getDokumentmal().getDokumenttypeId())
-                    .rediger(false)
-                    .build());
         }
-        SammenlignReply sp = sammenlignService.sammenlign(response.getDocument(), godkjent.getDocument(), sammenlign);
+        SammenlignReply sp = sammenlignService.sammenlign(response.getDocument(), sammenlign);
 
         return sp;
     }
@@ -110,12 +104,7 @@ public class SammenlignController {
         sammenlign.setJournalpostId(response.getJournalpostId());
         sammenlign.setEnv(env);
 
-        byte[] referanseDok = dokprodConsumer.bestill("q0", Bestill.builder()
-                .xml(brevdata.getXmlInnhold())
-                .brevmal(brevdata.getDokumentmal().getDokumenttypeId())
-                .rediger(false)
-                .build()).getDocument();
-        SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), referanseDok, sammenlign);
+        SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), sammenlign);
         return RegtestTo.builder()
                 .brevdataId(sammenlign.getBrevdataId())
                 .brevmal(sammenlign.getBrevmal())
