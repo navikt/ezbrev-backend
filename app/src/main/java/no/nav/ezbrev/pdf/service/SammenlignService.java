@@ -39,10 +39,10 @@ public class SammenlignService {
     @Inject
     private FilinfoRepository filinfoRepository;
 
-	public SammenlignReply sammenlign(byte[] dokument,
+	public SammenlignReply sammenlign(byte[] dokument,byte[] godkjentDokument,
 									  Sammenlign request) throws EzbrevTechnicalException, IOException {
 
-        List<byte[]> godkjent = hentDokumentConsumer.getPng(request.getBrevdataId());
+        List<byte[]> godkjent = pdfService.pdfToPng(godkjentDokument);//hentDokumentConsumer.getPng(request.getBrevdataId());
         List<byte[]> ny = pdfService.pdfToPng(dokument);
 
 		GodkjentPdf godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());

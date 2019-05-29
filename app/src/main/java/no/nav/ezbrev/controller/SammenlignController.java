@@ -52,6 +52,7 @@ public class SammenlignController {
         String env = sammenlign.getEnv();
         EzbrevAssert.hasText(env, "Miljø ikke spesifisert.");
         BestillResponse response;
+        BestillResponse godkjent;
         log.info("sammenlign");
         if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
             String xml;
@@ -65,12 +66,18 @@ public class SammenlignController {
                     .brevmal(sammenlign.getBrevmal())
                     .rediger(false)
                     .build());
+            godkjent = dokprodConsumer.bestill("q0", Bestill.builder()
+                    .xml(xml)
+                    .brevmal(sammenlign.getBrevmal())
+                    .rediger(false)
+                    .build());
         } else {
             journalpostId = sammenlign.getJournalpostId();
             dokumentInfoId = sammenlign.getDokumentInfoId();
             response = hentDokumentConsumer.getDokument(journalpostId, dokumentInfoId, env);
+            godkjent = hentDokumentConsumer.getDokument(journalpostId, dokumentInfoId, "q0");
         }
-        SammenlignReply sp = sammenlignService.sammenlign(response.getDocument(), sammenlign);
+        SammenlignReply sp = sammenlignService.sammenlign(response.getDocument(), godkjent.getDocument(), sammenlign);
 
         return sp;
     }
