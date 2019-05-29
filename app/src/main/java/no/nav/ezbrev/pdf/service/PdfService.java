@@ -76,23 +76,27 @@ public class PdfService {
 
 	private Diff comparePngs0(List<byte[]> original, List<byte[]> compareTo) throws IOException {
 		log.info("original size={} compareTo size={}", original.size(), compareTo.size());
-		if (original.size() < compareTo.size()) {
-			padPages(original, compareTo.size());
-		} else if (compareTo.size() < original.size()) {
-			padPages(compareTo, original.size());
+
+			if (original.size() < compareTo.size()) {
+				padPages(original, compareTo.size());
+			} else if (compareTo.size() < original.size()) {
+				padPages(compareTo, original.size());
+			}
+
+			List<Path> compareToPngs = shell.saveToFiles(compareTo);
+			List<Path> originalPngs = shell.saveToFiles(original);
+
+			log.info("originalPngs={}", originalPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
+			log.info("compareToPngs={}", compareToPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
+		try {
+			Diff pngDiff = imageMagick.compareImages(originalPngs, compareToPngs);
+			return pngDiff;
+		} finally {
+			// cleanup workarea
+			shell.delete(originalPngs);
+			shell.delete(compareToPngs);
 		}
 
-		List<Path> compareToPngs = shell.saveToFiles(compareTo);
-		List<Path> originalPngs = shell.saveToFiles(original);
-
-		log.info("originalPngs={}", originalPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
-		log.info("compareToPngs={}", compareToPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
-		Diff pngDiff = imageMagick.compareImages(originalPngs, compareToPngs);
-
-		// cleanup workarea
-		shell.delete(originalPngs);
-		shell.delete(compareToPngs);
-		return pngDiff;
 	}
 
 	void padPages(List<byte[]> pages, int size) throws IOException {
