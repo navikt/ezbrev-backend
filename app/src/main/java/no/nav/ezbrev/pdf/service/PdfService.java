@@ -93,8 +93,8 @@ public class PdfService {
 			return pngDiff;
 		} finally {
 			// cleanup workarea
-//			shell.delete(originalPngs);
-			//shell.delete(compareToPngs);
+			shell.delete(originalPngs);
+			shell.delete(compareToPngs);
 		}
 
 	}

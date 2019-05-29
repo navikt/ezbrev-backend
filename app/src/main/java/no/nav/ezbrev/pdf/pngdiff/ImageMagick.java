@@ -55,7 +55,7 @@ public class ImageMagick {
 			Path diff = compareTo.resolveSibling(DIFF_PREFIX + compareTo.getFileName());
 
 			shell.checkRead(original, compareTo);
-			//shell.delete(diff);
+			shell.delete(diff);
 			shell.checkWrite(diff);
 
 			// -metric AE corresponds to absolute number of pixel errors
@@ -72,7 +72,7 @@ public class ImageMagick {
 			} catch (IOException e) {
 				throw new RuntimeException(e);
 			} finally {
-				//shell.delete(diff);
+				shell.delete(diff);
 			}
 			errorCount += errorCallback.getImageMagickErrorCount();
 		}
