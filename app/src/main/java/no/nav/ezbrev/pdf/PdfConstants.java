@@ -10,7 +10,7 @@ public final class PdfConstants {
 	/**
 	 * DPI of PNG used in comparison
 	 */
-	public static final int QUALITY = 200;
+	public static final int QUALITY = 150;
 
 	/**
 	 * Context size for unified text-diff
