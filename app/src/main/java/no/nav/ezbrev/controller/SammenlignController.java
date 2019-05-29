@@ -75,7 +75,12 @@ public class SammenlignController {
             journalpostId = sammenlign.getJournalpostId();
             dokumentInfoId = sammenlign.getDokumentInfoId();
             response = hentDokumentConsumer.getDokument(journalpostId, dokumentInfoId, env);
-            godkjent = hentDokumentConsumer.getDokument(journalpostId, dokumentInfoId, "q0");
+            Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
+            godkjent = dokprodConsumer.bestill("q0", Bestill.builder()
+                    .xml(brevdata.getXmlInnhold())
+                    .brevmal(brevdata.getDokumentmal().getDokumenttypeId())
+                    .rediger(false)
+                    .build());
         }
         SammenlignReply sp = sammenlignService.sammenlign(response.getDocument(), godkjent.getDocument(), sammenlign);
 
@@ -104,7 +109,13 @@ public class SammenlignController {
         sammenlign.setDokumentInfoId(response.getDokumentInfoId());
         sammenlign.setJournalpostId(response.getJournalpostId());
         sammenlign.setEnv(env);
-        SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), sammenlign);
+
+        byte[] referanseDok = dokprodConsumer.bestill("q0", Bestill.builder()
+                .xml(brevdata.getXmlInnhold())
+                .brevmal(brevdata.getDokumentmal().getDokumenttypeId())
+                .rediger(false)
+                .build()).getDocument();
+        SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), referanseDok, sammenlign);
         return RegtestTo.builder()
                 .brevdataId(sammenlign.getBrevdataId())
                 .brevmal(sammenlign.getBrevmal())

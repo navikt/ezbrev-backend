@@ -40,17 +40,49 @@ public class SammenlignService {
     @Inject
     private FilinfoRepository filinfoRepository;
 
-	public SammenlignReply sammenlign(byte[] dokument,byte[] godkjentDokument,
+	public SammenlignReply sammenlign(byte[] dokument, byte[] referanseDokument,
 									  Sammenlign request) throws EzbrevTechnicalException, IOException {
-
-        List<byte[]> godkjent = pdfService.pdfToPng(godkjentDokument);//hentDokumentConsumer.getPng(request.getBrevdataId());
-        List<byte[]> ny = pdfService.pdfToPng(dokument);
 
 //		GodkjentPdf godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
 //
-//        if(godkjentPdf == null){
-//            throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen", request.getJournalpostId(), request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId().toString()));
-//        }
+//		if(godkjentPdf == null){
+//			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen", request.getJournalpostId(), request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId().toString()));
+//		}
+//
+//        List<byte[]> godkjent = pdfService.pdfToPng(godkjentPdf.getPdf());
+        List<byte[]> referanse = pdfService.pdfToPng(referanseDokument);
+        List<byte[]> ny = pdfService.pdfToPng(dokument);
+
+        if(referanse == null){
+			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
+        }
+
+        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
+
+        log.info(String.format("Number of pages: %s", referanse.size()));
+
+		Diff diff = pdfService.comparePngs(referanse, ny,
+                maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
+				.merge(pdfService.comparePdfText(referanseDokument, dokument));
+
+		return SammenlignReply.builder()
+                .sider(diff.getPngDiffs())
+                .unifiedDiff(diff.getUnifiedDiff())
+                .errors(diff.getPngErrorCount())
+                .textErrorCount(diff.getTextErrorCount())
+                .godkjentAv("Q0 er brukt som referanse miljø ved sammenligning av dokument")
+                .godkjentDato("")
+                .build();
+	}
+
+    public SammenlignReply sammenlignPercentage(byte[] dokument,
+												byte[] brevdataReferanse, Sammenlign request) throws EzbrevTechnicalException, IOException {
+
+//        List<byte[]> godkjent = hentDokumentConsumer.getPng(request.getBrevdataId());
+//        List<byte[]> godkjent = hentDokumentConsumer.getPng(request.getBrevdataId());
+        List<byte[]> ny = pdfService.pdfToPng(dokument);
+        List<byte[]> referanse = pdfService.pdfToPng(brevdataReferanse);
+
 
 //        if(godkjent == null){
 //			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
@@ -58,36 +90,7 @@ public class SammenlignService {
 
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
 
-        log.info(String.format("Number of pages: %s", godkjent.size()));
-
-		Diff diff = pdfService.comparePngs(godkjent, ny,
-                maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
-				.merge(pdfService.comparePdfText(godkjentDokument, dokument));
-
-		return SammenlignReply.builder()
-                .sider(diff.getPngDiffs())
-                .unifiedDiff(diff.getUnifiedDiff())
-                .errors(diff.getPngErrorCount())
-                .textErrorCount(diff.getTextErrorCount())
-                .godkjentAv("Q0 er brukt som referanse miljø ved antagelse at Q0 er prodlik")
-                .godkjentDato("")
-                .build();
-	}
-
-    public SammenlignReply sammenlignPercentage(byte[] dokument,
-                                                Sammenlign request) throws EzbrevTechnicalException, IOException {
-
-        List<byte[]> godkjent = hentDokumentConsumer.getPng(request.getBrevdataId());
-        List<byte[]> ny = pdfService.pdfToPng(dokument);
-
-
-        if(godkjent == null){
-			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
-        }
-
-        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
-
-        Diff diff = pdfService.comparePngs(godkjent, ny,
+        Diff diff = pdfService.comparePngs(referanse, ny,
                 maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()));
 
         int pngSize = 0;
