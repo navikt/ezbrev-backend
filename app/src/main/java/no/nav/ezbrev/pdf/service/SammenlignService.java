@@ -55,11 +55,11 @@ public class SammenlignService {
 	public SammenlignReply sammenlign(byte[] dokument,
 									  Sammenlign request) throws EzbrevTechnicalException, IOException, EzbrevFunctionalException {
 
-//		GodkjentPdf godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
+		GodkjentPdf godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
 //
-//		if(godkjentPdf == null){
-//			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen", request.getJournalpostId(), request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId().toString()));
-//		}
+		if(godkjentPdf == null){
+			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen", request.getJournalpostId(), request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId().toString()));
+		}
 //
 //        List<byte[]> godkjent = pdfService.pdfToPng(godkjentPdf.getPdf());
 
@@ -84,8 +84,8 @@ public class SammenlignService {
 				.unifiedDiff(diff.getUnifiedDiff())
 				.errors(diff.getPngErrorCount())
 				.textErrorCount(diff.getTextErrorCount())
-				.godkjentAv("Q0 er brukt som referanse miljø ved sammenligning av dokument")
-				.godkjentDato("")
+				.godkjentAv(godkjentPdf.getGodkjentAv())
+				.godkjentDato(godkjentPdf.getGodkjentDato())
 				.build();
 	}
 
