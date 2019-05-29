@@ -93,10 +93,10 @@ public class ShellUtils {
 			}
 			if (p.exitValue() != 0 || stdErr.length() > 0) {
 				logger.error("stderr: {}, stdOut: {} exitvalue: {}", stdErr, stdOut, p.exitValue());
-				errorCallback.error(stdErr, p.exitValue());
+				//errorCallback.error(stdErr, p.exitValue());
 			}
 		} catch (IOException | InterruptedException e) {
-			throw  	new RuntimeException("command failed", e);
+			throw new RuntimeException("command failed", e);
 		}
 	}
 
