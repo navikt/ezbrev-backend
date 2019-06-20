@@ -1,9 +1,9 @@
 FROM navikt/java:8
 
 RUN apt-get install build-essential checkinstall && apt-get build-dep imagemagick -y &&
-    wget http://www.imagemagick.org/download/ImageMagick-6.9.10-23.tar.gz &&
-    tar xzvf ImageMagick-6.9.10-23.tar.gz &&
-    cd ImageMagick-6.9.10-23/ &&
+    wget http://www.imagemagick.org/download/ImageMagick-6.9.10-47.tar.gz &&
+    tar xzvf ImageMagick-6.9.10-47.tar.gz &&
+    cd ImageMagick-6.9.10-47/ &&
     ./configure --prefix=/opt/imagemagick-6.9 && make &&
     checkinstall
 

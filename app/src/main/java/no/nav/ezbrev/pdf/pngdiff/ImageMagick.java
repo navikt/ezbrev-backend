@@ -59,7 +59,7 @@ public class ImageMagick {
 			shell.checkWrite(diff);
 
 			// -metric AE corresponds to absolute number of pixel errors
-			String command = String.format(BIN + " -quiet -metric AE -compose difference %s %s %s",
+			String command = String.format(BIN + " -verbose -metric AE -compose difference %s %s %s",
 					original.toAbsolutePath().toString(),
 					compareTo.toAbsolutePath().toString(),
 					diff.toAbsolutePath().toString());

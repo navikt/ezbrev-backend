@@ -262,7 +262,7 @@ public class DokprodConsumer {
 		info.setFerdigstillForsendelse(ferdigstillForsendelse);
 		info.setDokumenttypeId(dokumentTypeId);
 
-		Fagsystemer bestillendeFagsystem = createFagsystemer("AO01");
+		Fagsystemer bestillendeFagsystem = createFagsystemer("FS22");
 		info.setBestillendeFagsystem(bestillendeFagsystem);
 		info.setSakstilhoerendeFagsystem(bestillendeFagsystem);
 

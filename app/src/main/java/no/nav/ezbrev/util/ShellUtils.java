@@ -82,18 +82,18 @@ public class ShellUtils {
      */
 	public void runcommand(String command, ErrorCallback errorCallback) {
 		try {
-			logger.debug("Running command: " + command);
+			logger.info("Running command: " + command);
 			Process p = runtime.exec(command);
 			p.waitFor();
 
 			String stdOut = IOUtils.toString(p.getInputStream());
 			String stdErr = IOUtils.toString(p.getErrorStream());
 			if (stdOut.length() > 0) {
-				logger.debug("stdout: {}", stdOut);
+				logger.error("stdout: {}", stdOut);
 			}
 			if (p.exitValue() != 0 || stdErr.length() > 0) {
-				logger.debug("stderr: {}", stdErr);
-				errorCallback.error(stdErr, p.exitValue());
+				logger.error("stderr: {}, stdOut: {} exitvalue: {}", stdErr, stdOut, p.exitValue());
+				//errorCallback.error(stdErr, p.exitValue());
 			}
 		} catch (IOException | InterruptedException e) {
 			throw new RuntimeException("command failed", e);

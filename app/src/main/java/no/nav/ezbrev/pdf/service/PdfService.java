@@ -29,6 +29,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
+import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
 
 /**
@@ -65,7 +66,7 @@ public class PdfService {
 			return comparePngs0(mask(original, masks), mask(compareTo, masks));
 		} catch (Exception e) {
 			log.error("Sammenligning feilet. Dette er sannsynligvis grunnet for mange kall samtidig", e);
-			throw new EzbrevTechnicalException("Sammenligning feilet. Dette er sannsynligvis grunnet for mange kall samtidig. Prøv igjen", e);
+			throw new EzbrevTechnicalException("Sammenligning feilet. Prøv å kjøre sammelign på nytt. Hvis ikke det løser seg så kontakt utviklerne.", e);
 		}
 	}
 
@@ -74,20 +75,28 @@ public class PdfService {
 	}
 
 	private Diff comparePngs0(List<byte[]> original, List<byte[]> compareTo) throws IOException {
-		if (original.size() < compareTo.size()) {
-			padPages(original, compareTo.size());
-		} else if (compareTo.size() < original.size()) {
-			padPages(compareTo, original.size());
+		log.info("original size={} compareTo size={}", original.size(), compareTo.size());
+
+			if (original.size() < compareTo.size()) {
+				padPages(original, compareTo.size());
+			} else if (compareTo.size() < original.size()) {
+				padPages(compareTo, original.size());
+			}
+
+			List<Path> compareToPngs = shell.saveToFiles(compareTo);
+			List<Path> originalPngs = shell.saveToFiles(original);
+
+			log.info("originalPngs={}", originalPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
+			log.info("compareToPngs={}", compareToPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
+		try {
+			Diff pngDiff = imageMagick.compareImages(originalPngs, compareToPngs);
+			return pngDiff;
+		} finally {
+			// cleanup workarea
+			shell.delete(originalPngs);
+			shell.delete(compareToPngs);
 		}
-		List<Path> compareToPngs = shell.saveToFiles(compareTo);
-		List<Path> originalPngs = shell.saveToFiles(original);
 
-		Diff pngDiff = imageMagick.compareImages(originalPngs, compareToPngs);
-
-		// cleanup workarea
-		shell.delete(originalPngs);
-		shell.delete(compareToPngs);
-		return pngDiff;
 	}
 
 	void padPages(List<byte[]> pages, int size) throws IOException {

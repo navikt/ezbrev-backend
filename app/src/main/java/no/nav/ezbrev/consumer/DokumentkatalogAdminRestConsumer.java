@@ -51,7 +51,7 @@ public class DokumentkatalogAdminRestConsumer {
 	 * @param dokumenttypeId
 	 * @return DokumenttypeInfoTo
 	 */
-	@Cacheable(value = TKAT020_CACHE, key = "#dokumenttypeId")
+	@Cacheable(value = TKAT020_CACHE)
 	@Retryable(include = EzbrevTechnicalException.class, maxAttempts = 3, backoff = @Backoff(delay = 200, multiplier = 2), exceptionExpression = EXCEPTION_EXPRESSION_STRING)
 	public DokumenttypeInfoTo getDokumenttypeInfo(final String dokumenttypeId, String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		Histogram.Timer requestTimer = requestLatency.labels("", "", "Dokkat::TKAT020:getDokumentTypeInfo")

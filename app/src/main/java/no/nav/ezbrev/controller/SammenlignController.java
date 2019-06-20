@@ -13,6 +13,7 @@ import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.pdf.service.SammenlignService;
 import no.nav.ezbrev.repository.BrevdataRepository;
+import no.nav.ezbrev.repository.DokumentVariantRepository;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,6 +36,10 @@ public class SammenlignController {
     @Inject
     private BrevdataRepository brevdataRepository;
 
+
+    @Inject
+    private DokumentVariantRepository d;
+
     @Inject
     private DokprodConsumer dokprodConsumer;
 
@@ -52,6 +57,7 @@ public class SammenlignController {
         String env = sammenlign.getEnv();
         EzbrevAssert.hasText(env, "Miljø ikke spesifisert.");
         BestillResponse response;
+        BestillResponse godkjent;
         log.info("sammenlign");
         if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
             String xml;
@@ -97,6 +103,7 @@ public class SammenlignController {
         sammenlign.setDokumentInfoId(response.getDokumentInfoId());
         sammenlign.setJournalpostId(response.getJournalpostId());
         sammenlign.setEnv(env);
+
         SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), sammenlign);
         return RegtestTo.builder()
                 .brevdataId(sammenlign.getBrevdataId())

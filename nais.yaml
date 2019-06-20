@@ -19,10 +19,11 @@ prometheus:
   path: /actuator/prometheus
 resources:
   limits:
-    cpu: 3000m
-    memory: 2048Mi
+    cpu: 4000m
+    memory: 5000Mi
   requests:
-    memory: 1024Mi
+    cpu: 2000m
+    memory: 2048Mi
 fasitResources:
   used:
   - alias: Dokumentproduksjon_v2
