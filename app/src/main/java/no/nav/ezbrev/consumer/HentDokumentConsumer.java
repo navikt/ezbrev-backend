@@ -42,6 +42,7 @@ public class HentDokumentConsumer {
 
 	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
 	private String ENDPOINTURL = "https://wasapp-TEMPLATE_ENV.adeo.no/joark/Journal/v2";
+	private String ENDPOINTURL2 = "https://dokarkiv-TEMPLATE_ENV.nais.preprod.local/services/journal/v3";
 
 	@Inject
 	private BrevdataRepository brevdataRepository;

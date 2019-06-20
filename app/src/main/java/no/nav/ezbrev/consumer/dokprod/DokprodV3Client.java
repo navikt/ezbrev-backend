@@ -6,6 +6,8 @@ import no.nav.ezbrev.service.fasit.DokprodVersion;
 import no.nav.ezbrev.service.fasit.WebVersion;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.DokumentproduksjonV3;
 import org.apache.cxf.Bus;
+import org.apache.cxf.interceptor.LoggingInInterceptor;
+import org.apache.cxf.interceptor.LoggingOutInterceptor;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
 import org.apache.cxf.ws.addressing.WSAddressingFeature;
 
@@ -35,7 +37,19 @@ public class DokprodV3Client extends AbstractVersionedClient<DokumentproduksjonV
         factoryBean.setWsdlLocation(new org.springframework.core.io.ClassPathResource(WSDL).getURL().toString());
         factoryBean.setAddress(getWebservice(env));
         factoryBean.getFeatures().add(new WSAddressingFeature());
+        LoggingOutInterceptor outInterceptor = new LoggingOutInterceptor();
+        outInterceptor.setPrettyLogging(true);
+        factoryBean.getOutInterceptors().add(outInterceptor);
+
+
+        LoggingInInterceptor interceptor = new LoggingInInterceptor();
+        outInterceptor.setPrettyLogging(true);
+        factoryBean.getInInterceptors().add(interceptor);
+
         DokumentproduksjonV3 port = factoryBean.create(DokumentproduksjonV3.class);
+
+
+
         stsConfig.configureSTS(port);
         return port;
     }
