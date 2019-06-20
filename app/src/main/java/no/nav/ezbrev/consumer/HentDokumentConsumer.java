@@ -1,7 +1,5 @@
 package no.nav.ezbrev.consumer;
 
-import static java.util.stream.Collectors.toList;
-
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
@@ -19,12 +17,13 @@ import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
-import no.nav.tjeneste.virksomhet.journal.v2.binding.HentDokumentDokumentIkkeFunnet;
-import no.nav.tjeneste.virksomhet.journal.v2.binding.HentDokumentSikkerhetsbegrensning;
-import no.nav.tjeneste.virksomhet.journal.v2.binding.JournalV2;
-import no.nav.tjeneste.virksomhet.journal.v2.informasjon.Variantformater;
-import no.nav.tjeneste.virksomhet.journal.v2.meldinger.HentDokumentRequest;
-import no.nav.tjeneste.virksomhet.journal.v2.meldinger.HentDokumentResponse;
+import no.nav.tjeneste.virksomhet.journal.v3.HentDokumentDokumentIkkeFunnet;
+import no.nav.tjeneste.virksomhet.journal.v3.HentDokumentJournalpostIkkeFunnet;
+import no.nav.tjeneste.virksomhet.journal.v3.HentDokumentSikkerhetsbegrensning;
+import no.nav.tjeneste.virksomhet.journal.v3.JournalV3;
+import no.nav.tjeneste.virksomhet.journal.v3.informasjon.Variantformater;
+import no.nav.tjeneste.virksomhet.journal.v3.meldinger.HentDokumentRequest;
+import no.nav.tjeneste.virksomhet.journal.v3.meldinger.HentDokumentResponse;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
 import org.apache.cxf.ws.addressing.WSAddressingFeature;
 import org.springframework.http.HttpStatus;
@@ -36,63 +35,60 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
+import static java.util.stream.Collectors.toList;
+
 @Slf4j
 @Component
 public class HentDokumentConsumer {
 
-	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
-	private String ENDPOINTURL = "https://wasapp-TEMPLATE_ENV.adeo.no/joark/Journal/v2";
-	private String ENDPOINTURL2 = "https://dokarkiv-TEMPLATE_ENV.nais.preprod.local/services/journal/v3";
-
+	//private String ENDPOINTURL = "https://wasapp-TEMPLATE_ENV.adeo.no/joark/Journal/v2";
+	private String ENDPOINTURL = "https://dokarkiv-TEMPLATE_ENV.nais.preprod.local/services/journal/v3";
 	@Inject
 	private BrevdataRepository brevdataRepository;
-
 	@Inject
 	private DokumentVariantRepository dokumentVariantRepository;
-
 	@Inject
 	private FilinfoRepository filinfoRepository;
-
 	@Inject
 	private DokumentproduksjonInfoV1Timeouts timeouts;
-
 	@Inject
 	private NavAppCertAlias navAppCertAlias;
 
 	@Inject
-	private FasitConsumer fasitConsumer;
-
-	@Inject
 	private ServiceuserAlias serviceuserAlias;
-
 	@Inject
 	private STSConfig stsConfig;
+
 
 	public HentDokumentConsumer() {
 
 	}
 
 	public BestillResponse getDokument(String journalpostId, String dokumentId, String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
-		JournalV2 journalV2 = getjournalV2(env);
+
+
+		JournalV3 journalV3 = getJournalV3(env);
+
 		HentDokumentRequest request = new HentDokumentRequest();
 		request.setJournalpostId(journalpostId);
 		request.setDokumentId(dokumentId);
-		Variantformater vf = new Variantformater();
-		vf.setValue("ARKIV"); // PRODUKSJON if redigerbart
-		request.setVariantformat(vf);
+		Variantformater variantFormater = new Variantformater();
+		variantFormater.setValue("ARKIV"); // PRODUKSJON if redigerbart
+		request.setVariantformat(variantFormater);
 		HentDokumentResponse response;
 		try {
-			response = journalV2.hentDokument(request);
-		} catch (HentDokumentDokumentIkkeFunnet hentDokumentDokumentIkkeFunnet) {
-			log.warn("Fant ikke dokumentet", hentDokumentDokumentIkkeFunnet);
+			response = journalV3.hentDokument(request);
+
+		} catch (HentDokumentDokumentIkkeFunnet | HentDokumentJournalpostIkkeFunnet err) {
+
+			log.warn(String.format("Kunn ikke hente dokument med journalpostId=%s,dokumentId=%s og feilmelding=%s", journalpostId, dokumentId, err.getMessage()));
 			throw new EzbrevFunctionalException(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at " +
-					"brevet ikke er godkjent for redigerbare brev", journalpostId, dokumentId),
-					hentDokumentDokumentIkkeFunnet, "Dokument ikke funnet", HttpStatus.BAD_REQUEST);
-		} catch (HentDokumentSikkerhetsbegrensning hentDokumentSikkerhetsbegrensning) {
-			log.warn("Kunne ikke hente dokumenter", hentDokumentSikkerhetsbegrensning);
+					"brevet ikke er godkjent for redigering", journalpostId, dokumentId),
+					err, "Dokument ikke funnet", HttpStatus.BAD_REQUEST);
+		} catch (HentDokumentSikkerhetsbegrensning err) {
+			log.warn(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s.", journalpostId, dokumentId, err.getMessage()));
 			throw new EzbrevFunctionalException(String.format("Kunne ikke hente dokumenter med journalId=%s og dokumentId=%s " +
-					"på grunn av sikkerhetsbegrensning", journalpostId, dokumentId), hentDokumentSikkerhetsbegrensning,
-					"Dokument kan ikke hentes", HttpStatus.FORBIDDEN);
+					"på grunn av sikkerhetsbegrensning", journalpostId, dokumentId), err, "Dokument kan ikke hentes", HttpStatus.FORBIDDEN);
 		}
 		return BestillResponse.builder()
 				.dokumentInfoId(dokumentId)
@@ -101,24 +97,26 @@ public class HentDokumentConsumer {
 				.build();
 	}
 
-	public JournalV2 getjournalV2(String env) {
-		//Hacky way to get the correct endpont url. As for now the endponturl must belong to joark; not dokarkiv
-		String endpointurl = ENDPOINTURL.replace("TEMPLATE_ENV", env);
-//        String endpointurl = fasitConsumer.getJoarkJournalUrl(env) + "/v2";
+
+	public JournalV3 getJournalV3(String env) {
+
+		String endpointUrl = ENDPOINTURL.replace("TEMPLATE_ENV", env);
+
 		serviceuserAlias.postConstruct();
 		navAppCertAlias.postConstruct();
 		JaxWsProxyFactoryBean clientFactory = new JaxWsProxyFactoryBean();
-		clientFactory.setServiceClass(JournalV2.class);
-		clientFactory.setAddress(endpointurl);
-		clientFactory.setFeatures(Collections.singletonList(new WSAddressingFeature()));
-		clientFactory.setOutInterceptors(Arrays.asList(
-				new CxfTimeoutOutInterceptor(timeouts.getDefaultReceiveTimeoutms(), timeouts.getOperationsTimeouts()))
-		);
 
-		JournalV2 journalV2 = (JournalV2) clientFactory.create();
-		stsConfig.configureSTS(journalV2);
-		return journalV2;
+		clientFactory.setServiceClass(JournalV3.class);
+		clientFactory.setAddress(endpointUrl);
+		clientFactory.setFeatures(Collections.singletonList(new WSAddressingFeature()));
+		clientFactory.setOutInterceptors(Arrays.asList(new CxfTimeoutOutInterceptor(timeouts.getDefaultReceiveTimeoutms(), timeouts.getOperationsTimeouts())));
+		JournalV3 journalV3 = (JournalV3) (clientFactory.create());
+		stsConfig.configureSTS(journalV3);
+		return journalV3;
+
+
 	}
+
 
 	public List<byte[]> getPng(long brevdataId) {
 		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);

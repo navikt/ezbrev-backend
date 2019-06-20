@@ -6,7 +6,7 @@ import no.nav.ezbrev.consumer.HentDokumentClient;
 import no.nav.ezbrev.consumer.metaforce.MetawriteConsumer;
 import no.nav.ezbrev.domain.to.Bestill;
 import no.nav.ezbrev.domain.to.BestillResponse;
-import no.nav.ezbrev.domain.to.JpDokId;
+import no.nav.ezbrev.domain.to.JournalPostDokumentInfo;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.security.internal.User;
@@ -76,8 +76,7 @@ public class DokprodConsumer {
 	public DokprodConsumer() {
 	}
 
-	public BestillResponse bestill(String env, Bestill bestill)
-			throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
+	public BestillResponse bestill(String env, Bestill bestill) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
 		if (bestill.isRediger()) {
 			if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
 				ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env, bestill);
@@ -93,8 +92,8 @@ public class DokprodConsumer {
 				throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar", new Exception(), "Kan ikke produsere brev", HttpStatus.FORBIDDEN);
 			}
 		} else {
-			JpDokId jpDokId = produserBrev(bestill, env);
-			BestillResponse response = hentConsumerUtil.hentRedigerbartDokument(jpDokId, env);
+			JournalPostDokumentInfo journalPostDokumentInfo = produserBrev(bestill, env);
+			BestillResponse response = hentConsumerUtil.hentRedigerbartDokument(journalPostDokumentInfo, env);
 			log.info(String.format("IkkeRedigerbart dokument med dokumenttypeId=%s bestilt. journalpostId=%s, dokumentInfoId=%s", bestill
 					.getBrevmal(), response.getJournalpostId(), response.getDokumentInfoId()));
 			return response;
@@ -109,14 +108,14 @@ public class DokprodConsumer {
 		return dokumentkatalogAdmin.getDokumenttypeInfo(brevmal, env).isVedlegg();
 	}
 
-	public JpDokId produserBrev(Bestill bestill, String env)
+	public JournalPostDokumentInfo produserBrev(Bestill bestill, String env)
 			throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
 		if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
 			ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env, bestill);
 			log.info("finalize document");
 			metawriteConsumer.finalizeMetaforceDocument(env, redigerbartDokumentResponse.getMetaforceURI());
-			return JpDokId.builder().jpId(redigerbartDokumentResponse.getJournalpostId())
-					.dokId(redigerbartDokumentResponse.getDokumentId()).build();
+			return JournalPostDokumentInfo.builder().journalpostId(redigerbartDokumentResponse.getJournalpostId())
+					.dokumentId(redigerbartDokumentResponse.getDokumentId()).build();
 		} else if (brevmalIsVedlegg(bestill.getBrevmal(), env)) {
 			ProduserIkkeredigerbartDokumentResponse ikkeredigerbartDokumentResponse = bestillIkkeRedigertbart(env, Bestill.builder()
 					.brevmal("000001")
@@ -126,8 +125,8 @@ public class DokprodConsumer {
 			return prodIkkeRedVedlegg(env, bestill);
 		} else {
 			ProduserIkkeredigerbartDokumentResponse ikkeredigerbartDokumentResponse = bestillIkkeRedigertbart(env, bestill, true);
-			return JpDokId.builder().jpId(ikkeredigerbartDokumentResponse.getJournalpostId())
-					.dokId(ikkeredigerbartDokumentResponse.getDokumentId()).build();
+			return JournalPostDokumentInfo.builder().journalpostId(ikkeredigerbartDokumentResponse.getJournalpostId())
+					.dokumentId(ikkeredigerbartDokumentResponse.getDokumentId()).build();
 		}
 	}
 
@@ -137,7 +136,6 @@ public class DokprodConsumer {
 		ProduserIkkeredigerbartDokumentRequest request = new ProduserIkkeredigerbartDokumentRequest();
 		request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser()
 				.getDisplayName()), bestill.getBrevmal(), ferdigstillForsendelse));
-		//log.info(String.format("Utled registerinfo: %s", request.getDokumentbestillingsinformasjon().isUtledRegisterInfo()));
 		try {
 			request.setBrevdata(createDomElement(bestill.getXml()));
 		} catch (IllegalStateException e) {
@@ -200,7 +198,7 @@ public class DokprodConsumer {
 		}
 	}
 
-	private JpDokId prodIkkeRedVedlegg(String env, Bestill bestill) throws EzbrevTechnicalException, EzbrevFunctionalException {
+	private JournalPostDokumentInfo prodIkkeRedVedlegg(String env, Bestill bestill) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		ProduserIkkeredigerbartVedleggRequest request = new ProduserIkkeredigerbartVedleggRequest();
 		request.setDokumentTypeId(bestill.getBrevmal());
 		request.setJournalpostId(bestill.getJournalpostId());
@@ -219,9 +217,9 @@ public class DokprodConsumer {
 			log.warn("Kunne ikke produsere ikke redigerbart vedlegg", e);
 			throw new EzbrevTechnicalException("Kunne ikke produsere ikke redigerbart vedlegg.");
 		}
-		return JpDokId.builder()
-				.jpId(ikkeredigerbartVedlegg.getJournalpostId())
-				.dokId(ikkeredigerbartVedlegg.getDokumentId())
+		return JournalPostDokumentInfo.builder()
+				.journalpostId(ikkeredigerbartVedlegg.getJournalpostId())
+				.dokumentId(ikkeredigerbartVedlegg.getDokumentId())
 				.build();
 	}
 
