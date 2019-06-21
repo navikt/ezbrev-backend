@@ -29,23 +29,22 @@ import java.util.List;
 @Component
 public class SammenlignService {
 
-	@Inject
-	private PdfService pdfService;
 
-	@Inject
-	private HentDokumentConsumer hentDokumentConsumer;
+	private final PdfService pdfService;
+	private final HentDokumentConsumer hentDokumentConsumer;
+	private final BrevdataRepository brevdataRepository;
+	private final MaskRepository maskRepository;
+	private final FilinfoRepository filinfoRepository;
+	private final DokprodConsumer dokprodConsumer;
 
-	@Inject
-	private BrevdataRepository brevdataRepository;
-
-	@Inject
-	private MaskRepository maskRepository;
-
-	@Inject
-	private FilinfoRepository filinfoRepository;
-
-	@Inject
-	private DokprodConsumer dokprodConsumer;
+	public SammenlignService(PdfService pdfService, HentDokumentConsumer hentDokumentConsumer, BrevdataRepository brevdataRepository, MaskRepository maskRepository, FilinfoRepository filinfoRepository, DokprodConsumer dokprodConsumer) {
+		this.pdfService = pdfService;
+		this.hentDokumentConsumer = hentDokumentConsumer;
+		this.brevdataRepository = brevdataRepository;
+		this.maskRepository = maskRepository;
+		this.filinfoRepository = filinfoRepository;
+		this.dokprodConsumer = dokprodConsumer;
+	}
 
 	public byte[] hentReferanseDokument(Long brevdataId) throws EzbrevTechnicalException, IOException, EzbrevFunctionalException {
 //		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
