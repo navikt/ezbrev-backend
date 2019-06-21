@@ -25,6 +25,7 @@ public class Bestill {
 
 	private String journalpostId;
 
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;

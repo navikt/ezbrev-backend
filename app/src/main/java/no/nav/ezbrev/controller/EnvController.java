@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
 import no.nav.ezbrev.consumer.FasitConsumer;
 import no.nav.ezbrev.domain.to.AppInfo;
@@ -17,6 +18,7 @@ import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.service.fasit.DokkatVersion;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.MDC;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.util.Assert;
@@ -45,21 +47,22 @@ import java.util.stream.Collectors;
 @CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class EnvController {
 
-	public static final String GET_ENVS_URL = "https://vera.adeo.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=dokkat";
+	private static final String GET_ENVS_URL = "https://vera.adeo.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=dokkat";
 
-	private final String VERA_VERSION_URL = "https://vera.adeo.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=%s&environment=%s";
+	private static final String VERA_VERSION_URL = "https://vera.adeo.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=%s&environment=%s";
 
-	@Inject
-	private DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
 
-	@Inject
-	private FasitConsumer fasitConsumer;
+	private final DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
+	private final FasitConsumer fasitConsumer;
+	private final CacheManager cacheManager;
+	private final Map<String, RestTemplate> restTemplateMap;
 
-	@Inject
-	private CacheManager cacheManager;
-
-	@Inject
-	private Map<String, RestTemplate> restTemplateMap;
+	public EnvController(DokumentkatalogAdminRestConsumer dokumentkatalogAdmin, FasitConsumer fasitConsumer, CacheManager cacheManager, Map<String, RestTemplate> restTemplateMap) {
+		this.dokumentkatalogAdmin = dokumentkatalogAdmin;
+		this.fasitConsumer = fasitConsumer;
+		this.cacheManager = cacheManager;
+		this.restTemplateMap = restTemplateMap;
+	}
 
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}/{env}")
 	public @ResponseBody
@@ -77,16 +80,15 @@ public class EnvController {
 	})
 	@GetMapping(value = "/env")
 	public @ResponseBody
-	List<String> getEnvs()
-			throws EzbrevTechnicalException {
+	List<String> getEnvs() throws EzbrevTechnicalException {
 		List<AppInfo> appInfoList;
 		try {
 			appInfoList = Arrays.asList(restTemplateMap.get("restTemplate_q").getForObject(GET_ENVS_URL, AppInfo[].class));
+			return appInfoList.stream().map(appInfo -> appInfo.toString()).collect(Collectors.toList());
 		} catch (RestClientException e) {
-			log.warn("Reast Client Exception", e);
+			log.warn(String.format("%s Reast Client Exception med feilmelding=%s", MDC.get(MDCConstants.CALL_ID), e.getMessage()));
 			throw new EzbrevTechnicalException("Rest client exception. Client-side HTTP error.");
 		}
-		return appInfoList.stream().map(appInfo -> appInfo.toString()).collect(Collectors.toList());
 	}
 
 	@ApiOperation(value = "Sammenlign", notes = "Dette kallet returnerer alle brevmalene som er tilgjengelig for det gitte miljøet.")
@@ -97,8 +99,7 @@ public class EnvController {
 	@GetMapping(value = "brevmaler/{env}")
 	@Cacheable(BREVMALER_CACHENAME)
 	public @ResponseBody
-	List<InfoFrontend> getBrevmaler(@PathVariable("env") String env)
-			throws EzbrevTechnicalException {
+	List<InfoFrontend> getBrevmaler(@PathVariable("env") String env) throws EzbrevTechnicalException {
 		List<DokkatTo> dokumentTypeInfo;
 		try {
 			dokumentTypeInfo = Arrays.asList(restTemplateMap.get("restTemplate_" + env.charAt(0))

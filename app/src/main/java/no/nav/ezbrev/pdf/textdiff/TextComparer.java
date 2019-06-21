@@ -26,6 +26,7 @@ import java.util.regex.Pattern;
 @Component
 public class TextComparer {
 
+
 	public static final Pattern SEPARATOR_PATTERN = Pattern.compile("\\r?\\n");
 
 	public String extract(byte[] bytes) {

@@ -1,6 +1,7 @@
 package no.nav.ezbrev.consumer.dokprod;
 
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
 import no.nav.ezbrev.consumer.HentDokumentClient;
 import no.nav.ezbrev.consumer.metaforce.MetawriteConsumer;
@@ -30,6 +31,7 @@ import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserIkkere
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserRedigerbartDokumentRequest;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.meldinger.ProduserRedigerbartDokumentResponse;
 import org.apache.commons.io.IOUtils;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.w3c.dom.Document;
@@ -52,28 +54,22 @@ public class DokprodConsumer {
 
 	//Adresse
 	public static final String ADRESSE_LINJE_1 = "Svingen";
-	public static final String ADRESSE_LINJE_2 = "Rundtom";
-	public static final String ADRESSE_LINJE_3 = "Sirkelen";
-	public static final String POSTSTED = "Oslo";
-	public static final String LANDKODE = "NO";
-	public static final String POSTNUMMER = "0123";
-
-	@Inject
-	private DokprodV2Client dokprodV2Client;
+	private static final String ADRESSE_LINJE_2 = "Rundtom";
+	private static final String ADRESSE_LINJE_3 = "Sirkelen";
+	private static final String POSTSTED = "Oslo";
+	private static final String LANDKODE = "NO";
+	private static final String POSTNUMMER = "0123";
 
 	@Inject
 	private DokprodV3Client dokprodV3Client;
-
 	@Inject
 	private MetawriteConsumer metawriteConsumer;
-
 	@Inject
 	private DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
-
 	@Inject
 	private HentDokumentClient hentConsumerUtil;
 
-	public DokprodConsumer() {
+	public DokprodConsumer() throws UnsupportedOperationException {
 	}
 
 	public BestillResponse bestill(String env, Bestill bestill) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
@@ -88,7 +84,7 @@ public class DokprodConsumer {
 						.metawriteUri(fixURI(redigerbartDokumentResponse.getMetaforceURI(), env))
 						.build();
 			} else {
-				log.warn("Brevmalen er ikke redigerbar");
+				log.warn("sBrevmalen er ikke redigerbar");
 				throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar", new Exception(), "Kan ikke produsere brev", HttpStatus.FORBIDDEN);
 			}
 		} else {
@@ -108,8 +104,8 @@ public class DokprodConsumer {
 		return dokumentkatalogAdmin.getDokumenttypeInfo(brevmal, env).isVedlegg();
 	}
 
-	public JournalPostDokumentInfo produserBrev(Bestill bestill, String env)
-			throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+	public JournalPostDokumentInfo produserBrev(Bestill bestill, String env) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+
 		if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
 			ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env, bestill);
 			log.info("finalize document");
@@ -131,15 +127,14 @@ public class DokprodConsumer {
 	}
 
 
-	private ProduserIkkeredigerbartDokumentResponse bestillIkkeRedigertbart(String env, Bestill bestill, boolean ferdigstillForsendelse)
-			throws EzbrevFunctionalException, EzbrevTechnicalException {
+	private ProduserIkkeredigerbartDokumentResponse bestillIkkeRedigertbart(String env, Bestill bestill, boolean ferdigstillForsendelse) throws EzbrevFunctionalException, EzbrevTechnicalException {
 		ProduserIkkeredigerbartDokumentRequest request = new ProduserIkkeredigerbartDokumentRequest();
 		request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser()
 				.getDisplayName()), bestill.getBrevmal(), ferdigstillForsendelse));
 		try {
 			request.setBrevdata(createDomElement(bestill.getXml()));
 		} catch (IllegalStateException e) {
-			log.warn(e.getMessage(), e);
+			log.warn(String.format("%s ugyldig XML med feilmelding=%s, %s", MDC.get(MDCConstants.CONSUMER_ID),e.getMessage(), e));
 			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
 		}
 		try {
@@ -176,6 +171,8 @@ public class DokprodConsumer {
 			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
 		}
 		try {
+
+			log.info(String.format("%s producert redigerbart dokument fra env:%s med request={}", MDC.get(MDCConstants.CALL_ID),env,request));
 			return dokprodV3Client.getClient(env).produserRedigerbartDokument(request);
 		} catch (ProduserRedigerbartDokumentDokumentIkkeRedigerbart produserRedigerbartDokumentDokumentIkkeRedigerbart) {
 			log.warn("Malen er ikke redigerbar", produserRedigerbartDokumentDokumentIkkeRedigerbart);
@@ -209,7 +206,7 @@ public class DokprodConsumer {
 			log.warn(e.getMessage(), e);
 			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
 		}
-		ProduserIkkeredigerbartVedleggResponse ikkeredigerbartVedlegg = null;
+		ProduserIkkeredigerbartVedleggResponse ikkeredigerbartVedlegg;
 		try {
 			ikkeredigerbartVedlegg = dokprodV3Client.getClient(env)
 					.produserIkkeredigerbartVedlegg(request);
@@ -223,16 +220,18 @@ public class DokprodConsumer {
 				.build();
 	}
 
-	public Element createDomElement(String fletteDataXml) throws IllegalStateException {
+	public Element createDomElement(String fletteDataXml) {
 		DocumentBuilder documentBuilder;
 		Document parse;
 
 		try {
 			documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
 			parse = documentBuilder.parse(new InputSource(new StringReader(fletteDataXml)));
-		} catch (SAXParseException e) {
+
+
+		} catch (SAXParseException e ) {
 			throw new IllegalStateException(String.format("Kunne ikke parse XML. Feil i linje %s, kolonne %s. Feilmelding: %s", e
-					.getLineNumber(), e.getColumnNumber(), e.getMessage(), e));
+					.getLineNumber(), e.getColumnNumber(), e.getMessage()));
 		} catch (SAXException | ParserConfigurationException | IOException e) {
 			throw new IllegalStateException(String.format("Kunne ikke parse XML. Feilmelding: %s.", e.getMessage()), e);
 		}
@@ -256,21 +255,16 @@ public class DokprodConsumer {
 
 	private static Dokumentbestillingsinformasjon createBestillingsInformasjon(Aktoer aktoer, String dokumentTypeId, boolean ferdigstillForsendelse) {
 		Dokumentbestillingsinformasjon info = new Dokumentbestillingsinformasjon();
+		Fagsystemer bestillendeFagsystem = createFagsystemer("FS22");
 
 		info.setFerdigstillForsendelse(ferdigstillForsendelse);
 		info.setDokumenttypeId(dokumentTypeId);
-
-		Fagsystemer bestillendeFagsystem = createFagsystemer("FS22");
 		info.setBestillendeFagsystem(bestillendeFagsystem);
 		info.setSakstilhoerendeFagsystem(bestillendeFagsystem);
-
 		info.setDokumenttilhoerendeFagomraade(createFagomraader("FOR"));
-
 		info.setMottaker(aktoer);
 		info.setBruker(aktoer);
-
 		info.setAdresse(createNorskPostaddresse());
-
 		info.setJournalsakId("1");
 		info.setJournalfoerendeEnhet("enhet");
 		info.setSaksbehandlernavn("Saksbehandler");

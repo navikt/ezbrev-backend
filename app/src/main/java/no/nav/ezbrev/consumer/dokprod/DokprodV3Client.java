@@ -37,6 +37,8 @@ public class DokprodV3Client extends AbstractVersionedClient<DokumentproduksjonV
         factoryBean.setWsdlLocation(new org.springframework.core.io.ClassPathResource(WSDL).getURL().toString());
         factoryBean.setAddress(getWebservice(env));
         factoryBean.getFeatures().add(new WSAddressingFeature());
+
+
         LoggingOutInterceptor outInterceptor = new LoggingOutInterceptor();
         outInterceptor.setPrettyLogging(true);
         factoryBean.getOutInterceptors().add(outInterceptor);

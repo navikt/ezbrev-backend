@@ -143,8 +143,8 @@ public class BestillController {
 		return finalList;
 	}
 
-	public List<byte[]> pngPages(String env, Long brevdataId)
-			throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+	public List<byte[]> pngPages(String env, Long brevdataId) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+
 		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = " + brevdataId);
 		Bestill bestill = Bestill.builder()
@@ -152,8 +152,8 @@ public class BestillController {
 				.brevmal(brevdata.getDokumentmal().getDokumenttypeId().replaceAll("\\D+", ""))
 				.rediger(false)
 				.build();
-		BestillResponse bestillResponse = bestill(env, bestill);
-		return pdfService.pdfToPng(bestillResponse.getDocument());
+
+		return pdfService.pdfToPng( bestill(env, bestill).getDocument());
 	}
 
 	@ApiOperation(value = "Hent masker", notes = "Dette kallet tar inn brevdataiden og sidenummeret for å finne tilhørende maskerte side.")

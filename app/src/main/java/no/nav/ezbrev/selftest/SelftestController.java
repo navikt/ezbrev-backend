@@ -13,9 +13,12 @@ import no.nav.ezbrev.sql.support.DokprodSqlService;
 import no.nav.ezbrev.sql.support.JoarkSqlService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 
-import javax.inject.Inject;
 import javax.servlet.http.HttpServletResponse;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
@@ -38,33 +41,26 @@ public class SelftestController {
 	@Value("${APP_VERSION}")
 	private String version;
 
-	//@Value("${applicationName}")
-	//private String applicationName;
-	//@Value("${applicationVersion}")
-	//private String applicationVersion;
-	@Inject
 	private EzbrevDsSelfTest ezbrevDsSelfTest;
-
-	@Inject
 	private DokprodV3Client dokprodV3Client;
-
-	@Inject
 	private MetawriteClient metawriteClient;
-
-	@Inject
 	private JoarkSqlService joarkSqlService;
-
-	@Inject
 	private DokprodSqlService dokprodSqlService;
-
-	@Inject
 	private EnvController envController;
-
-	@Inject
 	private FasitConsumer fasitConsumer;
-
-	@Inject
 	private HentDokumentConsumer hentDokumentConsumer;
+
+
+	public SelftestController(EzbrevDsSelfTest ezbrevDsSelfTest, DokprodV3Client dokprodV3Client, MetawriteClient metawriteClient, JoarkSqlService joarkSqlService, DokprodSqlService dokprodSqlService, EnvController envController, FasitConsumer fasitConsumer, HentDokumentConsumer hentDokumentConsumer) {
+		this.ezbrevDsSelfTest = ezbrevDsSelfTest;
+		this.dokprodV3Client = dokprodV3Client;
+		this.metawriteClient = metawriteClient;
+		this.joarkSqlService = joarkSqlService;
+		this.dokprodSqlService = dokprodSqlService;
+		this.envController = envController;
+		this.fasitConsumer = fasitConsumer;
+		this.hentDokumentConsumer = hentDokumentConsumer;
+	}
 
 	/**
 	 * Rest JSON view
@@ -107,6 +103,7 @@ public class SelftestController {
 
 	private SelftestResponse performSelftest(String env) {
 		SelftestResponse response = new SelftestResponse();
+
 		response.setApplication("Ezbrev");
 		response.setVersion(version);
 		response.setNode(getServerAddress());
@@ -128,7 +125,7 @@ public class SelftestController {
 	private void addEnvSpecific(SelftestResponse response, final String env) {
 		response.addCheck(new AbstractSelftest("dokprod Dokumentproduksjon_v3", env) {
 			@Override
-			protected void doCheck() throws Exception {
+			protected void doCheck(){
 				dokprodV3Client.getClient(env).ping();
 			}
 		}.check());
@@ -148,21 +145,21 @@ public class SelftestController {
 		}.check());
 		response.addCheck(new AbstractSelftest("metaforce IMetaWriteService", env) {
 			@Override
-			protected void doCheck() throws Exception {
+			protected void doCheck(){
 
 				metawriteClient.getClient(env).mwGetInfoAndFonts("Arena");
 			}
 		}.check());
 		response.addCheck(new AbstractSelftest("Journal, joark", env) {
 			@Override
-			protected void doCheck() throws Exception {
-				hentDokumentConsumer.getjournalV2(env);
+			protected void doCheck() {
+				hentDokumentConsumer.getJournalV3(env);
 				//dokumentproduksjoninfoClient.getClient(env).ping();
 			}
 		}.check());
 		response.addCheck(new AbstractSelftest("joark oracle database", env) {
 			@Override
-			protected void doCheck() throws Exception {
+			protected void doCheck(){
 				joarkSqlService.ping(env);
 			}
 		}.check());

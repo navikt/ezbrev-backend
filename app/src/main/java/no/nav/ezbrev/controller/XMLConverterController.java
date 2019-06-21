@@ -19,12 +19,15 @@ import javax.inject.Inject;
 @CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class XMLConverterController {
 
-	@Inject
-	private XMLTransformerService xmlTransformerService;
+
+	private final XMLTransformerService xmlTransformerService;
+
+	public XMLConverterController(XMLTransformerService xmlTransformerService) {
+		this.xmlTransformerService = xmlTransformerService;
+	}
 
 	@RequestMapping(value = "/convert", method = RequestMethod.POST)
-	public Xml convertXML(@RequestBody Xml brevdata)
-			throws EzbrevFunctionalException, EzbrevTechnicalException {
+	public Xml convertXML(@RequestBody Xml brevdata) throws EzbrevFunctionalException, EzbrevTechnicalException {
 		EzbrevAssert.notNull(brevdata, "XML cannot be empty.");
 		try{
 			return new Xml(xmlTransformerService.transformXML(brevdata.getXml()));
