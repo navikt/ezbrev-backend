@@ -85,7 +85,7 @@
 			<artifactId>dokkat-api</artifactId>
 		</dependency>
 
-        <dependency>
+		<dependency>
             <groupId>no.nav.tjenester.metaforce</groupId>
             <artifactId>metaforce-metawrite-service-tjenestespesifikasjon</artifactId>
         </dependency>

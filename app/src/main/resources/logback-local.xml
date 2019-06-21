@@ -15,7 +15,7 @@
 		<appender-ref ref="CONSOLE"/>
 	</logger>
 
-	<logger name="org.apache.cxf.interceptor" additivity="true">
+	<logger name="org.apache.cxf.interceptor" level="INFO" additivity="false">
 		    
 		<appender-ref ref="CONSOLE"/>
 		  

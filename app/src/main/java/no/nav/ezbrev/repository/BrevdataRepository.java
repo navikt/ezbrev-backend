@@ -6,10 +6,12 @@ import no.nav.ezbrev.domain.objects.Dokumentmal;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.util.List;
 
+@Repository
 public interface BrevdataRepository extends CrudRepository<Brevdata, Long> {
 
 	Brevdata findBrevdataByBrevdataId(Long brevdataId);

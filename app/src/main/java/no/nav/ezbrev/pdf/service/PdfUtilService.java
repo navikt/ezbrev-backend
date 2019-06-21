@@ -1,10 +1,8 @@
 package no.nav.ezbrev.pdf.service;
 
-import no.nav.ezbrev.pdf.service.PdfService;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 
@@ -18,10 +16,10 @@ import static java.lang.Integer.parseInt;
  *
  * @author Andreas Skomedal, Visma Consulting.
  */
+@Slf4j
 @Component
 public class PdfUtilService {
 
-	public static final Logger LOGGER = LoggerFactory.getLogger(PdfService.class);
 
 	/**
 	 * Find pagecunt, try fast method first, fallback on pdfbox
@@ -33,10 +31,12 @@ public class PdfUtilService {
 		try {
 			return getNumberOfPagesManually(pdf);
 		} catch (IllegalArgumentException e) {
-			LOGGER.info("failed to count pages for pdf", e);
+			log.info("failed to count pages for pdf", e);
 			return getNumberOfPagesPdfBox(pdf);
 		}
 	}
+
+
 
 	/**
 	 * Use pdfbox to find pagecount, is very slow
@@ -164,7 +164,7 @@ public class PdfUtilService {
 		void readUpUntil(String s) {
 			String line;
 			while (!(line = readLineUp()).equals(s)) {
-				LOGGER.trace("discarding: " + line);
+				log.trace("discarding: " + line);
 			}
 		}
 

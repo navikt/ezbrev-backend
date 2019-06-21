@@ -7,7 +7,11 @@ import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
-import no.nav.ezbrev.domain.to.*;
+import no.nav.ezbrev.domain.to.Bestill;
+import no.nav.ezbrev.domain.to.BestillResponse;
+import no.nav.ezbrev.domain.to.RegtestTo;
+import no.nav.ezbrev.domain.to.Sammenlign;
+import no.nav.ezbrev.domain.to.SammenlignReply;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
@@ -15,9 +19,13 @@ import no.nav.ezbrev.pdf.service.SammenlignService;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import javax.inject.Inject;
 import javax.validation.Valid;
 import java.io.IOException;
 
@@ -27,21 +35,17 @@ import java.io.IOException;
 @CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class SammenlignController {
 
-    @Inject
-    private HentDokumentConsumer hentDokumentConsumer;
+    private final HentDokumentConsumer hentDokumentConsumer;
+    private final SammenlignService sammenlignService;
+    private final BrevdataRepository brevdataRepository;
+    private final DokprodConsumer dokprodConsumer;
 
-    @Inject
-    private SammenlignService sammenlignService;
-
-    @Inject
-    private BrevdataRepository brevdataRepository;
-
-
-    @Inject
-    private DokumentVariantRepository d;
-
-    @Inject
-    private DokprodConsumer dokprodConsumer;
+    public SammenlignController(HentDokumentConsumer hentDokumentConsumer, SammenlignService sammenlignService, BrevdataRepository brevdataRepository, DokprodConsumer dokprodConsumer) {
+        this.hentDokumentConsumer = hentDokumentConsumer;
+        this.sammenlignService = sammenlignService;
+        this.brevdataRepository = brevdataRepository;
+        this.dokprodConsumer = dokprodConsumer;
+    }
 
     @ApiOperation(value = "Sammenlign", notes = "Dette kallet tar inn en request som spesifiserer hvilket brev som skal sammenlignes med det " +
             "brevet som liger som godkjent i databasen.")
@@ -51,14 +55,14 @@ public class SammenlignController {
             @ApiResponse(code = 500, message = "Teknisk feil")
     })
     @PostMapping(value = "/sammenlign")
-    public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign)
-            throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
-        String journalpostId, dokumentInfoId;
+    public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
+        String journalpostId;
+        String dokumentInfoId;
         String env = sammenlign.getEnv();
         EzbrevAssert.hasText(env, "Miljø ikke spesifisert.");
         BestillResponse response;
-        BestillResponse godkjent;
         log.info("sammenlign");
+
         if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
             String xml;
             if(sammenlign.getXml() != null)
@@ -76,9 +80,7 @@ public class SammenlignController {
             dokumentInfoId = sammenlign.getDokumentInfoId();
             response = hentDokumentConsumer.getDokument(journalpostId, dokumentInfoId, env);
         }
-        SammenlignReply sp = sammenlignService.sammenlign(response.getDocument(), sammenlign);
-
-        return sp;
+        return sammenlignService.sammenlign(response.getDocument(), sammenlign);
     }
 
     @ApiOperation(value = "Sammenlignprosent", notes = "Dette kallet tar inn en request som spesifiserer hvilket brev som skal sammenlignes med det " +
@@ -89,9 +91,7 @@ public class SammenlignController {
             @ApiResponse(code = 500, message = "Teknisk feil")
     })
     @PostMapping(value = "/sammenlignprosent/{env}")
-    public RegtestTo sammenlignPercentage(@PathVariable("env") String env,
-                                          @Valid @RequestBody Sammenlign sammenlign)
-            throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+    public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
         EzbrevAssert.notNull(sammenlign.getBrevmal(), "Brevmal må spesifiseres.");
         EzbrevAssert.notNull(brevdata, "Finner ikke brevdata");
@@ -100,9 +100,12 @@ public class SammenlignController {
                 .brevmal(sammenlign.getBrevmal())
                 .rediger(false)
                 .build());
-        sammenlign.setDokumentInfoId(response.getDokumentInfoId());
-        sammenlign.setJournalpostId(response.getJournalpostId());
-        sammenlign.setEnv(env);
+
+        sammenlign = Sammenlign.builder()
+                .dokumentInfoId((response.getDokumentInfoId()))
+                .journalpostId(response.getJournalpostId())
+                .env(env)
+                .build();
 
         SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), sammenlign);
         return RegtestTo.builder()
