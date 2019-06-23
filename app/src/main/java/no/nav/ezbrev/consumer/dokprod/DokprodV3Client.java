@@ -39,6 +39,7 @@ public class DokprodV3Client extends AbstractVersionedClient<DokumentproduksjonV
         factoryBean.getFeatures().add(new WSAddressingFeature());
 
 
+
         LoggingOutInterceptor outInterceptor = new LoggingOutInterceptor();
         outInterceptor.setPrettyLogging(true);
         factoryBean.getOutInterceptors().add(outInterceptor);

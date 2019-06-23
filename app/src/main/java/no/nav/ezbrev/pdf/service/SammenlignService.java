@@ -1,5 +1,7 @@
 package no.nav.ezbrev.pdf.service;
 
+import de.redsix.pdfcompare.CompareResult;
+import de.redsix.pdfcompare.PdfComparator;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
@@ -15,6 +17,8 @@ import no.nav.ezbrev.pdf.to.Diff;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
 import no.nav.ezbrev.repository.MaskRepository;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
@@ -51,8 +55,23 @@ public class SammenlignService {
 		return hentDokumentConsumer.getPdf(brevdataId).getPdf();
 	}
 
-	public SammenlignReply sammenlign(byte[] dokument,
-									  Sammenlign request) throws EzbrevTechnicalException, IOException, EzbrevFunctionalException {
+
+	/*public CompareResult pdfSammenlignResult(byte[] originalDokumant, byte[] expectedDokument){
+		try(PDDocument original=PDDocument.load(originalDokumant); PDDocument forventDokument = PDDocument.load(expectedDokument)) {
+			PDDocumentInformation pdDocumentInformation = new PDDocumentInformation();
+			pdDocumentInformation.getTitle()
+			return new PdfComparator(original,forventDokument).compare();
+
+		} catch (IOException e){
+			throw new EzbrevTechnicalException(String.format("Feilet med producksjon av EZBREV dokument med feil={}",e))
+		}
+
+
+	}*/
+
+	public SammenlignReply sammenlign(byte[] dokument,Sammenlign request) throws EzbrevTechnicalException, IOException, EzbrevFunctionalException {
+
+		PDDocument pdDokument= PDDocument.load(dokument);
 
 		GodkjentPdf godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
 //

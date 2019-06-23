@@ -1,6 +1,9 @@
 package no.nav.ezbrev.pdf.service;
 
 import com.google.common.collect.Lists;
+import com.typesafe.config.ConfigException;
+import de.redsix.pdfcompare.CompareResult;
+import de.redsix.pdfcompare.PdfComparator;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.objects.Mask;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
@@ -10,6 +13,8 @@ import no.nav.ezbrev.pdf.pngdiff.ImageMagick;
 import no.nav.ezbrev.pdf.textdiff.TextComparer;
 import no.nav.ezbrev.pdf.to.Diff;
 import no.nav.ezbrev.util.ShellUtils;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
 import org.springframework.stereotype.Component;
 //import no.nav.brevogarkiv.ezbrev.domain.object.Mask;
 //import no.nav.brevogarkiv.ezbrev.service.pdf.pngdiff.ImageMagick;
@@ -41,24 +46,29 @@ public class PdfService {
 
 	private static final String PNG = "png";
 
-	@Inject
-	private ImageMagick imageMagick;
+	private final ImageMagick imageMagick;
+	private final GhostScript ghostScript;
+	private final TextComparer textComparer;
+	private final PdfUtilService pdfUtilService;
+	private final ShellUtils shell;
 
-	@Inject
-	private GhostScript ghostScript;
 
-	@Inject
-	private TextComparer textComparer;
+	public PdfService(ImageMagick imageMagick, GhostScript ghostScript, TextComparer textComparer, PdfUtilService pdfUtilService, ShellUtils shell) {
+		this.imageMagick = imageMagick;
+		this.ghostScript = ghostScript;
+		this.textComparer = textComparer;
+		this.pdfUtilService = pdfUtilService;
+		this.shell = shell;
+	}
 
-	@Inject
-	private PdfUtilService pdfUtilService;
 
-	@Inject
-	private ShellUtils shell;
 
-	public List<byte[]> pdfToPng(byte[] input) {
-		int numberOfPages = pdfUtilService.getNumberOfPages(input);
-        return ghostScript.pdfToPng(input, PdfConstants.QUALITY, 1, numberOfPages);
+
+	public List<byte[]> pdfToPng(byte[] input) throws IOException {
+
+		int numberOfPages = PDDocument.load(input).getNumberOfPages();
+
+		return ghostScript.pdfToPng(input, PdfConstants.QUALITY, 1, numberOfPages);
 	}
 
 	public Diff comparePngs(List<byte[]> original, List<byte[]> compareTo, Set<Mask> masks) throws EzbrevTechnicalException {
@@ -77,17 +87,17 @@ public class PdfService {
 	private Diff comparePngs0(List<byte[]> original, List<byte[]> compareTo) throws IOException {
 		log.info("original size={} compareTo size={}", original.size(), compareTo.size());
 
-			if (original.size() < compareTo.size()) {
-				padPages(original, compareTo.size());
-			} else if (compareTo.size() < original.size()) {
-				padPages(compareTo, original.size());
-			}
+		if (original.size() < compareTo.size()) {
+			padPages(original, compareTo.size());
+		} else if (compareTo.size() < original.size()) {
+			padPages(compareTo, original.size());
+		}
 
-			List<Path> compareToPngs = shell.saveToFiles(compareTo);
-			List<Path> originalPngs = shell.saveToFiles(original);
+		List<Path> compareToPngs = shell.saveToFiles(compareTo);
+		List<Path> originalPngs = shell.saveToFiles(original);
 
-			log.info("originalPngs={}", originalPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
-			log.info("compareToPngs={}", compareToPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
+		log.info("originalPngs={}", originalPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
+		log.info("compareToPngs={}", compareToPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
 		try {
 			Diff pngDiff = imageMagick.compareImages(originalPngs, compareToPngs);
 			return pngDiff;
@@ -159,7 +169,7 @@ public class PdfService {
 	public byte[] maskPageOpacity(byte[] page, Collection<Mask> censors) throws IOException {
 		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
 		Graphics2D g = imagePage.createGraphics();
-		g.setColor(new Color(255, 20,147, 127));
+		g.setColor(new Color(255, 20, 147, 127));
 		try {
 			censors.forEach(section -> g.fillRect(section.getXStart(), section.getYStart(), section.getWidth(), section.getHeight()));
 		} finally {

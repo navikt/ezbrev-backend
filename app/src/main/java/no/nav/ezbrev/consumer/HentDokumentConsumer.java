@@ -150,6 +150,8 @@ public class HentDokumentConsumer {
 				.stream()
 				.map(FilInfo::getFil)
 				.collect(toList());
+
+
 		if (pdf.size() == 1) {
 			return GodkjentPdf.builder()
 					.pdf(pdf.get(0))
