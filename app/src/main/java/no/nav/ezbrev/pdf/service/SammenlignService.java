@@ -1,13 +1,9 @@
 package no.nav.ezbrev.pdf.service;
 
-import de.redsix.pdfcompare.CompareResult;
-import de.redsix.pdfcompare.PdfComparator;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
-import no.nav.ezbrev.domain.to.Bestill;
-import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.GodkjentPdf;
 import no.nav.ezbrev.domain.to.Sammenlign;
 import no.nav.ezbrev.domain.to.SammenlignReply;
@@ -17,16 +13,13 @@ import no.nav.ezbrev.pdf.to.Diff;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
 import no.nav.ezbrev.repository.MaskRepository;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
-import javax.inject.Inject;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 
 @Slf4j
@@ -50,42 +43,23 @@ public class SammenlignService {
 		this.dokprodConsumer = dokprodConsumer;
 	}
 
-	public byte[] hentReferanseDokument(Long brevdataId) throws EzbrevTechnicalException, IOException, EzbrevFunctionalException {
-//		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+	public byte[] hentReferanseDokument(Long brevdataId) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		return hentDokumentConsumer.getPdf(brevdataId).getPdf();
 	}
 
 
-	/*public CompareResult pdfSammenlignResult(byte[] originalDokumant, byte[] expectedDokument){
-		try(PDDocument original=PDDocument.load(originalDokumant); PDDocument forventDokument = PDDocument.load(expectedDokument)) {
-			PDDocumentInformation pdDocumentInformation = new PDDocumentInformation();
-			pdDocumentInformation.getTitle()
-			return new PdfComparator(original,forventDokument).compare();
-
-		} catch (IOException e){
-			throw new EzbrevTechnicalException(String.format("Feilet med producksjon av EZBREV dokument med feil={}",e))
-		}
-
-
-	}*/
-
 	public SammenlignReply sammenlign(byte[] dokument,Sammenlign request) throws EzbrevTechnicalException, IOException, EzbrevFunctionalException {
-
-		PDDocument pdDokument= PDDocument.load(dokument);
-
 		GodkjentPdf godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
-//
 		if(godkjentPdf == null){
 			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen", request.getJournalpostId(), request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId().toString()));
 		}
-//
-//        List<byte[]> godkjent = pdfService.pdfToPng(godkjentPdf.getPdf());
 
 		byte[] referanseDokument = hentReferanseDokument(request.getBrevdataId());
-		List<byte[]> referanse = pdfService.pdfToPng(referanseDokument);
-		List<byte[]> ny = pdfService.pdfToPng(dokument);
+		List<byte[]> referanse = Arrays.asList(pdfService.konverterPdfDokumentToImage(referanseDokument));
+		List<byte[]> ny =Arrays.asList(pdfService.konverterPdfDokumentToImage(dokument));
 
-		if (referanse == null) {
+
+		if (referanse.equals(null)) {
 			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
 		}
 
@@ -109,16 +83,9 @@ public class SammenlignService {
 
 	public SammenlignReply sammenlignPercentage(byte[] dokument, Sammenlign request) throws EzbrevTechnicalException, IOException, EzbrevFunctionalException {
 
-//        List<byte[]> godkjent = hentDokumentConsumer.getPng(request.getBrevdataId());
-
 		byte[] brevdataReferanse = hentReferanseDokument(request.getBrevdataId());
 		List<byte[]> ny = pdfService.pdfToPng(dokument);
 		List<byte[]> referanse = pdfService.pdfToPng(brevdataReferanse);
-
-
-//        if(godkjent == null){
-//			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
-//        }
 
 		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
 
@@ -130,8 +97,9 @@ public class SammenlignService {
 			pngSize += pageSize(diff.getPngDiffs().get(i));
 		}
 
+
 		return SammenlignReply.builder()
-				.percentage(100 - diff.getPngErrorCount() * 100.0 / pngSize)
+				.percentage(pngSize!=0?100 - diff.getPngErrorCount() * 100.0 / pngSize: null)
 				.build();
 	}
 

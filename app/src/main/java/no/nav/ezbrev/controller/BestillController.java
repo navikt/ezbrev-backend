@@ -1,7 +1,5 @@
 package no.nav.ezbrev.controller;
 
-import static java.util.stream.Collectors.toSet;
-
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
@@ -16,13 +14,12 @@ import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.JournalPostDokumentInfo;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
+import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.pdf.service.MaskColor;
 import no.nav.ezbrev.pdf.service.PdfService;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.MaskRepository;
-import no.nav.ezbrev.util.ShellUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,10 +32,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+
+import static java.util.stream.Collectors.toSet;
 
 @RestController
 @RequestMapping("rest")
@@ -62,7 +62,7 @@ public class BestillController {
 	}
 
 	@GetMapping(value = "/brev/{env}/{journalpostId}/{dokumentId}")
-	public BestillResponse getBrev(@PathVariable("env") String env, @PathVariable("journalpostId") String journalpostId, @PathVariable("dokumentId") String dokumentId) throws EzbrevTechnicalException, EzbrevFunctionalException {
+	public BestillResponse getBrev(@PathVariable("env") String env, @PathVariable("journalpostId") String journalpostId, @PathVariable("dokumentId") String dokumentId) throws EzbrevFunctionalIoException {
 		log.info(String.format("%s henter brev med journalpostId=%s, dokumentId=%s og env=%s",MDC.get(MDCConstants.CONSUMER_ID),journalpostId,dokumentId,env));
 		return hentDokumentConsumer.getDokument(journalpostId, dokumentId, env);
 	}
@@ -138,12 +138,12 @@ public class BestillController {
 					tempSet.add(mask);
 				}
 			}
-			finalList.add(pdfService.maskPageOpacity(pngList.get(i), tempSet));
+			finalList.add(pdfService.maskPage(pngList.get(i), tempSet, MaskColor.LYS_BLACK));
 		}
 		return finalList;
 	}
 
-	public List<byte[]> pngPages(String env, Long brevdataId) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+	private List<byte[]> pngPages(String env, Long brevdataId) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
 
 		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = " + brevdataId);
@@ -153,7 +153,7 @@ public class BestillController {
 				.rediger(false)
 				.build();
 
-		return pdfService.pdfToPng( bestill(env, bestill).getDocument());
+		return Arrays.asList(pdfService.konverterPdfDokumentToImage( bestill(env, bestill).getDocument()));
 	}
 
 	@ApiOperation(value = "Hent masker", notes = "Dette kallet tar inn brevdataiden og sidenummeret for å finne tilhørende maskerte side.")
@@ -171,7 +171,7 @@ public class BestillController {
 				.filter(m -> Objects.equals(m.getSidenr(), page))
 				.collect(toSet());
 		byte[] fil = pngPages(env, brevdataId).get(page);
-		return pdfService.maskPageOpacity(fil, masks);
+		return pdfService.maskPage(fil, masks,MaskColor.LYS_BLACK);
 	}
 
 }

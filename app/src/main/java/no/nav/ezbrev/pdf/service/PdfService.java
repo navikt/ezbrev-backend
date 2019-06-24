@@ -1,28 +1,25 @@
 package no.nav.ezbrev.pdf.service;
 
 import com.google.common.collect.Lists;
-import com.typesafe.config.ConfigException;
-import de.redsix.pdfcompare.CompareResult;
-import de.redsix.pdfcompare.PdfComparator;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.objects.Mask;
+import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
-import no.nav.ezbrev.pdf.*;
 import no.nav.ezbrev.pdf.converter.GhostScript;
 import no.nav.ezbrev.pdf.pngdiff.ImageMagick;
 import no.nav.ezbrev.pdf.textdiff.TextComparer;
 import no.nav.ezbrev.pdf.to.Diff;
 import no.nav.ezbrev.util.ShellUtils;
+import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+import org.apache.pdfbox.rendering.PDFRenderer;
 import org.springframework.stereotype.Component;
-//import no.nav.brevogarkiv.ezbrev.domain.object.Mask;
-//import no.nav.brevogarkiv.ezbrev.service.pdf.pngdiff.ImageMagick;
-//import no.nav.brevogarkiv.ezbrev.service.pdf.textdiff.TextComparer;
-//import no.nav.brevogarkiv.ezbrev.service.pdf.to.Diff;
 
 import javax.imageio.ImageIO;
-import javax.inject.Inject;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -36,6 +33,7 @@ import java.util.Set;
 
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
+
 
 /**
  * @author Andreas Skomedal, Visma Consulting.
@@ -62,14 +60,49 @@ public class PdfService {
 	}
 
 
+	public byte[] konverterPdfDokumentToImage(byte[] pdfDokumentInput) throws IOException {
+		PDDocument originalDocument = pdDocument(pdfDokumentInput);
+		PDFRenderer pdfRenderer = new PDFRenderer(originalDocument);
+		PDDocument kovertertDokument = new PDDocument();
 
+		for (int sideTall = 0; sideTall < originalDocument.getNumberOfPages(); sideTall++) {
 
-	public List<byte[]> pdfToPng(byte[] input) throws IOException {
+			Double renderScale = 4D;
+			Double sideScale = 1 / renderScale;
+			BufferedImage bufferedImage = pdfRenderer.renderImageWithDPI(sideTall, renderScale.floatValue());
+			PDImageXObject pdImageXObject = LosslessFactory.createFromImage(originalDocument, bufferedImage);
+			Double heightScaled = pdImageXObject.getHeight() * sideScale;
+			Double widthScaled = pdImageXObject.getWidth() * sideScale;
 
-		int numberOfPages = PDDocument.load(input).getNumberOfPages();
+			PDPage originalPage = originalDocument.getPage(sideTall);
+			originalPage.getCOSObject().removeItem(COSName.CONTENTS);
+			kovertertDokument.addPage(originalPage);
 
-		return ghostScript.pdfToPng(input, PdfConstants.QUALITY, 1, numberOfPages);
+			try (PDPageContentStream contentStream = new PDPageContentStream(kovertertDokument, originalPage, PDPageContentStream.AppendMode.OVERWRITE, false, false)) {
+				contentStream.drawImage(pdImageXObject, originalPage.getMediaBox().getLowerLeftX(), originalPage.getMediaBox().getLowerLeftY(), widthScaled.floatValue(), heightScaled.floatValue());
+			}
+
+		}
+
+		ByteArrayOutputStream dokumentByteStream = new ByteArrayOutputStream();
+		kovertertDokument.save(dokumentByteStream);
+		originalDocument.close();
+		kovertertDokument.close();
+
+		return dokumentByteStream.toByteArray();
 	}
+
+
+	public PDDocument pdDocument(byte[] dokumentInput) throws IOException {
+
+		try (PDDocument document = PDDocument.load(dokumentInput)) {
+			return document;
+		} catch (EzbrevFunctionalIoException e) {
+			log.info(String.format("Fant ingen godkjent pdf dokument, feilmelding={}", e.getMessage()));
+			throw new EzbrevFunctionalIoException(String.format("Fant ingen godkjent pdf dokument, feilmelding={}", e.getMessage()), e.getHttpStatus());
+		}
+	}
+
 
 	public Diff comparePngs(List<byte[]> original, List<byte[]> compareTo, Set<Mask> masks) throws EzbrevTechnicalException {
 		try {
@@ -143,7 +176,7 @@ public class PdfService {
 			List<Mask> pageCensors = censors.stream().filter(cs -> cs.getSidenr() == (finalI)).collect(toList());
 			byte[] page = inPages.get(i);
 			if (!pageCensors.isEmpty()) {
-				byte[] censored = maskPage(page, pageCensors);
+				byte[] censored = maskPage(page, pageCensors, MaskColor.YELLOW);
 				processedPages.add(censored);
 			} else {
 				processedPages.add(page);
@@ -152,24 +185,19 @@ public class PdfService {
 		return processedPages;
 	}
 
-	public byte[] maskPage(byte[] page, Collection<Mask> censors) throws IOException {
+	public byte[] maskPage(byte[] page, Collection<Mask> censors, MaskColor maskColor) throws IOException {
 		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
 		Graphics2D g = imagePage.createGraphics();
-		g.setColor(Color.YELLOW);
-		try {
-			censors.forEach(section -> g.fillRect(section.getXStart(), section.getYStart(), section.getWidth(), section.getHeight()));
-		} finally {
-			g.dispose();
-		}
-		ByteArrayOutputStream output = new ByteArrayOutputStream();
-		ImageIO.write(imagePage, PNG, output);
-		return output.toByteArray();
-	}
 
-	public byte[] maskPageOpacity(byte[] page, Collection<Mask> censors) throws IOException {
-		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
-		Graphics2D g = imagePage.createGraphics();
-		g.setColor(new Color(255, 20, 147, 127));
+		switch (maskColor) {
+			case YELLOW:
+				g.setColor(Color.YELLOW);
+				break;
+			case LYS_BLACK:
+				g.setColor(new Color(255, 20, 147, 127));
+				break;
+		}
+
 		try {
 			censors.forEach(section -> g.fillRect(section.getXStart(), section.getYStart(), section.getWidth(), section.getHeight()));
 		} finally {

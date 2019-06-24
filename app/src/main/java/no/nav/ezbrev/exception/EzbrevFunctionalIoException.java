@@ -1,7 +1,6 @@
 package no.nav.ezbrev.exception;
 
 import lombok.Getter;
-import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
@@ -11,7 +10,7 @@ import java.io.IOException;
 @Getter
 public class EzbrevFunctionalIoException extends IOException {
 
-	private String shortDescription = this.getClass().getSimpleName();
+	private  String shortDescription = this.getClass().getSimpleName();
 	private HttpStatus httpStatus = HttpStatus.OK;
 
 	public EzbrevFunctionalIoException(String message, Throwable cause ,String shortDescription, HttpStatus httpStatus) {
@@ -24,6 +23,11 @@ public class EzbrevFunctionalIoException extends IOException {
 		super(message, cause);
 		this.shortDescription = shortDescription;
 		this.httpStatus = httpStatus;
+	}
+
+	public EzbrevFunctionalIoException(String message, Throwable cause) {
+		super(message, cause);
+
 	}
 
 	public EzbrevFunctionalIoException(String message,  HttpStatus httpStatus) {

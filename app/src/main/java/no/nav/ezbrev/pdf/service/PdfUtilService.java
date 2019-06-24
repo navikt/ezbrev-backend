@@ -1,6 +1,8 @@
 package no.nav.ezbrev.pdf.service;
 
+import com.typesafe.config.ConfigException;
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.springframework.stereotype.Component;
@@ -27,7 +29,7 @@ public class PdfUtilService {
 	 * @param pdf the pdf to count pages
 	 * @return number of pages
 	 */
-	public int getNumberOfPages(byte[] pdf) {
+	public int getNumberOfPages(byte[] pdf) throws IOException {
 		try {
 			return getNumberOfPagesManually(pdf);
 		} catch (IllegalArgumentException e) {
@@ -37,18 +39,17 @@ public class PdfUtilService {
 	}
 
 
-
 	/**
 	 * Use pdfbox to find pagecount, is very slow
 	 *
 	 * @param pdf the pdf to count pages
 	 * @return number of pages
 	 */
-	int getNumberOfPagesPdfBox(byte[] pdf) {
+	private int getNumberOfPagesPdfBox(byte[] pdf) throws IOException {
 		try (PDDocument document = PDDocument.load(new ByteArrayInputStream(pdf))) {
 			return document.getNumberOfPages();
-		} catch (IOException e) {
-			throw new RuntimeException(e);
+		} catch (EzbrevFunctionalIoException e) {
+			throw new EzbrevFunctionalIoException(String.format("Fant ingen pd brevdata med feilmelding:%s",e.getMessage()),e.getCause());
 		}
 	}
 
@@ -59,7 +60,7 @@ public class PdfUtilService {
 	 * @param pdf the pdf to count pages
 	 * @return number of pages
 	 */
-	int getNumberOfPagesManually(byte[] pdf) {
+	private int getNumberOfPagesManually(byte[] pdf) {
 		try {
 			return doGetNumberOfPagesManually(pdf);
 		} catch (Exception e) {

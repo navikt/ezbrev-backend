@@ -12,7 +12,7 @@ import no.nav.ezbrev.domain.objects.Dokumentvariant;
 import no.nav.ezbrev.domain.objects.FilInfo;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.GodkjentPdf;
-import no.nav.ezbrev.exception.EzbrevFunctionalException;
+import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
@@ -29,7 +29,6 @@ import org.apache.cxf.ws.addressing.WSAddressingFeature;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
-import javax.inject.Inject;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
@@ -41,30 +40,27 @@ import static java.util.stream.Collectors.toList;
 @Component
 public class HentDokumentConsumer {
 
-	//private String ENDPOINTURL = "https://wasapp-TEMPLATE_ENV.adeo.no/joark/Journal/v2";
-	private String ENDPOINTURL = "https://dokarkiv-TEMPLATE_ENV.nais.preprod.local/services/journal/v3";
-	@Inject
-	private BrevdataRepository brevdataRepository;
-	@Inject
-	private DokumentVariantRepository dokumentVariantRepository;
-	@Inject
-	private FilinfoRepository filinfoRepository;
-	@Inject
-	private DokumentproduksjonInfoV1Timeouts timeouts;
-	@Inject
-	private NavAppCertAlias navAppCertAlias;
+	private static final String ENDPOINTURL = "https://dokarkiv-TEMPLATE_ENV.nais.preprod.local/services/journal/v3";
 
-	@Inject
-	private ServiceuserAlias serviceuserAlias;
-	@Inject
-	private STSConfig stsConfig;
+	private final BrevdataRepository brevdataRepository;
+	private final DokumentVariantRepository dokumentVariantRepository;
+	private final FilinfoRepository filinfoRepository;
+	private final DokumentproduksjonInfoV1Timeouts timeouts;
+	private final NavAppCertAlias navAppCertAlias;
+	private final ServiceuserAlias serviceuserAlias;
+	private final STSConfig stsConfig;
 
-
-	public HentDokumentConsumer() {
-
+	public HentDokumentConsumer(BrevdataRepository brevdataRepository, DokumentVariantRepository dokumentVariantRepository, FilinfoRepository filinfoRepository, DokumentproduksjonInfoV1Timeouts timeouts, NavAppCertAlias navAppCertAlias, ServiceuserAlias serviceuserAlias, STSConfig stsConfig) {
+		this.brevdataRepository = brevdataRepository;
+		this.dokumentVariantRepository = dokumentVariantRepository;
+		this.filinfoRepository = filinfoRepository;
+		this.timeouts = timeouts;
+		this.navAppCertAlias = navAppCertAlias;
+		this.serviceuserAlias = serviceuserAlias;
+		this.stsConfig = stsConfig;
 	}
 
-	public BestillResponse getDokument(String journalpostId, String dokumentId, String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
+	public BestillResponse getDokument(String journalpostId, String dokumentId, String env) throws EzbrevFunctionalIoException {
 
 
 		JournalV3 journalV3 = getJournalV3(env);
@@ -82,12 +78,12 @@ public class HentDokumentConsumer {
 		} catch (HentDokumentDokumentIkkeFunnet | HentDokumentJournalpostIkkeFunnet err) {
 
 			log.warn(String.format("Kunn ikke hente dokument med journalpostId=%s,dokumentId=%s og feilmelding=%s", journalpostId, dokumentId, err.getMessage()));
-			throw new EzbrevFunctionalException(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at " +
+			throw new EzbrevFunctionalIoException(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at " +
 					"brevet ikke er godkjent for redigering", journalpostId, dokumentId),
 					err, "Dokument ikke funnet", HttpStatus.BAD_REQUEST);
 		} catch (HentDokumentSikkerhetsbegrensning err) {
-			log.warn(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s.", journalpostId, dokumentId, err.getMessage()));
-			throw new EzbrevFunctionalException(String.format("Kunne ikke hente dokumenter med journalId=%s og dokumentId=%s " +
+			log.warn(String.format("Fant ikke dokumentet med journalId=%s, dokumentId=%s og feilmelding=%s", journalpostId, dokumentId, err.getMessage()));
+			throw new EzbrevFunctionalIoException(String.format("Kunne ikke hente dokumenter med journalId=%s og dokumentId=%s " +
 					"på grunn av sikkerhetsbegrensning", journalpostId, dokumentId), err, "Dokument kan ikke hentes", HttpStatus.FORBIDDEN);
 		}
 		return BestillResponse.builder()
