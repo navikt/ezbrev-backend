@@ -60,17 +60,22 @@ public class DokprodConsumer {
 	private static final String LANDKODE = "NO";
 	private static final String POSTNUMMER = "0123";
 
-	@Inject
-	private DokprodV3Client dokprodV3Client;
-	@Inject
-	private MetawriteConsumer metawriteConsumer;
-	@Inject
-	private DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
-	@Inject
-	private HentDokumentClient hentConsumerUtil;
 
-	public DokprodConsumer() throws UnsupportedOperationException {
+	private final DokprodV3Client dokprodV3Client;
+	private final MetawriteConsumer metawriteConsumer;
+	private final DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
+	private final HentDokumentClient hentConsumerUtil;
+
+	public DokprodConsumer(DokprodV3Client dokprodV3Client, MetawriteConsumer metawriteConsumer,
+						   DokumentkatalogAdminRestConsumer dokumentkatalogAdmin, HentDokumentClient hentConsumerUtil) {
+		this.dokprodV3Client = dokprodV3Client;
+		this.metawriteConsumer = metawriteConsumer;
+		this.dokumentkatalogAdmin = dokumentkatalogAdmin;
+		this.hentConsumerUtil = hentConsumerUtil;
 	}
+
+	/*public DokprodConsumer() throws UnsupportedOperationException {
+	}*/
 
 	public BestillResponse bestill(String env, Bestill bestill) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
 		if (bestill.isRediger()) {
