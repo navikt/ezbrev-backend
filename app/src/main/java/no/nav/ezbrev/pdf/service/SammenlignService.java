@@ -2,7 +2,6 @@ package no.nav.ezbrev.pdf.service;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
-import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.to.GodkjentPdf;
 import no.nav.ezbrev.domain.to.Sammenlign;
@@ -11,7 +10,6 @@ import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.pdf.to.Diff;
 import no.nav.ezbrev.repository.BrevdataRepository;
-import no.nav.ezbrev.repository.FilinfoRepository;
 import no.nav.ezbrev.repository.MaskRepository;
 import org.springframework.stereotype.Component;
 
@@ -19,7 +17,6 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
 
 @Slf4j
@@ -31,35 +28,31 @@ public class SammenlignService {
 	private final HentDokumentConsumer hentDokumentConsumer;
 	private final BrevdataRepository brevdataRepository;
 	private final MaskRepository maskRepository;
-	private final FilinfoRepository filinfoRepository;
-	private final DokprodConsumer dokprodConsumer;
 
-	public SammenlignService(PdfService pdfService, HentDokumentConsumer hentDokumentConsumer, BrevdataRepository brevdataRepository, MaskRepository maskRepository, FilinfoRepository filinfoRepository, DokprodConsumer dokprodConsumer) {
+	public SammenlignService(PdfService pdfService, HentDokumentConsumer hentDokumentConsumer, BrevdataRepository brevdataRepository, MaskRepository maskRepository) {
 		this.pdfService = pdfService;
 		this.hentDokumentConsumer = hentDokumentConsumer;
 		this.brevdataRepository = brevdataRepository;
 		this.maskRepository = maskRepository;
-		this.filinfoRepository = filinfoRepository;
-		this.dokprodConsumer = dokprodConsumer;
 	}
 
-	public byte[] hentReferanseDokument(Long brevdataId) throws EzbrevTechnicalException, EzbrevFunctionalException {
+	private byte[] hentReferanseDokument(Long brevdataId) throws EzbrevTechnicalException {
 		return hentDokumentConsumer.getPdf(brevdataId).getPdf();
 	}
 
 
-	public SammenlignReply sammenlign(byte[] dokument,Sammenlign request) throws EzbrevTechnicalException, IOException, EzbrevFunctionalException {
+	public SammenlignReply sammenlign(byte[] dokument,Sammenlign request) throws EzbrevTechnicalException, IOException{
+
 		GodkjentPdf godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
 		if(godkjentPdf == null){
 			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen", request.getJournalpostId(), request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId().toString()));
 		}
 
 		byte[] referanseDokument = hentReferanseDokument(request.getBrevdataId());
-		List<byte[]> referanse = Arrays.asList(pdfService.konverterPdfDokumentToImage(referanseDokument));
-		List<byte[]> ny =Arrays.asList(pdfService.konverterPdfDokumentToImage(dokument));
+		List<byte[]> referanse = pdfService.pdfToPng(referanseDokument);
+		List<byte[]> ny = pdfService.pdfToPng(dokument);
 
-
-		if (referanse.equals(null)) {
+		if (referanse == null) {
 			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
 		}
 
@@ -81,7 +74,7 @@ public class SammenlignService {
 				.build();
 	}
 
-	public SammenlignReply sammenlignPercentage(byte[] dokument, Sammenlign request) throws EzbrevTechnicalException, IOException, EzbrevFunctionalException {
+	public SammenlignReply sammenlignPercentage(byte[] dokument, Sammenlign request) throws EzbrevTechnicalException, IOException{
 
 		byte[] brevdataReferanse = hentReferanseDokument(request.getBrevdataId());
 		List<byte[]> ny = pdfService.pdfToPng(dokument);
@@ -99,7 +92,7 @@ public class SammenlignService {
 
 
 		return SammenlignReply.builder()
-				.percentage(pngSize!=0?100 - diff.getPngErrorCount() * 100.0 / pngSize: null)
+				.percentage(pngSize!=0?100 - diff.getPngErrorCount() * 100.0 / pngSize: 100)
 				.build();
 	}
 

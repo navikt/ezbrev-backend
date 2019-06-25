@@ -73,7 +73,7 @@ public class HentDokumentConsumer {
 		request.setVariantformat(variantFormater);
 		HentDokumentResponse response;
 		try {
-			response = journalV3.hentDokument(request);
+				response = journalV3.hentDokument(request);
 
 		} catch (HentDokumentDokumentIkkeFunnet | HentDokumentJournalpostIkkeFunnet err) {
 
@@ -86,11 +86,14 @@ public class HentDokumentConsumer {
 			throw new EzbrevFunctionalIoException(String.format("Kunne ikke hente dokumenter med journalId=%s og dokumentId=%s " +
 					"på grunn av sikkerhetsbegrensning", journalpostId, dokumentId), err, "Dokument kan ikke hentes", HttpStatus.FORBIDDEN);
 		}
+
 		return BestillResponse.builder()
 				.dokumentInfoId(dokumentId)
 				.journalpostId(journalpostId)
 				.document(response.getDokument())
 				.build();
+
+
 	}
 
 

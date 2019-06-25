@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Brevpakke;
@@ -18,6 +19,7 @@ import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentmalRepository;
+import org.slf4j.MDC;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +32,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -42,14 +43,17 @@ import java.util.UUID;
 @CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class XMLController {
 
-	@Inject
-	private BrevdataRepository brevdataRepository;
-	@Inject
-	private DokumentmalRepository dokumentmalRepository;
-	@Inject
-	private BrevpakkeRepository brevpakkeRepository;
-	@Inject
-	private DokprodConsumer dokprodConsumer;
+	private final BrevdataRepository brevdataRepository;
+	private final DokumentmalRepository dokumentmalRepository;
+	private final BrevpakkeRepository brevpakkeRepository;
+	private final DokprodConsumer dokprodConsumer;
+
+	public XMLController(BrevdataRepository brevdataRepository, DokumentmalRepository dokumentmalRepository, BrevpakkeRepository brevpakkeRepository, DokprodConsumer dokprodConsumer) {
+		this.brevdataRepository = brevdataRepository;
+		this.dokumentmalRepository = dokumentmalRepository;
+		this.brevpakkeRepository = brevpakkeRepository;
+		this.dokprodConsumer = dokprodConsumer;
+	}
 
 	@ApiOperation(value = "Brevdata", notes = "Dette kallet tar inn brevdataiden for å finne tilhørende png-sider.")
 	@ApiResponses(value = {
@@ -68,17 +72,17 @@ public class XMLController {
 
 	@PostMapping(value = "/{brevpakke}/getBrevdatasByDokumentmalIds")
 	public @ResponseBody
-	ArrayList<Brevdata> getBrevdatasByDokumentmals(@PathVariable("brevpakke") String brevpakkeNavn,
+	List<Brevdata> getBrevdatasByDokumentmals(@PathVariable("brevpakke") String brevpakkeNavn,
 												   @RequestBody Brevmals brevmals) throws EzbrevFunctionalException {
 		EzbrevAssert.notEmpty(brevmals.getBrevmalIds(), "Ingen dokumentmaler ble sendt");
 		List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
 		brevmals.getBrevmalIds().forEach(brevmal -> dokumentmaler.addAll(getDokumentmalsByBrevpakkelist(brevmal, brevpakker)));
 		ArrayList<Brevdata> brevdata = new ArrayList<>();
-		dokumentmaler.stream().forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
-		brevdata.forEach(x -> {
-			x.setXmlInnhold(null);
-		});
+		dokumentmaler.forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
+
+
+		brevdata.forEach(x -> x.setXmlInnhold(null));
 		return brevdata;
 	}
 
@@ -89,16 +93,14 @@ public class XMLController {
 		List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
 		List<Dokumentmal> dokumentmaler = getDokumentmalsByBrevpakkelist(mal, brevpakker);
 		List<Brevdata> brevdata = new ArrayList<>();
-		dokumentmaler.stream().forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
-		brevdata.forEach(x -> {
-			x.setXmlInnhold(null);
-		});
+		dokumentmaler.forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
+		brevdata.forEach(x -> x.setXmlInnhold(null));
 		return brevdata;
 	}
 
 	private List<Dokumentmal> getDokumentmalsByBrevpakkelist(@PathVariable("mal") String mal, List<Brevpakke> brevpakker) {
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
-		brevpakker.stream().forEach(brevpakke -> {
+		brevpakker.forEach(brevpakke -> {
 			Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumenttypeIdAndBrevpakke(mal, brevpakke);
 			if (dokumentmal != null) {
 				dokumentmaler.add(dokumentmal);
@@ -148,9 +150,10 @@ public class XMLController {
 					.getBrevpakkeId()));
 			return response;
 		} catch (Exception e) {
-			log.warn(String.format("Det oppstod en feil under forsøk på å lagre til databasen. Feilmelding: %s", e.getMessage()), e);
+			log.warn(String.format("%s oppstod en feil under forsøk på å lagre til databasen med brevpakkenavn=%s,title=%s og Feilmelding: %s", MDC.get(MDCConstants.CALL_ID),
+					lagreNyBrevdataFormat.brevpakkenavn,lagreNyBrevdataFormat.getTittel() ,e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("Det oppstod en feil under forsøk på å lagre til databasen. Se Kibana for mer informasjon. Feilmelding: %s", e
-					.getMessage()), e);
+					.getMessage()));
 		}
 	}
 
@@ -189,33 +192,27 @@ public class XMLController {
 	}
 
 	private Brevdata createAndSaveNewBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat, Dokumentmal dokumentmal) {
-		Brevdata brevdata = new Brevdata();
-		brevdata.setBeskrivelse(lagreNyBrevdataFormat.getBeskrivelse());
-		brevdata.setXmlInnhold(lagreNyBrevdataFormat.getXml());
-		brevdata.setLogiskId("Ikke i bruk");
-		brevdata.setDokumentmal(dokumentmal);
-		brevdataRepository.save(brevdata);
-		return brevdata;
+
+		return brevdataRepository.save(Brevdata.builder()
+				.beskrivelse(lagreNyBrevdataFormat.getBeskrivelse())
+				.xmlInnhold(lagreNyBrevdataFormat.getXml())
+				.dokumentmal(dokumentmal)
+				.build());
 	}
 
 	private Dokumentmal createAndSaveNewDokumentmal(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat, Brevpakke brevpakke) {
-		Dokumentmal dokumentmal = new Dokumentmal();
-		dokumentmal.setDokumenttypeId(lagreNyBrevdataFormat.getDokumentmal());
-		dokumentmal.setTittel(lagreNyBrevdataFormat.getTittel());
-		dokumentmal.setRedigerbar(lagreNyBrevdataFormat.isRedigerbar());
-		dokumentmal.setBrevpakke(brevpakke);
-		dokumentmal.setMalId(UUID.randomUUID().toString()); //This have to be unique
-		return dokumentmalRepository.save(dokumentmal);
+
+		return dokumentmalRepository.save(Dokumentmal.builder()
+				.dokumenttypeId(lagreNyBrevdataFormat.getDokumentmal())
+				.tittel(lagreNyBrevdataFormat.tittel)
+				.redigerbar(lagreNyBrevdataFormat.isRedigerbar())
+				.brevpakke(brevpakke)
+				.malId(UUID.randomUUID().toString())
+				.build());
 	}
 
 	private Brevpakke createAndSaveNewBrevpakke(String navn) {
-		Brevpakke brevpakke = new Brevpakke();
-		brevpakke.setNavn(navn);
-		brevpakke.setLeveranse("Ikke i bruk");
-		brevpakke.setBrevpakkeVersjon("Ikke i bruk");
-		brevpakke.setBrevpakkeSorterbarVersjon("Ikke i bruk");
-		brevpakkeRepository.save(brevpakke);
-		return brevpakke;
+		return brevpakkeRepository.save(Brevpakke.builder().navn(navn).build());
 	}
 
 	private void assertLagreNyBrevdataFormatHasNecessaryAttributes(LagreNyBrevdataFormat lagreNyBrevdataFormat) throws EzbrevFunctionalException {

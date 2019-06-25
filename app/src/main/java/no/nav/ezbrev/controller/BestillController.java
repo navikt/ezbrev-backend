@@ -32,7 +32,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -111,9 +110,9 @@ public class BestillController {
 	@PostMapping(value = "/bestill/{env}/{brevdataId}")
 	public BestillResponse bestillBrevdata(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId, @RequestBody Bestill bestill) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
 		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-		EzbrevAssert.hasText(bestill.getBrevmal(), String.format("Mangler brevmal med journalpostId={} og brevdataId=%s.",bestill.getJournalpostId(),brevdataId));
+		EzbrevAssert.hasText(bestill.getBrevmal(), String.format("Mangler brevmal med journalpostId=%s og brevdataId=%s.",bestill.getJournalpostId(),brevdataId));
 		EzbrevAssert.notNull(brevdata, String.format("Fant ikke brevdata med gitt brevdataId=%s.",brevdataId));
-		log.info(String.format("%s bestilt brev med brevddataId=%s", MDC.get(MDCConstants.CONSUMER_ID),brevdataId));
+		log.info(String.format("%s bestilt brev med env=%s og brevddataId=%s", MDC.get(MDCConstants.CONSUMER_ID),env,brevdataId));
 		bestill.setXml(brevdata.getXmlInnhold());
 		return bestill(env, bestill);
 	}
@@ -143,7 +142,7 @@ public class BestillController {
 		return finalList;
 	}
 
-	private List<byte[]> pngPages(String env, Long brevdataId) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+	public List<byte[]> pngPages(String env, Long brevdataId) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
 
 		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = " + brevdataId);
@@ -153,7 +152,7 @@ public class BestillController {
 				.rediger(false)
 				.build();
 
-		return Arrays.asList(pdfService.konverterPdfDokumentToImage( bestill(env, bestill).getDocument()));
+		return pdfService.pdfToPng( bestill(env, bestill).getDocument());
 	}
 
 	@ApiOperation(value = "Hent masker", notes = "Dette kallet tar inn brevdataiden og sidenummeret for å finne tilhørende maskerte side.")

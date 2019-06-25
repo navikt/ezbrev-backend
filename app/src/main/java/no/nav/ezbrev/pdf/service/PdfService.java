@@ -3,20 +3,13 @@ package no.nav.ezbrev.pdf.service;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.objects.Mask;
-import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.pdf.PdfConstants;
 import no.nav.ezbrev.pdf.converter.GhostScript;
 import no.nav.ezbrev.pdf.pngdiff.ImageMagick;
 import no.nav.ezbrev.pdf.textdiff.TextComparer;
 import no.nav.ezbrev.pdf.to.Diff;
 import no.nav.ezbrev.util.ShellUtils;
-import org.apache.pdfbox.cos.COSName;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.PDPage;
-import org.apache.pdfbox.pdmodel.PDPageContentStream;
-import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
-import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
-import org.apache.pdfbox.rendering.PDFRenderer;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
@@ -60,47 +53,9 @@ public class PdfService {
 	}
 
 
-	public byte[] konverterPdfDokumentToImage(byte[] pdfDokumentInput) throws IOException {
-		PDDocument originalDocument = pdDocument(pdfDokumentInput);
-		PDFRenderer pdfRenderer = new PDFRenderer(originalDocument);
-		PDDocument kovertertDokument = new PDDocument();
-
-		for (int sideTall = 0; sideTall < originalDocument.getNumberOfPages(); sideTall++) {
-
-			Double renderScale = 4D;
-			Double sideScale = 1 / renderScale;
-			BufferedImage bufferedImage = pdfRenderer.renderImageWithDPI(sideTall, renderScale.floatValue());
-			PDImageXObject pdImageXObject = LosslessFactory.createFromImage(originalDocument, bufferedImage);
-			Double heightScaled = pdImageXObject.getHeight() * sideScale;
-			Double widthScaled = pdImageXObject.getWidth() * sideScale;
-
-			PDPage originalPage = originalDocument.getPage(sideTall);
-			originalPage.getCOSObject().removeItem(COSName.CONTENTS);
-			kovertertDokument.addPage(originalPage);
-
-			try (PDPageContentStream contentStream = new PDPageContentStream(kovertertDokument, originalPage, PDPageContentStream.AppendMode.OVERWRITE, false, false)) {
-				contentStream.drawImage(pdImageXObject, originalPage.getMediaBox().getLowerLeftX(), originalPage.getMediaBox().getLowerLeftY(), widthScaled.floatValue(), heightScaled.floatValue());
-			}
-
-		}
-
-		ByteArrayOutputStream dokumentByteStream = new ByteArrayOutputStream();
-		kovertertDokument.save(dokumentByteStream);
-		originalDocument.close();
-		kovertertDokument.close();
-
-		return dokumentByteStream.toByteArray();
-	}
-
-
-	public PDDocument pdDocument(byte[] dokumentInput) throws IOException {
-
-		try (PDDocument document = PDDocument.load(dokumentInput)) {
-			return document;
-		} catch (EzbrevFunctionalIoException e) {
-			log.info(String.format("Fant ingen godkjent pdf dokument, feilmelding={}", e.getMessage()));
-			throw new EzbrevFunctionalIoException(String.format("Fant ingen godkjent pdf dokument, feilmelding={}", e.getMessage()), e.getHttpStatus());
-		}
+	public List<byte[]> pdfToPng(byte[] input) {
+		int numberOfPages = pdfUtilService.getNumberOfPages(input);
+		return ghostScript.pdfToPng(input, PdfConstants.QUALITY, 1, numberOfPages);
 	}
 
 
@@ -142,7 +97,7 @@ public class PdfService {
 
 	}
 
-	void padPages(List<byte[]> pages, int size) throws IOException {
+	public void padPages(List<byte[]> pages, int size) throws IOException {
 		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(pages.get(0)));
 		int width = imagePage.getWidth();
 		int height = imagePage.getHeight();
