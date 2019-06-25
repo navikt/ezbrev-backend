@@ -76,7 +76,7 @@ public class GodkjennController {
         BestillResponse response = hentDokumentConsumer.getDokument(godkjenn.getJournalpostId(),
                 godkjenn.getDokumentInfoId(), godkjenn.getEnv());
         try {
-            List<byte[]> pages = Arrays.asList(pdfService.konverterPdfDokumentToImage(response.getDocument()));
+            List<byte[]> pages = pdfService.pdfToPng(response.getDocument());
             godkjenn.setPngPages(pages);
             godkjenn.setPdf(response.getDocument());
 

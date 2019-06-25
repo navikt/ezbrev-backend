@@ -44,7 +44,8 @@ public class PdfService {
 	private final ShellUtils shell;
 
 
-	public PdfService(ImageMagick imageMagick, GhostScript ghostScript, TextComparer textComparer, PdfUtilService pdfUtilService, ShellUtils shell) {
+	public PdfService(ImageMagick imageMagick, GhostScript ghostScript, TextComparer textComparer,
+					  PdfUtilService pdfUtilService, ShellUtils shell) throws IOException {
 		this.imageMagick = imageMagick;
 		this.ghostScript = ghostScript;
 		this.textComparer = textComparer;
@@ -53,7 +54,7 @@ public class PdfService {
 	}
 
 
-	public List<byte[]> pdfToPng(byte[] input) {
+	public List<byte[]> pdfToPng(byte[] input) throws IOException{
 		int numberOfPages = pdfUtilService.getNumberOfPages(input);
 		return ghostScript.pdfToPng(input, PdfConstants.QUALITY, 1, numberOfPages);
 	}
