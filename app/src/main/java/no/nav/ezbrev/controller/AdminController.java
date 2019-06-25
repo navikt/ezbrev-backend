@@ -1,6 +1,7 @@
 package no.nav.ezbrev.controller;
 
 import io.swagger.annotations.ApiOperation;
+import jdk.nashorn.internal.runtime.options.Option;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.domain.objects.Brevdata;
@@ -40,6 +41,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static java.util.stream.Collectors.groupingBy;
 
@@ -81,6 +83,7 @@ public class AdminController {
             throws EzbrevFunctionalException{
         Long dokumentmalId = getDokumentIdfromDokumenttypeId(dokumenttypeId);
         Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
+
         EzbrevAssert.notNull(dokumentmal, "Finner ikke dokumentmal med dokumenttypeId = " + dokumenttypeId);
         List<Mask> maskList= new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmal));
         return maskList;
@@ -238,14 +241,10 @@ public class AdminController {
     //noe som ikke er unik i Ezbrev databasen. Helst vil en at frontend sender brevdataId eller annet unike id-er.
     private Long getDokumentIdfromDokumenttypeId(String dokumenttypeId){
         List<Long> dokumentmalIdList = dokumentmalRepository.findDokumentmalIdBydokumenttypeId(dokumenttypeId);
-        if(dokumentmalIdList.size() == 1) {
-            return dokumentmalIdList.get(0);
 
-        }
-        else{
-           return dokumentmalRepository.findOpprettetDatoBydokumenttypeId(dokumenttypeId);
 
-        }
+       return dokumentmalIdList.size()==1?dokumentmalIdList.get(0):dokumentmalRepository.findOpprettetDatoBydokumenttypeId(dokumenttypeId);
+
     }
 
     private void assertMaskBrevDataForAttributes(Mask mask) throws EzbrevFunctionalException{

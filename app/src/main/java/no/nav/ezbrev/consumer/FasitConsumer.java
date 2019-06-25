@@ -21,8 +21,12 @@ public class FasitConsumer {
 	private static final Logger LOG = LoggerFactory.getLogger(FasitConsumer.class);
 	public static final String SRV_USER_EZBREV = "srvezbrev";
 
-	@Inject
-	public FasitClient client;
+
+	public final FasitClient client;
+
+	public FasitConsumer(FasitClient client) {
+		this.client = client;
+	}
 
 	public FasitClient.Datasource findDataSourceForEnv(String application, String dataSourceName, String env) {
 		FasitClient.Application dokkat = client.getApplication(env, application);
@@ -117,7 +121,6 @@ public class FasitConsumer {
 
 	private String getMetaforceBaseUrl(String env) {
 		String generalserviceUrl = getMetaforceGeneralserviceUrl(env);
-		// example https://app-u1.adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService
 		return StringUtils.substringBefore(generalserviceUrl, "/metaforce/");
 	}
 

@@ -47,7 +47,7 @@ public abstract class AbstractVersionedClient<T> extends AbstractWebserviceClien
 		} else if (version instanceof DokprodVersion) {
 			return fasitConsumer.getDokprodWebservice(env, (DokprodVersion) version);
 		}
-		throw new IllegalStateException(String.format("no webservice defined for %s %s", version.getClass(), version.toString()));
+		throw new IllegalStateException(String.format("no webservice defined for env:%s,  %s %s", env,version.getClass(), version.toString()));
 	}
 
 	protected abstract WebVersion getVersion();
