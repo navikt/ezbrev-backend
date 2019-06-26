@@ -1,7 +1,6 @@
 package no.nav.ezbrev.controller;
 
 import io.swagger.annotations.ApiOperation;
-import jdk.nashorn.internal.runtime.options.Option;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.domain.objects.Brevdata;
@@ -41,7 +40,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import static java.util.stream.Collectors.groupingBy;
 
@@ -81,12 +79,11 @@ public class AdminController {
     @GetMapping(value = "/dokumentmal/{dokumenttypeId}/masks")
     public @ResponseBody List<Mask> findMasksForDokumentmal(@PathVariable("dokumenttypeId") String dokumenttypeId)
             throws EzbrevFunctionalException{
-        Long dokumentmalId = getDokumentIdfromDokumenttypeId(dokumenttypeId);
-        Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
-
+        MDC.put(MDCConstants.MDC_REQUEST_ID,"findMasksForDokumentmal");
+        Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(getDokumentIdfromDokumenttypeId(dokumenttypeId));
         EzbrevAssert.notNull(dokumentmal, "Finner ikke dokumentmal med dokumenttypeId = " + dokumenttypeId);
-        List<Mask> maskList= new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmal));
-        return maskList;
+        log.info(String.format("%s har mottat kall om å hente masks for dokumentmal med dokumenttypeId=%s",MDC.get(MDCConstants.CALL_ID),dokumenttypeId));
+        return new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmal));
     }
 
     @GetMapping(value = "/brevdata/{brevdataId}/masks")

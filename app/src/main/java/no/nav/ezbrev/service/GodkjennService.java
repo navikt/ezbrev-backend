@@ -7,13 +7,11 @@ import no.nav.ezbrev.domain.objects.Dokumentvariant;
 import no.nav.ezbrev.domain.objects.FilInfo;
 import no.nav.ezbrev.domain.to.Godkjenn;
 import no.nav.ezbrev.repository.BrevdataRepository;
-import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
 import org.slf4j.MDC;
 import org.springframework.util.Assert;
 
-import javax.inject.Inject;
 import javax.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,17 +19,17 @@ import java.util.List;
 @Transactional
 public class GodkjennService {
 
-    @Inject
-    BrevpakkeRepository brevpakkeRepository;
+    private final BrevdataRepository brevdataRepository;
+    private final DokumentVariantRepository dokumentVariantRepository;
+    private final FilinfoRepository filinfoRepository;
 
-    @Inject
-    BrevdataRepository brevdataRepository;
 
-    @Inject
-    DokumentVariantRepository dokumentVariantRepository;
-
-    @Inject
-    FilinfoRepository filinfoRepository;
+    public GodkjennService(BrevdataRepository brevdataRepository, DokumentVariantRepository dokumentVariantRepository,
+                           FilinfoRepository filinfoRepository) {
+        this.brevdataRepository = brevdataRepository;
+        this.dokumentVariantRepository = dokumentVariantRepository;
+        this.filinfoRepository = filinfoRepository;
+    }
 
     public void godkjennBrevdata(Godkjenn godkjenn) {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(godkjenn.getBrevdataId());
@@ -56,8 +54,6 @@ public class GodkjennService {
         dokumentvariant.setBeskrivelse(godkjenn.getBeskrivelse());
         dokumentvariant.setGodkjentDato(LocalDateTime.now());
         dokumentvariant.setGodkjentMiljoe(godkjenn.getEnv());
-        dokumentvariant.setGodkjentMalversjon(" ");
-        dokumentvariant.setErRedigert(false);
         dokumentVariantRepository.save(dokumentvariant);
         return dokumentvariant;
     }

@@ -129,6 +129,7 @@ public class BestillController {
 		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = " + brevdataId);
 		Set<Mask> masks = maskRepository.findAllByDokumentmal(brevdata.getDokumentmal());
+
 		List<byte[]> finalList = new ArrayList<>();
 		for (int i = 0; i < pngList.size(); i++) {
 			Set<Mask> tempSet = new HashSet<>();
