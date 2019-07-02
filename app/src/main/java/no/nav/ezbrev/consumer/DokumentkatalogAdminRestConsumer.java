@@ -34,14 +34,17 @@ public class DokumentkatalogAdminRestConsumer {
 
 	private final Map<String, RestTemplate> restTemplateMap;
 
-	@Inject
-	private FasitConsumer fasitConsumer;
+
+	private final FasitConsumer fasitConsumer;
+
+
 
 	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
 
 	public DokumentkatalogAdminRestConsumer(Map<String, RestTemplate> restTemplateMap,
-											@Value("${dokumenttypeinfov4.url}") String dokumenttypeInfoV4Url) {
+											@Value("${dokumenttypeinfov4.url}") String dokumenttypeInfoV4Url,FasitConsumer fasitConsumer) {
 		this.restTemplateMap = restTemplateMap;
+		this.fasitConsumer=fasitConsumer;
 	}
 
 	/**

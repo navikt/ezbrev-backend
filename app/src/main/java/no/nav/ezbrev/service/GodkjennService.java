@@ -31,7 +31,9 @@ public class GodkjennService {
         this.filinfoRepository = filinfoRepository;
     }
 
-    public void godkjennBrevdata(Godkjenn godkjenn) {
+
+
+	public void godkjennBrevdata(Godkjenn godkjenn) {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(godkjenn.getBrevdataId());
         Assert.notNull(brevdata, "Kan ikke finne brevdata");
 

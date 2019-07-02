@@ -45,7 +45,7 @@ public class PdfService {
 
 
 	public PdfService(ImageMagick imageMagick, GhostScript ghostScript, TextComparer textComparer,
-					  PdfUtilService pdfUtilService, ShellUtils shell) throws IOException {
+					  PdfUtilService pdfUtilService, ShellUtils shell)  {
 		this.imageMagick = imageMagick;
 		this.ghostScript = ghostScript;
 		this.textComparer = textComparer;
@@ -100,11 +100,7 @@ public class PdfService {
 
 	public void padPages(List<byte[]> pages, int size) throws IOException {
 		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(pages.get(0)));
-		int width = imagePage.getWidth();
-		int height = imagePage.getHeight();
-
-		byte[] bytes = createWhitePngPage(width, height);
-
+		byte[] bytes = createWhitePngPage(imagePage.getWidth(), imagePage.getHeight());
 		int oldSize = pages.size();
 		for (int i = 0; i < size - oldSize; i++) {
 			pages.add(Arrays.copyOf(bytes, bytes.length));

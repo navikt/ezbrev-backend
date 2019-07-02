@@ -17,7 +17,6 @@ import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.pdf.service.SammenlignService;
 import no.nav.ezbrev.repository.BrevdataRepository;
-import no.nav.ezbrev.repository.DokumentVariantRepository;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -61,7 +60,7 @@ public class SammenlignController {
         String env = sammenlign.getEnv();
         EzbrevAssert.hasText(env, "Miljø ikke spesifisert.");
         BestillResponse response;
-        log.info("sammenlign");
+        log.info("pdfComparator");
 
         if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
             String xml;
@@ -80,7 +79,7 @@ public class SammenlignController {
             dokumentInfoId = sammenlign.getDokumentInfoId();
             response = hentDokumentConsumer.getDokument(journalpostId, dokumentInfoId, env);
         }
-        return sammenlignService.sammenlign(response.getDocument(), sammenlign);
+        return sammenlignService.pdfComparator(response.getDocument(), sammenlign);
     }
 
     @ApiOperation(value = "Sammenlignprosent", notes = "Dette kallet tar inn en request som spesifiserer hvilket brev som skal sammenlignes med det " +

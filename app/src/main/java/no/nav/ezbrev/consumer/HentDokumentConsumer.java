@@ -5,6 +5,7 @@ import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.config.cxf.CxfTimeoutOutInterceptor;
 import no.nav.ezbrev.config.cxf.DokumentproduksjonInfoV1Timeouts;
+import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.config.sts.STSConfig;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
 import no.nav.ezbrev.domain.objects.Brevdata;
@@ -26,6 +27,7 @@ import no.nav.tjeneste.virksomhet.journal.v3.meldinger.HentDokumentRequest;
 import no.nav.tjeneste.virksomhet.journal.v3.meldinger.HentDokumentResponse;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
 import org.apache.cxf.ws.addressing.WSAddressingFeature;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
@@ -73,7 +75,10 @@ public class HentDokumentConsumer {
 		request.setVariantformat(variantFormater);
 		HentDokumentResponse response;
 		try {
-				response = journalV3.hentDokument(request);
+			MDC.put(MDCConstants.MDC_REQUEST_ID,"getDokument");
+			log.info(String.format("%s har mottat kall om å hente dokument fra journalV3 med journalpostId=%s, dokumentId=%s og env=%s",
+					MDC.get(MDCConstants.CALL_ID),journalpostId,dokumentId,env));
+			response = journalV3.hentDokument(request);
 
 		} catch (HentDokumentDokumentIkkeFunnet | HentDokumentJournalpostIkkeFunnet err) {
 
@@ -143,6 +148,7 @@ public class HentDokumentConsumer {
 		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
 		List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
+
 		List<byte[]> pdf = filInfos.stream()
 				.filter(f -> f.getFiltypeKode() == FiltypeKode.PDF)
 				.collect(toList())

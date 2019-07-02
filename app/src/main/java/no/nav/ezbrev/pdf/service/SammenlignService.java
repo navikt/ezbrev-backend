@@ -6,7 +6,6 @@ import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.to.GodkjentPdf;
 import no.nav.ezbrev.domain.to.Sammenlign;
 import no.nav.ezbrev.domain.to.SammenlignReply;
-import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.pdf.to.Diff;
 import no.nav.ezbrev.repository.BrevdataRepository;
@@ -41,10 +40,10 @@ public class SammenlignService {
 	}
 
 
-	public SammenlignReply sammenlign(byte[] dokument,Sammenlign request) throws EzbrevTechnicalException, IOException{
+	public SammenlignReply pdfComparator(byte[] dokument, Sammenlign request) throws EzbrevTechnicalException, IOException {
 
 		GodkjentPdf godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
-		if(godkjentPdf == null){
+		if (godkjentPdf == null) {
 			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen", request.getJournalpostId(), request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId().toString()));
 		}
 
@@ -74,7 +73,7 @@ public class SammenlignService {
 				.build();
 	}
 
-	public SammenlignReply sammenlignPercentage(byte[] dokument, Sammenlign request) throws EzbrevTechnicalException, IOException{
+	public SammenlignReply sammenlignPercentage(byte[] dokument, Sammenlign request) throws EzbrevTechnicalException, IOException {
 
 		byte[] brevdataReferanse = hentReferanseDokument(request.getBrevdataId());
 		List<byte[]> ny = pdfService.pdfToPng(dokument);
@@ -90,16 +89,13 @@ public class SammenlignService {
 			pngSize += pageSize(diff.getPngDiffs().get(i));
 		}
 
-
 		return SammenlignReply.builder()
-				.percentage(pngSize!=0?100 - diff.getPngErrorCount() * 100.0 / pngSize: 100)
+				.percentage(pngSize != 0 ? 100 - diff.getPngErrorCount() * 100.0 / pngSize : 100)
 				.build();
 	}
 
 	private int pageSize(byte[] page) throws IOException {
 		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
-		int width = imagePage.getWidth();
-		int height = imagePage.getHeight();
-		return width * height;
+		return imagePage.getHeight() * imagePage.getHeight();
 	}
 }
