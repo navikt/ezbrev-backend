@@ -2,6 +2,9 @@ package no.nav.ezbrev.pdf.service;
 
 import de.redsix.pdfcompare.PdfComparator;
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.consumer.HentDokumentConsumer;
+import no.nav.ezbrev.domain.to.GodkjentPdf;
+import no.nav.ezbrev.domain.to.SammenlignReply;
 import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -29,6 +32,11 @@ import java.io.IOException;
 @Slf4j
 public class PdfDokumentProdusertService {
 
+	private final HentDokumentConsumer hentDokumentConsumer;
+
+	public PdfDokumentProdusertService(HentDokumentConsumer hentDokumentConsumer) {
+		this.hentDokumentConsumer = hentDokumentConsumer;
+	}
 
 	public byte[] konverterPdfDokumentToImage(byte[] pdfDokumentInput) throws IOException {
 		PDDocument originalDocument = pdDocument(pdfDokumentInput);
@@ -121,11 +129,12 @@ public class PdfDokumentProdusertService {
 			return byteArrayBrevOutPut.toByteArray();
 
 		} catch (EzbrevFunctionalIoException e){
-			log.warn("Fant ikke actual ");
+			log.warn(String.format("Fant ikke aktual dokument  med feilmelding=%s",e.getMessage()));
 			throw  new EzbrevFunctionalIoException(String.format("Fant ikke dokument med feilmelding=%s",e.getMessage()),e);
 		}
 
 	}
+
 
 
 }

@@ -55,8 +55,7 @@ public class SammenlignController {
     })
     @PostMapping(value = "/sammenlign")
     public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
-        String journalpostId;
-        String dokumentInfoId;
+
         String env = sammenlign.getEnv();
         EzbrevAssert.hasText(env, "Miljø ikke spesifisert.");
         BestillResponse response;
@@ -75,9 +74,8 @@ public class SammenlignController {
                     .rediger(false)
                     .build());
         } else {
-            journalpostId = sammenlign.getJournalpostId();
-            dokumentInfoId = sammenlign.getDokumentInfoId();
-            response = hentDokumentConsumer.getDokument(journalpostId, dokumentInfoId, env);
+
+            response = hentDokumentConsumer.getDokument(sammenlign.getJournalpostId(),sammenlign.getDokumentInfoId(), env);
         }
         return sammenlignService.pdfComparator(response.getDocument(), sammenlign);
     }

@@ -40,6 +40,8 @@ public class SammenlignService {
 	}
 
 
+
+
 	public SammenlignReply pdfComparator(byte[] dokument, Sammenlign request) throws EzbrevTechnicalException, IOException {
 
 		GodkjentPdf godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());

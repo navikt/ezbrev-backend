@@ -25,7 +25,6 @@ public class RestTemplateConfig {
 	@Bean
 	public RestTemplate restTemplate_q(RestTemplateBuilder restTemplateBuilder, final ServiceuserAlias serviceuserAlias) {
 		return restTemplateBuilder
-//				.requestFactory(new HttpComponentsClientHttpRequestFactory())
 				.interceptors(new CallIdInterceptor())
 				.setReadTimeout(DURATION)
 				.setConnectTimeout(DURATION)
@@ -36,7 +35,6 @@ public class RestTemplateConfig {
 	@Bean
 	public RestTemplate restTemplate_t(RestTemplateBuilder restTemplateBuilder, final ServiceuserTAlias serviceuserTAlias) {
 		return restTemplateBuilder
-//				.requestFactory(new HttpComponentsClientHttpRequestFactory())
 				.interceptors(new CallIdInterceptor())
 				.setReadTimeout(DURATION)
 				.setConnectTimeout(DURATION)

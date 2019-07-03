@@ -6,6 +6,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 
 import java.io.IOException;
 
+/**
+ * @author Tsigab Angosom Gebremedhin, NAV.
+ */
+
+
 @ResponseStatus(value = HttpStatus.BAD_REQUEST)
 @Getter
 public class EzbrevFunctionalIoException extends IOException {
