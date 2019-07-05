@@ -15,6 +15,7 @@ import no.nav.ezbrev.domain.to.SammenlignReply;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.metrics.Monitor;
 import no.nav.ezbrev.pdf.service.SammenlignService;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import org.springframework.http.MediaType;
@@ -54,6 +55,7 @@ public class SammenlignController {
             @ApiResponse(code = 500, message = "Teknisk feil")
     })
     @PostMapping(value = "/sammenlign")
+	@Monitor(value = "ezbrev_request",extraTags = {"process_code","sammenlign"},percentiles = {0.5,0.95})
     public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
 
         String env = sammenlign.getEnv();
@@ -88,6 +90,7 @@ public class SammenlignController {
             @ApiResponse(code = 500, message = "Teknisk feil")
     })
     @PostMapping(value = "/sammenlignprosent/{env}")
+	@Monitor(value = "ezbrev_request",extraTags = {"process_code","sammenlignPercentage"},percentiles = {0.5,0.95})
     public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
         Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
         EzbrevAssert.notNull(sammenlign.getBrevmal(), "Brevmal må spesifiseres.");

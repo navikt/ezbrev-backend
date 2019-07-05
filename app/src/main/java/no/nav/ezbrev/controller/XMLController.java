@@ -203,7 +203,6 @@ public class XMLController {
 	private Dokumentmal createAndSaveNewDokumentmal(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat, Brevpakke brevpakke) {
 
 		return dokumentmalRepository.save(Dokumentmal.builder()
-				.dokumenttypeId(lagreNyBrevdataFormat.getDokumentmal())
 				.tittel(lagreNyBrevdataFormat.tittel)
 				.redigerbar(lagreNyBrevdataFormat.isRedigerbar())
 				.brevpakke(brevpakke)

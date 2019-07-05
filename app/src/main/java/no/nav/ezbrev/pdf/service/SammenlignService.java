@@ -39,7 +39,7 @@ public class SammenlignService {
 		return hentDokumentConsumer.getPdf(brevdataId).getPdf();
 	}
 
-
+	
 
 
 	public SammenlignReply pdfComparator(byte[] dokument, Sammenlign request) throws EzbrevTechnicalException, IOException {

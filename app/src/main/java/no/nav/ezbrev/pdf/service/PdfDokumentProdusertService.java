@@ -4,8 +4,10 @@ import de.redsix.pdfcompare.PdfComparator;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.domain.to.GodkjentPdf;
+import no.nav.ezbrev.domain.to.Sammenlign;
 import no.nav.ezbrev.domain.to.SammenlignReply;
 import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
+import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -27,6 +29,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.Optional;
 
 @Component
 @Slf4j
@@ -86,32 +89,6 @@ public class PdfDokumentProdusertService {
 
 
 
-	private void addXMPDataToPdf(PDDocument pdDocumentBilde) throws IOException{
-
-		XMPMetadata xmp = XMPMetadata.createXMPMetadata();
-
-		try{
-			DublinCoreSchema dublinCoreSchema =xmp.createAndAddDublinCoreSchema();
-			dublinCoreSchema.setTitle("ezbrev");
-
-			PDFAIdentificationSchema identificationSchema = xmp.createAndAddPFAIdentificationSchema();
-			identificationSchema.setPart(1);
-			identificationSchema.setConformance("B");
-
-			XmpSerializer serializer = new XmpSerializer();
-			ByteArrayOutputStream byteArrayOutputStream=new ByteArrayOutputStream();
-			serializer.serialize(xmp,byteArrayOutputStream,true);
-
-			PDMetadata pdMetadata = new PDMetadata(pdDocumentBilde);
-			pdMetadata.importXMPMetadata(byteArrayOutputStream.toByteArray());
-			pdDocumentBilde.getDocumentCatalog().setMetadata(pdMetadata);
-
-		} catch (BadFieldValueException | TransformerException e){
-			throw  new IllegalArgumentException(e);
-		}
-	}
-
-
 	private byte[] comparePdf(byte[] expectedPdfDokument,byte[] actualPdfDokument) throws IOException {
 
 		ByteArrayOutputStream byteArrayBrevOutPut = new ByteArrayOutputStream();
@@ -135,5 +112,23 @@ public class PdfDokumentProdusertService {
 
 	}
 
+
+	/*public SammenlignReply getPdfComperableDifference(byte[] dokument, Sammenlign request) throws EzbrevFunctionalIoException, EzbrevTechnicalException {
+
+		GodkjentPdf godkjentPdf=hentDokumentConsumer.getPdf(request.getBrevdataId());
+		if(godkjentPdf.equals(null)) {
+			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s,dokuemntInfoId=%s og brevdataId=%s",
+					request.getJournalpostId(),request.getDokumentInfoId(),request.getBrevdataId()));
+		}
+
+		byte[] referenseDokument = hentReferanseDokument(request.getBrevdataId());
+
+		return SammenlignReply.builder().build();
+
+	}
+
+	private byte[] hentReferanseDokument(Long brevdataId) throws EzbrevTechnicalException{
+		return hentDokumentConsumer.getPdf(brevdataId).getPdf();
+	}*/
 
 }

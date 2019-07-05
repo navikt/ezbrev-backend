@@ -21,6 +21,7 @@ import no.nav.ezbrev.pdf.service.PdfService;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.MaskRepository;
 import org.slf4j.MDC;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -149,7 +150,6 @@ public class BestillController {
 		EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = " + brevdataId);
 		Bestill bestill = Bestill.builder()
 				.xml(brevdata.getXmlInnhold())
-				.brevmal(brevdata.getDokumentmal().getDokumenttypeId().replaceAll("\\D+", ""))
 				.rediger(false)
 				.build();
 

@@ -17,17 +17,24 @@ package no.nav.ezbrev.metrics;
 
 import io.micrometer.core.annotation.Incubating;
 import io.micrometer.core.annotation.Timed;
-import io.micrometer.core.instrument.*;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Tag;
+import io.micrometer.core.instrument.Tags;
+import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.lang.NonNullApi;
+import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.config.mdc.MDCConstants;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.slf4j.MDC;
 
 import java.lang.reflect.Method;
 import java.util.function.Function;
 
-import static java.util.Arrays.asList;
+import static no.nav.ezbrev.metrics.MetricUtils.isFunctionalException;
 
 
 /**
@@ -41,6 +48,8 @@ import static java.util.Arrays.asList;
 @Aspect
 @NonNullApi
 @Incubating(since = "1.0.0")
+@Slf4j
+@SuppressWarnings("Duplicates")
 public class DokTimedAspect {
 	private final MeterRegistry registry;
 	private final Function<ProceedingJoinPoint, Iterable<Tag>> tagsBasedOnJoinpoint;
@@ -57,6 +66,55 @@ public class DokTimedAspect {
 		this.tagsBasedOnJoinpoint = tagsBasedOnJoinpoint;
 	}
 
+
+	@Around("execution(@no.nav.ezbrev.metrics.Monitor * *.*(..))")
+	public Object timedMethod(ProceedingJoinPoint pjp) throws Throwable{
+		Method method = ((MethodSignature) pjp.getSignature()).getMethod();
+		Monitor monitor = method.getAnnotation(Monitor.class);
+
+		if(monitor.value().isEmpty()){
+			return pjp.proceed();
+		}
+
+		Timer.Sample sample=Timer.start(registry);
+		try {
+			return pjp.proceed();
+		} catch (Exception e){
+
+			if(monitor.logException()){
+				logException(e);
+			}
+
+			Counter.builder(monitor.value()+ "_exception")
+					.tags("error_type",isFunctionalException(e)?"functional":"technical")
+					.tags("exception_name",e.getClass().getSimpleName())
+					.tags(monitor.extraTags())
+					.tags(tagsBasedOnJoinpoint.apply(pjp))
+					.register(registry)
+					.increment();
+			throw e;
+		} finally {
+			sample.stop(Timer.builder((monitor.value()))
+					.description(monitor.description().isEmpty()?null:monitor.description())
+					.tags(monitor.extraTags())
+					.tags(tagsBasedOnJoinpoint.apply(pjp))
+					.publishPercentileHistogram(monitor.histogram())
+					.publishPercentiles(monitor.percentiles().length==0?null:monitor.percentiles())
+					.register(registry));
+		}
+
+	}
+
+	private void logException(Exception e) {
+		if(isFunctionalException(e) ){
+			log.warn(String.format("%s  %s", MDC.get(MDCConstants.MDC_REQUEST_ID),e.getMessage()));
+		} else {
+			log.error(String.format("%s   %s"),MDC.get(MDCConstants.MDC_REQUEST_ID),e.getMessage());
+		}
+	}
+
+
+/*
 	@Around("execution (@io.micrometer.core.annotation.Timed * *.*(..))")
 	public Object timedMethod(ProceedingJoinPoint pjp) throws Throwable {
 		Method method = ((MethodSignature) pjp.getSignature()).getMethod();
@@ -87,5 +145,5 @@ public class DokTimedAspect {
 					.publishPercentiles(timed.percentiles().length == 0 ? null : timed.percentiles())
 					.register(registry));
 		}
-	}
+	}*/
 }
