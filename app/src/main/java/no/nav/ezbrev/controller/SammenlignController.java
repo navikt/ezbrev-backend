@@ -64,11 +64,8 @@ public class SammenlignController {
         log.info("pdfComparator");
 
         if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
-            String xml;
-            if(sammenlign.getXml() != null)
-                xml = sammenlign.getXml();
-            else
-                xml = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId()).getXmlInnhold();
+
+            String xml = sammenlign.getXml()!=null? sammenlign.getXml():brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId()).getXmlInnhold();
             EzbrevAssert.notNull(xml, "Finner ikke XML.");
             response = dokprodConsumer.bestill(env, Bestill.builder()
                     .xml(xml)

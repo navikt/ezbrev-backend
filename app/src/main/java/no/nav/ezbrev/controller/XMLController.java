@@ -159,14 +159,13 @@ public class XMLController {
 
 	@PostMapping(value = "/updatebrevdata")
 	@Transactional
-	public @ResponseBody
-	Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat)
+	public @ResponseBody Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat)
 			throws EzbrevFunctionalException, EzbrevTechnicalException {
 		EzbrevAssert.notNull(updateBrevdataFormat.getBrevdataId(), "Kan ikke oppdatatere brevdata, må ha brevdataId");
 		EzbrevAssert.hasText(updateBrevdataFormat.getXml(), "Kan ikke oppdatatere brevdata, må ha Xml");
 
 		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(updateBrevdataFormat.getBrevdataId());
-		EzbrevAssert.notNull(brevdata, "Finner ikke eksisterende brevdata med brevdataID = " + updateBrevdataFormat.getBrevdataId());
+		EzbrevAssert.notNull(brevdata, String.format("Finner ikke eksisterende brevdata med brevdataID =%s ",updateBrevdataFormat.getBrevdataId()));
 
 		try {
 			dokprodConsumer.createDomElement(updateBrevdataFormat.getXml());

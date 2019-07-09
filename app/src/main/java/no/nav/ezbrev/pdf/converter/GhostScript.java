@@ -47,6 +47,9 @@ public class GhostScript implements  Pdf2PngConverter {
 		return result;
 	}
 
+
+
+
 	/**
 	 * Convert single pdf page to png
 	 */

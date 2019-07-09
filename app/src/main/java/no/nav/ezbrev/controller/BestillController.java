@@ -17,6 +17,7 @@ import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.pdf.service.MaskColor;
+import no.nav.ezbrev.pdf.service.PdfDokumentProdusertService;
 import no.nav.ezbrev.pdf.service.PdfService;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.MaskRepository;
@@ -51,14 +52,16 @@ public class BestillController {
 	private final DokprodConsumer dokprodConsumer;
 	private final PdfService pdfService;
 	private final MaskRepository maskRepository;
+	private final PdfDokumentProdusertService pdfDokumentService;
 
 	public BestillController(HentDokumentConsumer hentDokumentConsumer, BrevdataRepository brevdataRepository,
-							 DokprodConsumer dokprodConsumer, PdfService pdfService, MaskRepository maskRepository) {
+							 DokprodConsumer dokprodConsumer, PdfService pdfService, MaskRepository maskRepository, PdfDokumentProdusertService pdfDokumentService) {
 		this.hentDokumentConsumer = hentDokumentConsumer;
 		this.brevdataRepository = brevdataRepository;
 		this.dokprodConsumer = dokprodConsumer;
 		this.pdfService = pdfService;
 		this.maskRepository = maskRepository;
+		this.pdfDokumentService = pdfDokumentService;
 	}
 
 	@GetMapping(value = "/brev/{env}/{journalpostId}/{dokumentId}")
@@ -153,7 +156,7 @@ public class BestillController {
 				.rediger(false)
 				.build();
 
-		return pdfService.pdfToPng( bestill(env, bestill).getDocument());
+		return pdfDokumentService.konverterPdfToImage( bestill(env, bestill).getDocument());
 	}
 
 	@ApiOperation(value = "Hent masker", notes = "Dette kallet tar inn brevdataiden og sidenummeret for å finne tilhørende maskerte side.")

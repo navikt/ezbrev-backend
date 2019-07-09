@@ -40,7 +40,6 @@ import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 
-import javax.inject.Inject;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -74,8 +73,6 @@ public class DokprodConsumer {
 		this.hentConsumerUtil = hentConsumerUtil;
 	}
 
-	/*public DokprodConsumer() throws UnsupportedOperationException {
-	}*/
 
 	public BestillResponse bestill(String env, Bestill bestill) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
 		if (bestill.isRediger()) {
@@ -89,7 +86,7 @@ public class DokprodConsumer {
 						.metawriteUri(fixURI(redigerbartDokumentResponse.getMetaforceURI(), env))
 						.build();
 			} else {
-				log.warn("sBrevmalen er ikke redigerbar");
+				log.warn("Brevmalen er ikke redigerbar");
 				throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar", new Exception(), "Kan ikke produsere brev", HttpStatus.FORBIDDEN);
 			}
 		} else {
@@ -157,7 +154,7 @@ public class DokprodConsumer {
 					.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {
 			log.warn("SOAPFaultException ved kall til Dokprod. Feilmelding: {}", e.getMessage(), e);
-			throw new EzbrevTechnicalException(String.format("SoapFaultException ved kall til Dokprod. Feilmelding: %s\n\n Dersom feilmmeldingen lyder: \"Unmarshalling Error: unexpected element (uri:\"\", local:\"utledRegisterInfo\")..\" skyldes dette at en gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. Oppgrader Dokprod eller bytt miljø!", e
+			throw new EzbrevTechnicalException(String.format("SoapFaultException ved kall til Dokprod. Feilmelding: %s  Dersom feilmmeldingen lyder: Unmarshalling Error: unexpected element (uri:\"\", local:\"utledRegisterInfo\")..\" skyldes dette at en gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. Oppgrader Dokprod eller bytt miljø!", e
 					.getMessage()));
 		} catch (Exception e) {
 			log.warn("Dokprod feilet.", e);
@@ -177,7 +174,7 @@ public class DokprodConsumer {
 		}
 		try {
 
-			log.info(String.format("%s producert redigerbart dokument fra env:%s med request={}", MDC.get(MDCConstants.CALL_ID),env,request));
+			log.info(String.format("%s producert redigerbart dokument fra env:%s med request={%s}", MDC.get(MDCConstants.CALL_ID),env,request));
 			return dokprodV3Client.getClient(env).produserRedigerbartDokument(request);
 		} catch (ProduserRedigerbartDokumentDokumentIkkeRedigerbart produserRedigerbartDokumentDokumentIkkeRedigerbart) {
 			log.warn("Malen er ikke redigerbar", produserRedigerbartDokumentDokumentIkkeRedigerbart);
@@ -250,6 +247,7 @@ public class DokprodConsumer {
 
 	protected String stringFromClasspath(String resourcename) throws IOException {
 		return IOUtils.toString(this.getClass().getClassLoader().getResourceAsStream(resourcename));
+
 	}
 
 	private String fixURI(String uri, String env) {

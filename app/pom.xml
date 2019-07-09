@@ -197,6 +197,11 @@
 			<artifactId>pdfbox-tools</artifactId>
 			<version>2.0.15</version>
 		</dependency>
+		<dependency>
+			<groupId>com.testautomationguru.pdfutil</groupId>
+			<artifactId>pdf-util</artifactId>
+			<version>0.0.3</version>
+		</dependency>
         <dependency>
             <groupId>no.nav.brevogarkiv</groupId>
             <artifactId>common-util-fasit</artifactId>

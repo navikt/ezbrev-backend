@@ -35,6 +35,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import static java.util.stream.Collectors.toList;
 
@@ -149,22 +150,18 @@ public class HentDokumentConsumer {
 		Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
 		List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
 
-		List<byte[]> pdf = filInfos.stream()
-				.filter(f -> f.getFiltypeKode() == FiltypeKode.PDF)
-				.collect(toList())
-				.stream()
-				.map(FilInfo::getFil)
-				.collect(toList());
-
-
-		if (pdf.size() == 1) {
+		if (Optional.of(filInfos).isPresent()) {
 			return GodkjentPdf.builder()
-					.pdf(pdf.get(0))
+					.pdf(filInfos.stream()
+							.filter(f -> f.getFiltypeKode() == FiltypeKode.PDF)
+							.map(FilInfo::getFil)
+							.collect(toList()).get(0))
 					.godkjentAv(filinfoRepository.findOpprettetAv(filInfos.get(0).getFilInfoId()))
 					.godkjentDato(filinfoRepository.findOpprettetDato(filInfos.get(0).getFilInfoId()).toString())
 					.build();
 		} else {
-			throw new EzbrevTechnicalException("Finner ikke godkjent PDF.");
+			throw new EzbrevTechnicalException(String.format("%s Finner ikke godkjent PDF med brevdataId=%s, dokumentvariantId=%s.",
+					MDC.get(MDCConstants.CALL_ID),brevdataId,dokumentvariant.getDokumentvariantId()));
 		}
 	}
 }
