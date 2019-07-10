@@ -37,6 +37,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("rest")
@@ -70,7 +71,7 @@ public class GodkjennController {
     })
     @PostMapping(value = "/brevdata/godkjenn")
     public @ResponseBody GodkjennResponse godkjenn(@RequestBody Godkjenn godkjenn)
-            throws IOException, EzbrevTechnicalException {
+            throws IOException, EzbrevTechnicalException, EzbrevFunctionalException {
         assertGodkjenHasNecessaryAttributes(godkjenn);
 
         BestillResponse response = hentDokumentConsumer.getDokument(godkjenn.getJournalpostId(),
@@ -79,7 +80,6 @@ public class GodkjennController {
             List<byte[]> pages = pdfService.pdfToPng(response.getDocument());
             godkjenn.setPngPages(pages);
             godkjenn.setPdf(response.getDocument());
-
             godkjennService.godkjennBrevdata(godkjenn);
         } catch (EzbrevFunctionalIoException e){
             log.warn(String.format("Kann ikke godkjenn brevdata med feilmelding={}",e));
@@ -99,10 +99,11 @@ public class GodkjennController {
     @GetMapping(value = "/brevdata/hentLastGodkjent/{brevdataId}")
     public BestillResponse hentLastGodkjent(@PathVariable(value = "brevdataId") Long brevdataId)
             throws EzbrevFunctionalException {
-        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+        Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
         EzbrevAssert.notNull(brevdata, "Finner ikke brevdata med ID " + brevdataId.toString());
 
-        Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
+        Dokumentvariant dokumentvariant = brevdata.map(brev->dokumentVariantRepository.findDokumentvariantByBrevdata(brev))
+                .orElseThrow(()-> new EzbrevFunctionalException(String.format("Fant ingen dokumentvariant med brevdataId=%s",brevdataId)));
         EzbrevAssert.notNull(dokumentvariant, "Finner ingen dokumentvariant for denne brevdataen");
         List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
         EzbrevAssert.notEmpty(filInfos, "Ingen godkjente filer funnet for dokumentvarianten.");

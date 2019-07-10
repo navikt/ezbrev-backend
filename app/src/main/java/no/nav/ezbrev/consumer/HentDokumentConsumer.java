@@ -13,6 +13,7 @@ import no.nav.ezbrev.domain.objects.Dokumentvariant;
 import no.nav.ezbrev.domain.objects.FilInfo;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.GodkjentPdf;
+import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
@@ -124,11 +125,11 @@ public class HentDokumentConsumer {
 
 
 	public List<byte[]> getPng(long brevdataId) {
-		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-		if (brevdata == null) {
+		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+		if (!brevdata.isPresent()) {
 			return null;
 		}
-		Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
+		Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata.get());
 		if (dokumentvariant == null) {
 			return null;
 		}
@@ -145,9 +146,10 @@ public class HentDokumentConsumer {
 				.collect(toList());
 	}
 
-	public GodkjentPdf getPdf(long brevdataId) throws EzbrevTechnicalException {
-		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-		Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
+	public GodkjentPdf getPdf(long brevdataId) throws EzbrevTechnicalException, EzbrevFunctionalException {
+		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+		Dokumentvariant dokumentvariant = brevdata.map(b->dokumentVariantRepository.findDokumentvariantByBrevdata(b))
+				.orElseThrow(()-> new EzbrevFunctionalException(String.format("Fant ikke brev med brevdataId=%s",brevdataId)));
 		List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
 
 		if (Optional.of(filInfos).isPresent()) {

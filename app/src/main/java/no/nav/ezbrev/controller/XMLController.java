@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 
@@ -65,15 +66,20 @@ public class XMLController {
 	public @ResponseBody
 	Brevdata getBrevdataByBrevdataId(@PathVariable("brevdataID") Long brevdataId)
 			throws EzbrevFunctionalException {
-		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-		EzbrevAssert.notNull(brevdata, "Finner ikke brevdata med brevdataId = " + brevdataId);
-		return brevdata;
+		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+
+		if (brevdata.isPresent()) {
+			return brevdata.get();
+		} else {
+			throw new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s",brevdataId));
+		}
+
 	}
 
 	@PostMapping(value = "/{brevpakke}/getBrevdatasByDokumentmalIds")
 	public @ResponseBody
 	List<Brevdata> getBrevdatasByDokumentmals(@PathVariable("brevpakke") String brevpakkeNavn,
-												   @RequestBody Brevmals brevmals) throws EzbrevFunctionalException {
+											  @RequestBody Brevmals brevmals) throws EzbrevFunctionalException {
 		EzbrevAssert.notEmpty(brevmals.getBrevmalIds(), "Ingen dokumentmaler ble sendt");
 		List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
@@ -131,7 +137,7 @@ public class XMLController {
 		}
 
 		String navn = lagreNyBrevdataFormat.getBrevpakkenavn();
-		Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByNavnAndLeveranseAndBrevpakkeVersjon(lagreNyBrevdataFormat.brevpakkenavn, "Ikke i bruk", "Ikke i bruk");
+		Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByNavn(lagreNyBrevdataFormat.brevpakkenavn);
 		if (brevpakke == null) {
 			brevpakke = createAndSaveNewBrevpakke(navn);
 		}
@@ -151,7 +157,7 @@ public class XMLController {
 			return response;
 		} catch (Exception e) {
 			log.warn(String.format("%s oppstod en feil under forsøk på å lagre til databasen med brevpakkenavn=%s,title=%s og Feilmelding: %s", MDC.get(MDCConstants.CALL_ID),
-					lagreNyBrevdataFormat.brevpakkenavn,lagreNyBrevdataFormat.getTittel() ,e.getMessage()));
+					lagreNyBrevdataFormat.brevpakkenavn, lagreNyBrevdataFormat.getTittel(), e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("Det oppstod en feil under forsøk på å lagre til databasen. Se Kibana for mer informasjon. Feilmelding: %s", e
 					.getMessage()));
 		}
@@ -159,13 +165,14 @@ public class XMLController {
 
 	@PostMapping(value = "/updatebrevdata")
 	@Transactional
-	public @ResponseBody Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat)
+	public @ResponseBody
+	Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat)
 			throws EzbrevFunctionalException, EzbrevTechnicalException {
 		EzbrevAssert.notNull(updateBrevdataFormat.getBrevdataId(), "Kan ikke oppdatatere brevdata, må ha brevdataId");
 		EzbrevAssert.hasText(updateBrevdataFormat.getXml(), "Kan ikke oppdatatere brevdata, må ha Xml");
 
-		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(updateBrevdataFormat.getBrevdataId());
-		EzbrevAssert.notNull(brevdata, String.format("Finner ikke eksisterende brevdata med brevdataID =%s ",updateBrevdataFormat.getBrevdataId()));
+		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(updateBrevdataFormat.getBrevdataId());
+		EzbrevAssert.notNull(brevdata, String.format("Finner ikke eksisterende brevdata med brevdataID =%s ", updateBrevdataFormat.getBrevdataId()));
 
 		try {
 			dokprodConsumer.createDomElement(updateBrevdataFormat.getXml());
@@ -174,12 +181,12 @@ public class XMLController {
 			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
 		}
 
-		brevdata.setXmlInnhold(updateBrevdataFormat.getXml());
+		brevdata.get().setXmlInnhold(updateBrevdataFormat.getXml());
 		if (updateBrevdataFormat.getBeskrivelse() != null) {
-			brevdata.setBeskrivelse(updateBrevdataFormat.getBeskrivelse());
+			brevdata.get().setBeskrivelse(updateBrevdataFormat.getBeskrivelse());
 		}
 		try {
-			Brevdata response = brevdataRepository.save(brevdata);
+			Brevdata response = brevdataRepository.save(brevdata.get());
 			log.info(String.format("Brevdata med brevdataId=%s, dokumentmalId=%s og brevpakkeId=%s oppdatert", response.getBrevdataId(), response
 					.getDokumentmal().getDokumentmalId(), response.getDokumentmal().getBrevpakke().getBrevpakkeId()));
 			return response;

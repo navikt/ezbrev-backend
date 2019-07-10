@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
 import java.io.IOException;
+import java.util.Optional;
 
 @Slf4j
 @RestController
@@ -89,14 +90,14 @@ public class SammenlignController {
     @PostMapping(value = "/sammenlignprosent/{env}")
 	@Monitor(value = "ezbrev_request",extraTags = {"process_code","sammenlignPercentage"},percentiles = {0.5,0.95})
     public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
-        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
+        Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
         EzbrevAssert.notNull(sammenlign.getBrevmal(), "Brevmal må spesifiseres.");
         EzbrevAssert.notNull(brevdata, "Finner ikke brevdata");
-        BestillResponse response = dokprodConsumer.bestill(env, Bestill.builder()
-                .xml(brevdata.getXmlInnhold())
+        BestillResponse response = brevdata.map(brev->dokprodConsumer.bestill(env, Bestill.builder()
+                .xml(brev)
                 .brevmal(sammenlign.getBrevmal())
                 .rediger(false)
-                .build());
+                .build())).orElseThrow();
 
         sammenlign = Sammenlign.builder()
                 .dokumentInfoId((response.getDokumentInfoId()))

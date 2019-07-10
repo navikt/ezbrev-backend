@@ -10,9 +10,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public interface BrevpakkeRepository extends CrudRepository<Brevpakke, Long> {
-    Brevpakke findBrevpakkeByNavnAndLeveranseAndBrevpakkeVersjon(String navn, String leveranse, String brevpakkeVersjon);
-
-    List<Brevpakke> findAllByNavnAndLeveranse(String navn, String leveranse);
+    Brevpakke findBrevpakkeByNavn(String navn);
 
     Brevpakke findBrevpakkeByBrevpakkeId(Long id);
 

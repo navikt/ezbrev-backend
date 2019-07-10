@@ -52,4 +52,11 @@ public class Dokumentmal extends AbstractDomainObject {
 	@Column(name = "redigerbar", nullable = false)
 	private Boolean redigerbar;
 
+	@Column(name = "dokumenttype_id")
+	private String dokumenttypeId;
+
+	public String getDokumenttypeId(){
+		return dokumenttypeId.replaceAll("\\D+", "");
+	}
+
 }

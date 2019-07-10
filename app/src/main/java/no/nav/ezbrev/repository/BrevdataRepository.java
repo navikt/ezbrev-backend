@@ -10,11 +10,12 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface BrevdataRepository extends CrudRepository<Brevdata, Long> {
 
-	Brevdata findBrevdataByBrevdataId(Long brevdataId);
+	Optional<Brevdata> findBrevdataByBrevdataId(Long brevdataId);
 
 	Brevdata findBrevdataByBeskrivelse(String beskrivelse);
 

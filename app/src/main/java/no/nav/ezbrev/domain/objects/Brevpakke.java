@@ -28,7 +28,7 @@ import javax.persistence.UniqueConstraint;
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Entity
-@Table(name = "BREVPAKKE", uniqueConstraints = @UniqueConstraint(columnNames = {"navn", "brevpakke_versjon"}))
+@Table(name = "BREVPAKKE", uniqueConstraints = @UniqueConstraint(columnNames = {"navn"}))
 public class Brevpakke extends AbstractDomainObject {
 
 	private static final long serialVersionUID = ***gammelt_fnr***1165477L;

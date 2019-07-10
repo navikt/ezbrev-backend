@@ -1,22 +1,28 @@
 package no.nav.ezbrev.service;
 
+import jdk.nashorn.internal.runtime.options.Option;
 import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Dokumentvariant;
 import no.nav.ezbrev.domain.objects.FilInfo;
 import no.nav.ezbrev.domain.to.Godkjenn;
+import no.nav.ezbrev.exception.EzbrevFunctionalException;
+import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
 import org.slf4j.MDC;
+import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 
 import javax.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Transactional
+@Component
 public class GodkjennService {
 
     private final BrevdataRepository brevdataRepository;
@@ -33,12 +39,13 @@ public class GodkjennService {
 
 
 
-	public void godkjennBrevdata(Godkjenn godkjenn) {
-        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(godkjenn.getBrevdataId());
+	public void godkjennBrevdata(Godkjenn godkjenn) throws EzbrevFunctionalException {
+        Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(godkjenn.getBrevdataId());
         Assert.notNull(brevdata, "Kan ikke finne brevdata");
 
-        Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
-        dokumentvariant = createAndSaveDokumentvariant(godkjenn, brevdata, dokumentvariant);
+        Dokumentvariant dokumentvariant= brevdata.map(brev ->
+                createAndSaveDokumentvariant(godkjenn,brev,dokumentVariantRepository.findDokumentvariantByBrevdata(brev)))
+                .orElseThrow(()->  new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s",brevdata.get().getBrevdataId())));
 
         filinfoRepository.deleteAllByDokumentvariant(dokumentvariant);
 
