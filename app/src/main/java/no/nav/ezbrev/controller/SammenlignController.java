@@ -66,7 +66,8 @@ public class SammenlignController {
 
         if(sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null){
 
-            String xml = sammenlign.getXml()!=null? sammenlign.getXml():brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId()).getXmlInnhold();
+            String xml = sammenlign.getXml()!=null? sammenlign.getXml():
+					brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId()).get().getXmlInnhold();
             EzbrevAssert.notNull(xml, "Finner ikke XML.");
             response = dokprodConsumer.bestill(env, Bestill.builder()
                     .xml(xml)
@@ -89,15 +90,15 @@ public class SammenlignController {
     })
     @PostMapping(value = "/sammenlignprosent/{env}")
 	@Monitor(value = "ezbrev_request",extraTags = {"process_code","sammenlignPercentage"},percentiles = {0.5,0.95})
-    public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+    public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody  Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
         Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
         EzbrevAssert.notNull(sammenlign.getBrevmal(), "Brevmal må spesifiseres.");
         EzbrevAssert.notNull(brevdata, "Finner ikke brevdata");
-        BestillResponse response = brevdata.map(brev->dokprodConsumer.bestill(env, Bestill.builder()
-                .xml(brev)
+        BestillResponse response = dokprodConsumer.bestill(env, Bestill.builder()
+                .xml(brevdata.get().getXmlInnhold())
                 .brevmal(sammenlign.getBrevmal())
                 .rediger(false)
-                .build())).orElseThrow();
+                .build());
 
         sammenlign = Sammenlign.builder()
                 .dokumentInfoId((response.getDokumentInfoId()))
