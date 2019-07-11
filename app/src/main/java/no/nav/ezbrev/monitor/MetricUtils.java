@@ -1,4 +1,4 @@
-package no.nav.ezbrev.metrics;
+package no.nav.ezbrev.monitor;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;

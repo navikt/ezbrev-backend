@@ -134,18 +134,20 @@ public class DokprodConsumer {
 		request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser()
 				.getDisplayName()), bestill.getBrevmal(), ferdigstillForsendelse));
 		try {
+
 			request.setBrevdata(createDomElement(bestill.getXml()));
 		} catch (IllegalStateException e) {
 			log.warn(String.format("%s ugyldig XML med feilmelding=%s, %s", MDC.get(MDCConstants.CONSUMER_ID),e.getMessage(), e));
 			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
 		}
 		try {
+			log.info(String.format("%s har mottat kall til å hente ikke redigebart dokument med journalpostId=%s ",MDC.get(MDCConstants.CALL_ID),bestill.getJournalpostId()));
 			return dokprodV3Client.getClient(env).produserIkkeredigerbartDokument(request);
-		} catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart produserIkkeredigerbartDokumentDokumentErRedigerbart) {
-			log.warn("Brevmalen er ikke redigerbar", produserIkkeredigerbartDokumentDokumentErRedigerbart);
-			throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar", produserIkkeredigerbartDokumentDokumentErRedigerbart, "Kan ikke produsere brev", HttpStatus.FORBIDDEN);
-		} catch (ProduserIkkeredigerbartDokumentDokumentErVedlegg produserIkkeredigerbartDokumentDokumentErVedlegg) {
-			log.warn("Brevmalen er et vedlegg", produserIkkeredigerbartDokumentDokumentErVedlegg);
+		} catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart e) {
+			log.warn(String.format("Brevmalen er ikke redigerbar og feiltet med journalpostId={} , feilmelding={}" , bestill.getJournalpostId(),e.getMessage()));
+			throw new EzbrevFunctionalException(String.format("Brevmalen er ikke redigerbar og kan ikke produsere brev. Feilet med feilmelding=%s",e.getMessage()), HttpStatus.FORBIDDEN);
+		} catch (ProduserIkkeredigerbartDokumentDokumentErVedlegg e) {
+			log.warn("Brevmalen er et vedlegg", e);
 			throw new EzbrevTechnicalException("Brevmalen er et vedlegg");
 		} catch (ProduserIkkeredigerbartDokumentBrevdataValideringFeilet e) {
 			log.warn((String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
@@ -153,9 +155,10 @@ public class DokprodConsumer {
 			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
 					.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {
-			log.warn("SOAPFaultException ved kall til Dokprod. Feilmelding: {}", e.getMessage(), e);
-			throw new EzbrevTechnicalException(String.format("SoapFaultException ved kall til Dokprod. Feilmelding: %s  Dersom feilmmeldingen lyder: Unmarshalling Error: unexpected element (uri:\"\", local:\"utledRegisterInfo\")..\" skyldes dette at en gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. Oppgrader Dokprod eller bytt miljø!", e
-					.getMessage()));
+			log.warn("%s SOAPFaultException ved kall til Dokprod. Feilmelding: {}",MDC.get(MDCConstants.CALL_ID), e.getMessage(), e);
+			throw new EzbrevTechnicalException(String.format("%s SoapFaultException ved kall til Dokprod. Feilmelding: %s  Dersom feilmmeldingen lyder: Unmarshalling Error: unexpected element " +
+					"(uri:\"\", local:\"utledRegisterInfo\")..\" skyldes dette at en gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. " +
+					"Oppgrader Dokprod eller bytt miljø!", MDC.get(MDCConstants.CALL_ID),e.getMessage()));
 		} catch (Exception e) {
 			log.warn("Dokprod feilet.", e);
 			throw new EzbrevTechnicalException("Dokprod feilet: " + e.getMessage(), e, e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);

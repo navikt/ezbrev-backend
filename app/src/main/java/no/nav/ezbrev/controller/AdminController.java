@@ -12,7 +12,7 @@ import no.nav.ezbrev.domain.to.MaskReply;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
-import no.nav.ezbrev.metrics.Monitor;
+import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;

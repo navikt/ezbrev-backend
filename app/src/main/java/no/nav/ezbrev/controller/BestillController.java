@@ -16,14 +16,14 @@ import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
-import no.nav.ezbrev.metrics.Monitor;
+import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.pdf.service.MaskColor;
 import no.nav.ezbrev.pdf.service.PdfDokumentProdusertService;
 import no.nav.ezbrev.pdf.service.PdfService;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.MaskRepository;
+import org.apache.commons.codec.digest.Md5Crypt;
 import org.slf4j.MDC;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -40,6 +40,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toSet;
 
@@ -150,12 +152,11 @@ public class BestillController {
 			@ApiResponse(code = 500, message = "Teknisk feil")
 	})
 	@GetMapping(value = "/bestill/pngpages/{env}/{brevdataId}")
-	public List<byte[]> pngMaskedPages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+	public List<byte[]> pngMaskedPages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException,EzbrevTechnicalException, IOException {
 		List<byte[]> pngList = pngPages(env, brevdataId);
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-		EzbrevAssert.notNull(brevdata, "Fant ikke brevdata med brevdata = " + brevdataId);
 		Set<Mask> masks = brevdata.map(brev->maskRepository.findAllByDokumentmal(brev.getDokumentmal()))
-				.orElseThrow(()-> new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId= ",brevdataId)));
+				.orElseThrow(()-> new EzbrevFunctionalIoException(String.format("Fant ikke brevdata med brevdataId= ",brevdataId)));
 
 		List<byte[]> finalList = new ArrayList<>();
 		for (int i = 0; i < pngList.size(); i++) {
@@ -167,10 +168,11 @@ public class BestillController {
 			}
 			finalList.add(pdfService.maskPage(pngList.get(i), tempSet, MaskColor.LYS_BLACK));
 		}
+		log.info(String.format("%s har bestilt masked png bilder med brevdataId=%s",MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId));
 		return finalList;
 	}
 
-	public List<byte[]> pngPages(String env, Long brevdataId) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+	public List<byte[]> pngPages(String env, Long brevdataId) throws EzbrevTechnicalException,EzbrevFunctionalException, IOException {
 
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		Bestill bestill = brevdata.map(brev-> Bestill.builder()

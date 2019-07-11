@@ -1,7 +1,5 @@
 package no.nav.ezbrev.controller;
 
-import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
-
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
@@ -31,12 +29,13 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
-import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
 
 /**
  * @author Ugur Alpay Cenar, Visma Consulting.

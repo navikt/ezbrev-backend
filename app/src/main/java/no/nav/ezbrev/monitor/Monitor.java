@@ -15,7 +15,7 @@
  */
 
 
-package no.nav.ezbrev.metrics;
+package no.nav.ezbrev.monitor;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

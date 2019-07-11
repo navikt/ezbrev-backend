@@ -5,8 +5,7 @@ import no.nav.ezbrev.config.alias.DokprodV2Alias;
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.config.alias.ServiceuserTAlias;
-import no.nav.ezbrev.config.sts.STSConfig;
-import no.nav.ezbrev.metrics.DokTimedAspect;
+import no.nav.ezbrev.monitor.DokMonitoringAspect;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,7 +25,7 @@ import org.springframework.retry.annotation.EnableRetry;
 @EnableRetry
 public class ApplicationConfig {
 	@Bean
-	public DokTimedAspect timedAspect(MeterRegistry meterRegistry) {
-		return new DokTimedAspect(meterRegistry);
+	public DokMonitoringAspect timedAspect(MeterRegistry meterRegistry) {
+		return new DokMonitoringAspect(meterRegistry);
 	}
 }

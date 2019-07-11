@@ -13,10 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package no.nav.ezbrev.metrics;
+package no.nav.ezbrev.monitor;
 
 import io.micrometer.core.annotation.Incubating;
-import io.micrometer.core.annotation.Timed;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
@@ -34,11 +33,11 @@ import org.slf4j.MDC;
 import java.lang.reflect.Method;
 import java.util.function.Function;
 
-import static no.nav.ezbrev.metrics.MetricUtils.isFunctionalException;
+import static no.nav.ezbrev.monitor.MetricUtils.isFunctionalException;
 
 
 /**
- * AspectJ aspect for intercepting types or method annotated with @Timed.
+ * AspectJ aspect for intercepting types or method annotated with @Monitoring.
  * Changes: Counter for exceptions
  * @author Joakim Bjørnstad, Jbit AS
  *
@@ -50,24 +49,24 @@ import static no.nav.ezbrev.metrics.MetricUtils.isFunctionalException;
 @Incubating(since = "1.0.0")
 @Slf4j
 @SuppressWarnings("Duplicates")
-public class DokTimedAspect {
+public class DokMonitoringAspect {
 	private final MeterRegistry registry;
 	private final Function<ProceedingJoinPoint, Iterable<Tag>> tagsBasedOnJoinpoint;
 
-	public DokTimedAspect(MeterRegistry registry) {
+	public DokMonitoringAspect(MeterRegistry registry) {
 		this(registry, pjp ->
 				Tags.of("class", pjp.getStaticPart().getSignature().getDeclaringTypeName(),
 						"method", pjp.getStaticPart().getSignature().getName())
 		);
 	}
 
-	public DokTimedAspect(MeterRegistry registry, Function<ProceedingJoinPoint, Iterable<Tag>> tagsBasedOnJoinpoint) {
+	public DokMonitoringAspect(MeterRegistry registry, Function<ProceedingJoinPoint, Iterable<Tag>> tagsBasedOnJoinpoint) {
 		this.registry = registry;
 		this.tagsBasedOnJoinpoint = tagsBasedOnJoinpoint;
 	}
 
 
-	@Around("execution(@no.nav.ezbrev.metrics.Monitor * *.*(..))")
+	@Around("execution(@no.nav.ezbrev.monitor.Monitor * *.*(..))")
 	public Object timedMethod(ProceedingJoinPoint pjp) throws Throwable{
 		Method method = ((MethodSignature) pjp.getSignature()).getMethod();
 		Monitor monitor = method.getAnnotation(Monitor.class);
@@ -113,37 +112,4 @@ public class DokTimedAspect {
 		}
 	}
 
-
-/*
-	@Around("execution (@io.micrometer.core.annotation.Timed * *.*(..))")
-	public Object timedMethod(ProceedingJoinPoint pjp) throws Throwable {
-		Method method = ((MethodSignature) pjp.getSignature()).getMethod();
-		Timed timed = method.getAnnotation(Timed.class);
-
-		if (timed.value().isEmpty()) {
-			return pjp.proceed();
-		}
-
-		Timer.Sample sample = Timer.start(registry);
-		try {
-			return pjp.proceed();
-		} catch(Exception e) {
-			Counter.builder(timed.value() + "_exception")
-					.tags("error_type", asList(method.getExceptionTypes()).contains(e.getClass()) ? "functional" : "technical")
-					.tags("exception_name", e.getClass().getSimpleName())
-					.tags(timed.extraTags())
-					.tags(tagsBasedOnJoinpoint.apply(pjp))
-					.register(registry)
-					.increment();
-			throw e;
-		} finally {
-			sample.stop(Timer.builder(timed.value())
-					.description(timed.description().isEmpty() ? null : timed.description())
-					.tags(timed.extraTags())
-					.tags(tagsBasedOnJoinpoint.apply(pjp))
-					.publishPercentileHistogram(timed.histogram())
-					.publishPercentiles(timed.percentiles().length == 0 ? null : timed.percentiles())
-					.register(registry));
-		}
-	}*/
 }

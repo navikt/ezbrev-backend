@@ -1,5 +1,6 @@
 package no.nav.ezbrev.selftest;
 
+import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.FasitConsumer;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
@@ -30,6 +31,7 @@ import java.net.UnknownHostException;
  */
 @RestController
 @RequestMapping("/internal")
+@Slf4j
 @CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000", "http://10.33.44.222:3000"}, allowCredentials = "true")
 public class SelftestController {
 
@@ -70,6 +72,7 @@ public class SelftestController {
 	public SelftestResponse selftest(HttpServletResponse httpServletResponse) {
 		SelftestResponse response = performSelftest();
 		if (response.isError()) {
+			log.warn(String.format("Server feilet applicationNavn=%s feilmelding=%s. ",response.getApplication(),HttpServletResponse.SC_INTERNAL_SERVER_ERROR));
 			httpServletResponse.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
 		}
 		return response;
@@ -154,7 +157,7 @@ public class SelftestController {
 			@Override
 			protected void doCheck() {
 				hentDokumentConsumer.getJournalV3(env);
-				//dokumentproduksjoninfoClient.getClient(env).ping();
+
 			}
 		}.check());
 		response.addCheck(new AbstractSelftest("joark oracle database", env) {
@@ -175,7 +178,7 @@ public class SelftestController {
 		try {
 			return InetAddress.getLocalHost().getCanonicalHostName();
 		} catch (UnknownHostException e) {
-			return "N/A";
+			return String.format("Feilet til å hente server host address. N/A");
 		}
 	}
 }

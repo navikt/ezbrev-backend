@@ -1,6 +1,7 @@
 package no.nav.ezbrev.service;
 
 import jdk.nashorn.internal.runtime.options.Option;
+import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
 import no.nav.ezbrev.domain.objects.Brevdata;
@@ -59,7 +60,7 @@ public class GodkjennService {
             dokumentvariant.setDokumentmal(brevdata.getDokumentmal());
             dokumentvariant.setBrevdata(brevdata);
         }
-        dokumentvariant.setGodkjentAv(MDC.get(Constants.USER_ID));
+        dokumentvariant.setGodkjentAv(MDC.get(MDCConstants.USER_ID));
         dokumentvariant.setBeskrivelse(godkjenn.getBeskrivelse());
         dokumentvariant.setGodkjentDato(LocalDateTime.now());
         dokumentvariant.setGodkjentMiljoe(godkjenn.getEnv());

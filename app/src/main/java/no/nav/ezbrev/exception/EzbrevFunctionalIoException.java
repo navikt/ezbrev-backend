@@ -30,6 +30,10 @@ public class EzbrevFunctionalIoException extends IOException {
 		this.httpStatus = httpStatus;
 	}
 
+	public EzbrevFunctionalIoException(String message) {
+		super(message);
+
+	}
 	public EzbrevFunctionalIoException(String message, Throwable cause) {
 		super(message, cause);
 

@@ -3,6 +3,7 @@ package no.nav.ezbrev.pdf.service;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.objects.Mask;
+import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.pdf.PdfConstants;
 import no.nav.ezbrev.pdf.converter.GhostScript;
@@ -137,7 +138,7 @@ public class PdfService {
 		return processedPages;
 	}
 
-	public byte[] maskPage(byte[] page, Collection<Mask> censors, MaskColor maskColor) throws IOException {
+	public byte[] maskPage(byte[] page, Collection<Mask> censors, MaskColor maskColor) throws EzbrevFunctionalIoException,IOException {
 		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
 		Graphics2D g = imagePage.createGraphics();
 
