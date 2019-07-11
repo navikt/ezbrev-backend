@@ -4,6 +4,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
@@ -18,6 +19,7 @@ import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.metrics.Monitor;
 import no.nav.ezbrev.pdf.service.SammenlignService;
 import no.nav.ezbrev.repository.BrevdataRepository;
+import org.slf4j.MDC;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -92,13 +94,19 @@ public class SammenlignController {
 	@Monitor(value = "ezbrev_request",extraTags = {"process_code","sammenlignPercentage"},percentiles = {0.5,0.95})
     public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody  Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
         Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
-        EzbrevAssert.notNull(sammenlign.getBrevmal(), "Brevmal må spesifiseres.");
-        EzbrevAssert.notNull(brevdata, "Finner ikke brevdata");
-        BestillResponse response = dokprodConsumer.bestill(env, Bestill.builder()
-                .xml(brevdata.get().getXmlInnhold())
-                .brevmal(sammenlign.getBrevmal())
-                .rediger(false)
-                .build());
+        BestillResponse response = BestillResponse.builder().build();
+        if(brevdata.isPresent()){
+            log.info(String.format("%s har mottat a kall til å sammenlign brev dokument med brevdataId=%s",
+                    MDC.get(MDCConstants.MDC_REQUEST_ID),brevdata.get().getBrevdataId()));
+           response =dokprodConsumer.bestill(env, Bestill.builder()
+                    .xml(brevdata.get().getXmlInnhold())
+                    .brevmal(sammenlign.getBrevmal())
+                    .rediger(false)
+                    .build());
+
+        } else {
+            throw new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%",brevdata.get().getBrevdataId()));
+        }
 
         sammenlign = Sammenlign.builder()
                 .dokumentInfoId((response.getDokumentInfoId()))

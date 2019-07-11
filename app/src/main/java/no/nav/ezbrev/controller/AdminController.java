@@ -79,6 +79,7 @@ public class AdminController {
 	}
 
 	@GetMapping(value = "/dokumentmal/{dokumenttypeId}/masks")
+	@Monitor(value = "ezbrev_request",extraTags = {"process_code","findMasksForDokumentmal"},percentiles = {0.5,0.95})
 	public @ResponseBody
 	List<Mask> findMasksForDokumentmal(@PathVariable("dokumenttypeId") String dokumenttypeId)
 			throws EzbrevFunctionalException {
