@@ -55,15 +55,20 @@ public class GodkjennService {
     }
 
     private Dokumentvariant createAndSaveDokumentvariant(Godkjenn godkjenn, Brevdata brevdata, Dokumentvariant dokumentvariant) {
-        if (dokumentvariant == null) {
-            dokumentvariant = new Dokumentvariant();
-            dokumentvariant.setDokumentmal(brevdata.getDokumentmal());
-            dokumentvariant.setBrevdata(brevdata);
-        }
-        dokumentvariant.setGodkjentAv(MDC.get(MDCConstants.USER_ID));
-        dokumentvariant.setBeskrivelse(godkjenn.getBeskrivelse());
-        dokumentvariant.setGodkjentDato(LocalDateTime.now());
-        dokumentvariant.setGodkjentMiljoe(godkjenn.getEnv());
+
+       if(dokumentvariant.equals(null)){
+           dokumentvariant.setDokumentmal(brevdata.getDokumentmal());
+           dokumentvariant.setBrevdata(brevdata);
+
+       }
+
+      dokumentvariant =  Dokumentvariant.builder()
+                .godkjentAv(MDC.get(MDCConstants.USER_ID))
+                .beskrivelse(godkjenn.getBeskrivelse())
+                .godkjentDato(LocalDateTime.now())
+                .godkjentMiljoe(godkjenn.getEnv())
+                .build();
+
         dokumentVariantRepository.save(dokumentvariant);
         return dokumentvariant;
     }

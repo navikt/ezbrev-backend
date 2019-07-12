@@ -8,8 +8,9 @@ import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import no.nav.ezbrev.domain.auxillary.AbstractDomainObject;
 import org.hibernate.annotations.Type;
 
@@ -28,7 +29,8 @@ import java.time.LocalDateTime;
 /**
  * @author Andreas Skomedal, Visma Consulting.
  */
-@Data
+@Setter
+@Getter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

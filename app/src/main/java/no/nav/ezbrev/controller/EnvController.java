@@ -14,6 +14,7 @@ import no.nav.ezbrev.domain.to.DokumenttypeInfoTo;
 import no.nav.ezbrev.domain.to.InfoFrontend;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.service.fasit.DokkatVersion;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.MDC;
@@ -64,12 +65,13 @@ public class EnvController {
 	}
 
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}/{env}")
-	public @ResponseBody
-	DokumenttypeInfoTo getDokumenttypeInfo(@PathVariable String dokumenttypeid,
-										   @PathVariable String env)
-			throws EzbrevTechnicalException, EzbrevFunctionalException {
-		log.info("Processing request for dokumenttypeid={}", dokumenttypeid);
+	@Monitor(value = "ezbrev_request",extraTags = {"process_code","getDokumenttypeInfo"},percentiles = {0.5,0.95})
+	public @ResponseBody DokumenttypeInfoTo getDokumenttypeInfo(@PathVariable String dokumenttypeid,
+										   @PathVariable String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
+		MDC.put(MDCConstants.MDC_REQUEST_ID,"getDokumenttypeInfo");
+		log.info(String.format("{} har mottat kall om å hente env for dokument med dokumenttypeid={}",MDC.get(MDCConstants.MDC_REQUEST_ID), dokumenttypeid));
 		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid, env);
+
 	}
 
 	@ApiOperation(value = "Env", notes = "Dette kallet returnerer alle tilgjengelige miljøer.")
@@ -78,15 +80,17 @@ public class EnvController {
 			@ApiResponse(code = 500, message = "Teknisk feil")
 	})
 	@GetMapping(value = "/env")
-	public @ResponseBody
-	List<String> getEnvs() throws EzbrevTechnicalException {
+	@Monitor(value = "ezbrev_request",extraTags = {"process_code","getEnvs"}, percentiles = {0.5,0.95})
+	public @ResponseBody List<String> getEnvs() throws EzbrevTechnicalException {
 		List<AppInfo> appInfoList;
 		try {
+			MDC.put(MDCConstants.MDC_REQUEST_ID,"getEnvs");
 			appInfoList = Arrays.asList(restTemplateMap.get("restTemplate_q").getForObject(GET_ENVS_URL, AppInfo[].class));
+			log.info(String.format("%s har motta kall om å hente applikasjon env list ",MDC.get(MDCConstants.MDC_REQUEST_ID)));
 			return appInfoList.stream().map(appInfo -> appInfo.toString()).collect(Collectors.toList());
 		} catch (RestClientException e) {
-			log.warn(String.format("%s Reast Client Exception med feilmelding=%s", MDC.get(MDCConstants.CALL_ID), e.getMessage()));
-			throw new EzbrevTechnicalException("Rest client exception. Client-side HTTP error.");
+			log.warn(String.format("%s Reast Client Exception med feilmelding=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
+			throw new EzbrevTechnicalException(String.format("{} feilet med feilmeldinng={}",MDC.get(MDCConstants.MDC_REQUEST_ID),e.getMessage()),e);
 		}
 	}
 
@@ -97,6 +101,7 @@ public class EnvController {
 	})
 	@GetMapping(value = "brevmaler/{env}")
 	@Cacheable(BREVMALER_CACHENAME)
+	@Monitor(value = "ezbrev_request",extraTags = {"process_code","getBrevmaler"},percentiles = {0.5,0.95})
 	public @ResponseBody
 	List<InfoFrontend> getBrevmaler(@PathVariable("env") String env) throws EzbrevTechnicalException {
 		List<DokkatTo> dokumentTypeInfo;
@@ -126,10 +131,9 @@ public class EnvController {
 			@ApiResponse(code = 500, message = "Teknisk feil, miljø eller brevpakke finnes ikke")
 	})
 	@GetMapping(value = "/brevpakkeversjon/{brevpakke}/{env}")
-	public @ResponseBody
-	BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke,
-										 @PathVariable("env") String env)
-			throws EzbrevTechnicalException {
+	@Monitor(value = "ezbrev_request",extraTags = {"process_id","getBrevpakkeVersion"})
+	public @ResponseBody BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke,
+										 @PathVariable("env") String env) throws EzbrevTechnicalException {
 		String brevpakkeNavn = getBrevpakkeNavn(brevpakke, env);
 		List<BrevpakkeVersion> versions = Arrays.asList(restTemplateMap.get("restTemplate_" + env.charAt(0))
 				.getForObject(String.format(VERA_VERSION_URL, brevpakkeNavn, env), BrevpakkeVersion[].class));

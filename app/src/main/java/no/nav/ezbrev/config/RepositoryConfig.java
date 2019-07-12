@@ -1,9 +1,12 @@
 package no.nav.ezbrev.config;
 
 import no.nav.ezbrev.repository.BrevdataRepository;
+import no.nav.ezbrev.repository.DokumentVariantRepository;
+import no.nav.ezbrev.repository.FilinfoRepository;
 import oracle.net.ns.SQLnetDef;
 import oracle.ucp.jdbc.PoolDataSource;
 import oracle.ucp.jdbc.PoolDataSourceFactory;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -19,7 +22,15 @@ import java.util.Properties;
 /**
  * @author Ugur Alpay Cenar, Visma Consulting.
  */
-@EnableJpaRepositories(basePackageClasses = {BrevdataRepository.class})
+@EntityScan(basePackages = {
+		"no.nav.ezbrev.domain.kode",
+		"no.nav.ezbrev.domain.objects"
+})
+@EnableJpaRepositories(basePackageClasses = {
+		BrevdataRepository.class,
+		FilinfoRepository.class,
+		DokumentVariantRepository.class
+})
 @EnableTransactionManagement
 @EnableConfigurationProperties(DataSourceProperties.class)
 @Configuration
@@ -36,7 +47,6 @@ public class RepositoryConfig {
 		Properties connProperties = new Properties();
 		connProperties.setProperty(SQLnetDef.TCP_CONNTIMEOUT_STR, "3000");
 		connProperties.setProperty("oracle.jdbc.thinForceDNSLoadBalancing", "true");
-		// Optimizing UCP behaviour https://docs.oracle.com/database/121/JJUCP/optimize.htm#JJUCP8143
 		poolDataSource.setInitialPoolSize(5);
 		poolDataSource.setMinPoolSize(2);
 		poolDataSource.setMaxPoolSize(10);
