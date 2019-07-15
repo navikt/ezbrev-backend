@@ -23,12 +23,17 @@ import java.util.concurrent.TimeUnit;
 public class CacheConfig {
 
 	public static final String BREVMALER_CACHENAME = "brevmaler";
+	public static final String USER_CACHE ="userCache";
 
 	@Bean
 	@Primary
 	public CacheManager cacheManager() {
 		SimpleCacheManager cacheManager = new SimpleCacheManager();
 		cacheManager.setCaches(Arrays.asList(
+				new CaffeineCache(USER_CACHE,Caffeine.newBuilder()
+						.expireAfterWrite(8,TimeUnit.HOURS)
+						.maximumSize(10000)
+						.build()),
 				new CaffeineCache(TKAT020_CACHE, Caffeine.newBuilder()
 						.expireAfterWrite(2, TimeUnit.DAYS)
 						.recordStats()

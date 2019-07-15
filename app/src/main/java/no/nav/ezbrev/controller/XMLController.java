@@ -156,7 +156,7 @@ public class XMLController {
 					.getBrevpakkeId()));
 			return response;
 		} catch (Exception e) {
-			log.warn(String.format("%s oppstod en feil under forsøk på å lagre til databasen med brevpakkenavn=%s,title=%s og Feilmelding: %s", MDC.get(MDCConstants.CALL_ID),
+			log.warn(String.format("%s oppstod en feil under forsøk på å lagre til databasen med brevpakkenavn=%s,title=%s og Feilmelding: %s", MDC.get(MDCConstants.MDC_CALL_ID),
 					lagreNyBrevdataFormat.brevpakkenavn, lagreNyBrevdataFormat.getTittel(), e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("Det oppstod en feil under forsøk på å lagre til databasen. Se Kibana for mer informasjon. Feilmelding: %s", e
 					.getMessage()));

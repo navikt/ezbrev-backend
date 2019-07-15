@@ -1,8 +1,12 @@
 package no.nav.ezbrev.config;
 
+import no.nav.ezbrev.repository.BrevdataHistorikkRepository;
 import no.nav.ezbrev.repository.BrevdataRepository;
+import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
+import no.nav.ezbrev.repository.DokumentmalRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
+import no.nav.ezbrev.repository.MaskRepository;
 import oracle.net.ns.SQLnetDef;
 import oracle.ucp.jdbc.PoolDataSource;
 import oracle.ucp.jdbc.PoolDataSourceFactory;
@@ -29,7 +33,12 @@ import java.util.Properties;
 @EnableJpaRepositories(basePackageClasses = {
 		BrevdataRepository.class,
 		FilinfoRepository.class,
-		DokumentVariantRepository.class
+		DokumentVariantRepository.class,
+		DokumentmalRepository.class,
+		DokumentVariantRepository.class,
+		BrevpakkeRepository.class,
+		MaskRepository.class,
+		BrevdataHistorikkRepository.class
 })
 @EnableTransactionManagement
 @EnableConfigurationProperties(DataSourceProperties.class)

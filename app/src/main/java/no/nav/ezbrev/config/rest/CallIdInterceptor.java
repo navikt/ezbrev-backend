@@ -17,7 +17,7 @@ public class CallIdInterceptor implements ClientHttpRequestInterceptor {
 
 	@Override
 	public ClientHttpResponse intercept(HttpRequest request, byte[] body, ClientHttpRequestExecution execution) throws IOException {
-		request.getHeaders().set(MDCConstants.CALL_ID, MDC.get(MDCConstants.CALL_ID));
+		request.getHeaders().set(MDCConstants.MDC_CALL_ID, MDC.get(MDCConstants.MDC_CALL_ID));
 		return execution.execute(request, body);
 	}
 }

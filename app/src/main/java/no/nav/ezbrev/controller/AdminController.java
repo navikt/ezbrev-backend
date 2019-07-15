@@ -86,7 +86,7 @@ public class AdminController {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "findMasksForDokumentmal");
 		Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(getDokumentIdfromDokumenttypeId(dokumenttypeId));
 		EzbrevAssert.notNull(dokumentmal, String.format("Finner ikke dokumentmal med dokumenttypeId=%s ", dokumenttypeId));
-		log.info(String.format("%s har mottat kall om å hente masks for dokumentmal med dokumenttypeId=%s", MDC.get(MDCConstants.CALL_ID), dokumenttypeId));
+		log.info(String.format("%s har mottat kall om å hente masks for dokumentmal med dokumenttypeId=%s", MDC.get(MDCConstants.MDC_CALL_ID), dokumenttypeId));
 		List<Mask> masks = new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmal));
 		log.info(String.format("%s har fått masks for dokumentmal med dokumentmalId=%s og dokumenttypeId=%s", MDC
 				.get(MDCConstants.MDC_REQUEST_ID), dokumentmal.getDokumentmalId(), dokumenttypeId));
@@ -135,7 +135,7 @@ public class AdminController {
 		} catch (Exception e) {
 			log.warn("Det oppstod en feil under forsøk på å lagre til databasen", e);
 			throw new EzbrevTechnicalException(String.format("%s oppstod en feil under forsøk på å lagre til database med dokumenttypeId=%s, dokumentmalId=%s og feilmelding=%s",
-					MDC.get(MDCConstants.CALL_ID), dokumenttypeId, dokumentmalId, e.getMessage()));
+					MDC.get(MDCConstants.MDC_CALL_ID), dokumenttypeId, dokumentmalId, e.getMessage()));
 		}
 	}
 
@@ -177,8 +177,8 @@ public class AdminController {
 		try {
 			brevpakkeRepository.save(brevpakke);
 		} catch (Exception e) {
-			log.warn(String.format("%s oppstod en feil under forsøk på å lagre til databasen med brevpakkeId=%s og feilmelding=%s", MDC.get(MDCConstants.CALL_ID), brevpakkeId, e.getMessage()));
-			throw new EzbrevTechnicalException(String.format("%s oppstod en feil under forsøk på å lagre til databasen med brevpakkeId=%s og feilmelding=%s", MDC.get(MDCConstants.CALL_ID), brevpakkeId, e.getMessage()), e);
+			log.warn(String.format("%s oppstod en feil under forsøk på å lagre til databasen med brevpakkeId=%s og feilmelding=%s", MDC.get(MDCConstants.MDC_CALL_ID), brevpakkeId, e.getMessage()));
+			throw new EzbrevTechnicalException(String.format("%s oppstod en feil under forsøk på å lagre til databasen med brevpakkeId=%s og feilmelding=%s", MDC.get(MDCConstants.MDC_CALL_ID), brevpakkeId, e.getMessage()), e);
 		}
 	}
 
@@ -199,7 +199,7 @@ public class AdminController {
 				dokumentVariantRepository.delete(godkjent);
 			} catch (Exception e) {
 				log.warn(String.format("%s oppstod en feil under forsøk på sletting i dokumentvariantdatabasen med brevdataId=%s og feilmelding=%s",
-						MDC.get(MDCConstants.CALL_ID), brevdataId, e.getMessage()));
+						MDC.get(MDCConstants.MDC_CALL_ID), brevdataId, e.getMessage()));
 				throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på sletting i dokumentvariantdatabasen. Se Kibana for mer informasjon", e);
 			}
 			if (filinfoRepository.findAllByDokumentvariant(godkjent) != null) {
@@ -235,9 +235,9 @@ public class AdminController {
 			maskRepository.deleteMaskByMaskId(maskId);
 			log.info(String.format("%s har slettet ezbrev masking med maskId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID),maskId));
 		} catch (Exception e) {
-			log.warn(String.format(" %s oppstod en feil under forsøk på sletting av maskering i databasen med maskId=%s,  feilmelding=%s", MDC.get(MDCConstants.CALL_ID), maskId, e.getMessage()));
+			log.warn(String.format(" %s oppstod en feil under forsøk på sletting av maskering i databasen med maskId=%s,  feilmelding=%s", MDC.get(MDCConstants.MDC_CALL_ID), maskId, e.getMessage()));
 			throw new EzbrevTechnicalException(String.format(" %s oppstod en feil under forsøk på sletting av maskering i databasen med maskId=%s,  feilmelding=%s",
-					MDC.get(MDCConstants.CALL_ID), maskId, e.getMessage()));
+					MDC.get(MDCConstants.MDC_CALL_ID), maskId, e.getMessage()));
 		}
 	}
 

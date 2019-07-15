@@ -79,7 +79,7 @@ public class HentDokumentConsumer {
 		try {
 			MDC.put(MDCConstants.MDC_REQUEST_ID,"getDokument");
 			log.info(String.format("%s har mottat kall om å hente dokument fra journalV3 med journalpostId=%s, dokumentId=%s og env=%s",
-					MDC.get(MDCConstants.CALL_ID),journalpostId,dokumentId,env));
+					MDC.get(MDCConstants.MDC_CALL_ID),journalpostId,dokumentId,env));
 			response = journalV3.hentDokument(request);
 
 		} catch (HentDokumentDokumentIkkeFunnet | HentDokumentJournalpostIkkeFunnet err) {
@@ -163,7 +163,7 @@ public class HentDokumentConsumer {
 					.build();
 		} else {
 			throw new EzbrevTechnicalException(String.format("%s Finner ikke godkjent PDF med brevdataId=%s, dokumentvariantId=%s.",
-					MDC.get(MDCConstants.CALL_ID),brevdataId,dokumentvariant.getDokumentvariantId()));
+					MDC.get(MDCConstants.MDC_CALL_ID),brevdataId,dokumentvariant.getDokumentvariantId()));
 		}
 	}
 }

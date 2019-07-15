@@ -141,7 +141,7 @@ public class DokprodConsumer {
 			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
 		}
 		try {
-			log.info(String.format("%s har mottat kall til å hente ikke redigebart dokument med journalpostId=%s ",MDC.get(MDCConstants.CALL_ID),bestill.getJournalpostId()));
+			log.info(String.format("%s har mottat kall til å hente ikke redigebart dokument med journalpostId=%s ",MDC.get(MDCConstants.MDC_CALL_ID),bestill.getJournalpostId()));
 			return dokprodV3Client.getClient(env).produserIkkeredigerbartDokument(request);
 		} catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart e) {
 			log.warn(String.format("Brevmalen er ikke redigerbar og feiltet med journalpostId={} , feilmelding={}" , bestill.getJournalpostId(),e.getMessage()));
@@ -155,10 +155,10 @@ public class DokprodConsumer {
 			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
 					.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {
-			log.warn("%s SOAPFaultException ved kall til Dokprod. Feilmelding: {}",MDC.get(MDCConstants.CALL_ID), e.getMessage(), e);
+			log.warn("%s SOAPFaultException ved kall til Dokprod. Feilmelding: {}",MDC.get(MDCConstants.MDC_CALL_ID), e.getMessage(), e);
 			throw new EzbrevTechnicalException(String.format("%s SoapFaultException ved kall til Dokprod. Feilmelding: %s  Dersom feilmmeldingen lyder: Unmarshalling Error: unexpected element " +
 					"(uri:\"\", local:\"utledRegisterInfo\")..\" skyldes dette at en gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. " +
-					"Oppgrader Dokprod eller bytt miljø!", MDC.get(MDCConstants.CALL_ID),e.getMessage()));
+					"Oppgrader Dokprod eller bytt miljø!", MDC.get(MDCConstants.MDC_CALL_ID),e.getMessage()));
 		} catch (Exception e) {
 			log.warn("Dokprod feilet.", e);
 			throw new EzbrevTechnicalException("Dokprod feilet: " + e.getMessage(), e, e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
@@ -177,7 +177,7 @@ public class DokprodConsumer {
 		}
 		try {
 
-			log.info(String.format("%s producert redigerbart dokument fra env:%s med request={%s}", MDC.get(MDCConstants.CALL_ID),env,request));
+			log.info(String.format("%s producert redigerbart dokument fra env:%s med request={%s}", MDC.get(MDCConstants.MDC_CALL_ID),env,request));
 			return dokprodV3Client.getClient(env).produserRedigerbartDokument(request);
 		} catch (ProduserRedigerbartDokumentDokumentIkkeRedigerbart produserRedigerbartDokumentDokumentIkkeRedigerbart) {
 			log.warn("Malen er ikke redigerbar", produserRedigerbartDokumentDokumentIkkeRedigerbart);
