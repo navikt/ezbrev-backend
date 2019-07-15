@@ -69,7 +69,7 @@ public class GodkjennService {
                 .build();
 
         dokumentVariantRepository.save(dokumentvariant);
-        log.info(String.format("%s har opprettet dokumentvariant fra ezbrev databasen. dokumentvarinatId=%s brevdataId=%s ",MDC
+        log.info(String.format("%s har opprettet og lagret dokumentvariant i ezbrev databasen. dokumentvarinatId=%s brevdataId=%s ",MDC
                 .get(MDCConstants.MDC_REQUEST_ID),dokumentvariant.getDokumentvariantId(),brevdata.getBrevdataId()));
         return dokumentvariant;
     }

@@ -79,45 +79,58 @@ public class AdminController {
 	}
 
 	@GetMapping(value = "/dokumentmal/{dokumenttypeId}/masks")
-	@Monitor(value = "ezbrev_request",extraTags = {"process_code","findMasksForDokumentmal"},percentiles = {0.5,0.95})
-	public @ResponseBody
-	List<Mask> findMasksForDokumentmal(@PathVariable("dokumenttypeId") String dokumenttypeId)
-			throws EzbrevFunctionalException {
+	@ResponseBody
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "findMasksForDokumentmal"}, percentiles = {0.5, 0.95})
+	public List<Mask> findMasksForDokumentmal(@PathVariable("dokumenttypeId") String dokumenttypeId) throws EzbrevFunctionalException {
+
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "findMasksForDokumentmal");
 		Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(getDokumentIdfromDokumenttypeId(dokumenttypeId));
-		EzbrevAssert.notNull(dokumentmal, "Finner ikke dokumentmal med dokumenttypeId = " + dokumenttypeId);
+		EzbrevAssert.notNull(dokumentmal, String.format("Finner ikke dokumentmal med dokumenttypeId=%s ", dokumenttypeId));
 		log.info(String.format("%s har mottat kall om å hente masks for dokumentmal med dokumenttypeId=%s", MDC.get(MDCConstants.CALL_ID), dokumenttypeId));
-		return new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmal));
+		List<Mask> masks = new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmal));
+		log.info(String.format("%s har fått masks for dokumentmal med dokumentmalId=%s og dokumenttypeId=%s", MDC
+				.get(MDCConstants.MDC_REQUEST_ID), dokumentmal.getDokumentmalId(), dokumenttypeId));
+		return masks;
 	}
 
+
 	@GetMapping(value = "/brevdata/{brevdataId}/masks")
-	@Monitor(value = "ezbrev_request",extraTags = {"process_code", "hentMasksForBrevdataAndGroupBySideNr"},percentiles = {0.5,0.95})
-	public @ResponseBody
-	Map<Integer, List<Mask>> hentMasksForBrevdataAndGroupBySideNr(@PathVariable("brevdataId") Long brevdataId)
+	@ResponseBody
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "hentMasksForBrevdataAndGroupBySideNr"}, percentiles = {0.5, 0.95})
+	public Map<Integer, List<Mask>> hentMasksForBrevdataAndGroupBySideNr(@PathVariable("brevdataId") Long brevdataId)
 			throws EzbrevFunctionalException {
+
+		MDC.put(MDCConstants.MDC_REQUEST_ID, "hentMasksForBrevdataAndGroupBySideNr");
+		log.info(String.format("%s har mottat kall om å hente masks for brevdata med brevdataId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), brevdataId));
 		Long dokumentmalId = dokumentVariantRepository.findDokumentIdByBrevdataId(brevdataId);
 		EzbrevAssert.notNull(dokumentmalId, "Finner ikke tilhørende dokumentmal til brevdata med brevdataId = " + brevdataId);
 		List<Mask> maskList = new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId)));
+		log.info(String.format("%s har hentet masks for brevdata med brevdataId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), brevdataId));
 		return maskList.stream().collect(groupingBy(Mask::getSidenr));
 	}
 
 	@SecureAdmin
 	@ResponseStatus(HttpStatus.CREATED)
 	@PostMapping(value = "/dokumentmal/{dokumenttypeId}/masks")
-	public @ResponseBody
-	Mask saveMask(@RequestBody Mask mask,
-				  @PathVariable("dokumenttypeId") String dokumenttypeId)
-			throws EzbrevFunctionalException, EzbrevTechnicalException {
+	@ResponseBody
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "saveMask"}, percentiles = {0.5, 0.95})
+	public Mask saveMask(@RequestBody Mask mask,
+						 @PathVariable("dokumenttypeId") String dokumenttypeId) throws EzbrevFunctionalException, EzbrevTechnicalException {
 
+		MDC.put(MDCConstants.MDC_REQUEST_ID, "saveMask");
+		log.info(String.format("%s har mottat kall til å lagre ezbrev dokument i databasen for dokumenttypeId=%s", MDC
+				.get(MDCConstants.MDC_REQUEST_ID), dokumenttypeId));
 		assertMaskBrevDataForAttributes(mask);
 		mask.arrange();
 		EzbrevAssert.notNull(dokumenttypeId, "DokumenttypeId kan ikke være null");
 		Long dokumentmalId = getDokumentIdfromDokumenttypeId(dokumenttypeId);
 		Dokumentmal censorDokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
-		EzbrevAssert.notNull(censorDokumentmal, "Finner ikke dokumentmal med dokumenttypeId = " + dokumenttypeId);
+		EzbrevAssert.notNull(censorDokumentmal, String.format("Finner ikke dokumentmal med dokumenttypeId=%s ", dokumenttypeId));
 		mask.setDokumentmal(censorDokumentmal);
 
 		try {
+
+			log.info(String.format("%s har lagret dokument mask i databasen. dokumenttypeId=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID), dokumenttypeId));
 			return maskRepository.save(mask);
 		} catch (Exception e) {
 			log.warn("Det oppstod en feil under forsøk på å lagre til databasen", e);
@@ -130,18 +143,18 @@ public class AdminController {
 	@SecureAdmin
 	@ResponseStatus(HttpStatus.CREATED)
 	@PostMapping(value = "/brevdata/{brevdataId}/masks/{env}")
-	public @ResponseBody
-	MaskReply saveMaskForBrevdata(@RequestBody @Validated Mask mask,
-								  @PathVariable("brevdataId") Long brevdataId,
-								  @PathVariable("env") String env)
-			throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
+	@ResponseBody
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "saveMaskForBrevData"}, percentiles = {0.5, 0.95})
+	public MaskReply saveMaskForBrevdata(@RequestBody @Validated Mask mask,
+										 @PathVariable("brevdataId") Long brevdataId,
+										 @PathVariable("env") String env) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
 
 		assertMaskBrevDataForAttributes(mask);
 		mask.arrange();
 
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		Long dokumentmalId = brevdata.map(brev -> brev.getDokumentmal().getDokumentmalId())
-				.orElseThrow(()-> new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s",brevdataId)));
+				.orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s", brevdataId)));
 
 		Dokumentmal censorDokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
 		mask.setDokumentmal(censorDokumentmal);
@@ -157,6 +170,7 @@ public class AdminController {
 	@SecureAdmin
 	@ResponseStatus(HttpStatus.CREATED)
 	@PostMapping(value = "/brevpakke/{brevpakkeId}/")
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "changeLeveranseNavn"}, percentiles = {0.5, 0.95})
 	public void changeLeveranseNavn(@PathVariable("brevpakkeId") Long brevpakkeId) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		Brevpakke brevpakke = brevpakkeRepository.findBrevpakkeByBrevpakkeId(brevpakkeId);
 		EzbrevAssert.notNull(brevpakke, "Fant ingen brevpakke med brevpakkeID = " + brevpakkeId);
@@ -172,13 +186,13 @@ public class AdminController {
 	@SecureAdmin
 	@ResponseStatus(HttpStatus.OK)
 	@DeleteMapping(value = "/brevdata/{brevdataId}")
-	@Monitor(value = "ezbrev_request",extraTags = {"process_code","deleteBrevdata"},percentiles = {0.5,0.95})
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "deleteBrevdata"}, percentiles = {0.5, 0.95})
 	public void deleteBrevdata(@PathVariable("brevdataId") Long brevdataId)
 			throws EzbrevFunctionalException, EzbrevTechnicalException {
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		EzbrevAssert.notNull(brevdata, "Fant ingen brevdata med brevdataId = " + brevdataId);
-		Dokumentvariant godkjent = brevdata.map(brev->dokumentVariantRepository.findDokumentvariantByBrevdata(brev))
-				.orElseThrow(()-> new EzbrevFunctionalException(String.format("Fant ikke brev med brevdataId=%s",brevdataId)));
+		Dokumentvariant godkjent = brevdata.map(brev -> dokumentVariantRepository.findDokumentvariantByBrevdata(brev))
+				.orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brev med brevdataId=%s", brevdataId)));
 
 		if (godkjent != null) {
 			try {
@@ -208,11 +222,18 @@ public class AdminController {
 	@SecureAdmin
 	@ResponseStatus(HttpStatus.OK)
 	@DeleteMapping(value = "/mask/{maskId}")
-	public void deleteMask(@PathVariable("maskId") Long maskId)
-			throws EzbrevTechnicalException, EzbrevFunctionalException {
-		EzbrevAssert.notNull(maskRepository.findMaskByMaskId(maskId), String.format("Finner ikke maskering med maskeringsId =%s", maskId));
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "deleteMask"}, percentiles = {0.5, 0.95})
+	public void deleteMask(@PathVariable("maskId") Long maskId) throws EzbrevTechnicalException, EzbrevFunctionalException {
+		Optional<Mask> maskOptional = maskRepository.findMaskByMaskId(maskId);
 		try {
+			MDC.put(MDCConstants.MDC_REQUEST_ID, "deleteMask");
+			log.info(String.format("%s har mottat kall til å slette mask med maskId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), maskId));
+			if (!maskOptional.isPresent()) {
+				throw new EzbrevFunctionalException(String.format("%s har ikke fant maskering med maskId=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID), maskId));
+			}
+			log.info(String.format("%s har mottat kall til å slette mask med maskId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), maskId));
 			maskRepository.deleteMaskByMaskId(maskId);
+			log.info(String.format("%s har slettet ezbrev masking med maskId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID),maskId));
 		} catch (Exception e) {
 			log.warn(String.format(" %s oppstod en feil under forsøk på sletting av maskering i databasen med maskId=%s,  feilmelding=%s", MDC.get(MDCConstants.CALL_ID), maskId, e.getMessage()));
 			throw new EzbrevTechnicalException(String.format(" %s oppstod en feil under forsøk på sletting av maskering i databasen med maskId=%s,  feilmelding=%s",
@@ -224,17 +245,20 @@ public class AdminController {
 	@SecureAdmin
 	@ResponseStatus(HttpStatus.OK)
 	@DeleteMapping(value = "/brevdata/{brevdataId}/masks/{env}")
-	public @ResponseBody
-	List<byte[]> deleteMasksForBrevdata(@PathVariable("brevdataId") Long brevdataId,
-										@PathVariable("env") String env)
-			throws EzbrevFunctionalException, EzbrevTechnicalException {
+	@ResponseBody
+	@Monitor(value = "ezbrev_request",extraTags = {"process_code","deleteMasksForBrevdata"},percentiles = {0.5,0.95})
+	public List<byte[]> deleteMasksForBrevdata(@PathVariable("brevdataId") Long brevdataId,
+										@PathVariable("env") String env) throws EzbrevFunctionalException, EzbrevTechnicalException {
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-
-		Dokumentmal dokumentmal = brevdata.map(brev-> brev.getDokumentmal())
-				.orElseThrow(()-> new EzbrevFunctionalException(String.format("Fant ikke brev med brevdataId=%s",brevdataId)));
-		EzbrevAssert.notNull(dokumentmal, "Fant ingen dokumentmal tilhørende denne brevdataen");
+		Dokumentmal dokumentmal = brevdata.map(brev -> brev.getDokumentmal())
+				.orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brev med brevdataId=%s", brevdataId)));
 		try {
+			MDC.put(MDCConstants.MDC_REQUEST_ID,"deleteMasksForBrevdata");
+			log.info(String.format("%s har mottat kall til å slette masks for brecdata med env=%s, brevdataId=%s og dokumentmalId=%s",MDC
+					.get(MDCConstants.MDC_REQUEST_ID),env,brevdataId,dokumentmal.getDokumentmalId()));
 			maskRepository.deleteMasksByDokumentmal(dokumentmal);
+			log.info(String.format("%s har slettet masks for brevdata med env=%s, brevdataId=%s og dokumentmalId=%s",MDC
+					.get(MDCConstants.MDC_REQUEST_ID),env,brevdataId,dokumentmal.getDokumentmalId()));
 			return bestillController.pngPages(env, brevdataId);
 		} catch (Exception e) {
 			log.warn("Det oppstod en feil under forsøk på sletting av maskeringer i databasen", e);

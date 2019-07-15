@@ -4,6 +4,7 @@ import no.nav.ezbrev.domain.objects.Dokumentmal;
 import no.nav.ezbrev.domain.objects.Mask;
 import org.springframework.data.repository.CrudRepository;
 
+import java.util.Optional;
 import java.util.Set;
 
 public interface MaskRepository extends CrudRepository<Mask,Long> {
@@ -15,5 +16,5 @@ public interface MaskRepository extends CrudRepository<Mask,Long> {
 
     Mask save(Mask mask);
 
-    Mask findMaskByMaskId(Long maskId);
+    Optional<Mask> findMaskByMaskId(Long maskId);
 }

@@ -10,8 +10,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import javax.inject.Inject;
-
 /**
  * @author Andreas Skomedal, Visma Consulting.
  */
@@ -20,9 +18,11 @@ public class FasitConsumer {
 
 	private static final Logger LOG = LoggerFactory.getLogger(FasitConsumer.class);
 	public static final String SRV_USER_EZBREV = "srvezbrev";
+	private static final String IMPOSSIBLE ="impossible";
 
 
 	public final FasitClient client;
+	private static final String DOKKAT="dokkat";
 
 	public FasitConsumer(FasitClient client) {
 		this.client = client;
@@ -60,7 +60,7 @@ public class FasitConsumer {
 			case V3:
 				return getDokprod(env).getWebservice("Dokumentproduksjon_v3");
 			default:
-				throw new IllegalStateException("impossible");
+				throw new IllegalStateException(IMPOSSIBLE);
 		}
 	}
 
@@ -73,20 +73,20 @@ public class FasitConsumer {
             case V4:
                 return getDokprod(env).getWebservice("DokumentkatalogInfo_v4");
 			default:
-				throw new IllegalStateException("impossible");
+				throw new IllegalStateException(IMPOSSIBLE);
 		}
 	}
 
 	public String getDokkatRest(String env, DokkatVersion dokkatVersion) {
 		switch (dokkatVersion) {
 			case V2:
-				return client.getApplication(env, "dokkat").getRestservice("DokumenttypeInfo_v2");
+				return client.getApplication(env, DOKKAT).getRestservice("DokumenttypeInfo_v2");
 			case V3:
-				return client.getApplication(env, "dokkat").getRestservice("DokumenttypeInfo_v3");
+				return client.getApplication(env, DOKKAT).getRestservice("DokumenttypeInfo_v3");
 			case V4:
-				return client.getApplication(env, "dokkat").getRestservice("DokumenttypeInfo_v4");
+				return client.getApplication(env, DOKKAT).getRestservice("DokumenttypeInfo_v4");
 			default:
-				throw new IllegalStateException("impossible");
+				throw new IllegalStateException(IMPOSSIBLE);
 		}
 	}
 
