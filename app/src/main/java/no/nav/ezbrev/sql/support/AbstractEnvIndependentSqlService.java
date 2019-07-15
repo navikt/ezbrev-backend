@@ -30,8 +30,12 @@ import static java.util.Collections.sort;
  */
 public abstract class AbstractEnvIndependentSqlService {
 
-	@Inject
-	private FasitConsumer fasitConsumer;
+
+	private final FasitConsumer fasitConsumer;
+
+	public AbstractEnvIndependentSqlService(FasitConsumer fasitConsumer) {
+		this.fasitConsumer = fasitConsumer;
+	}
 
 	private LoadingCache<String, JdbcTemplate> templateCache = CacheBuilder.newBuilder()
 			.expireAfterWrite(60, TimeUnit.MINUTES)
@@ -56,17 +60,19 @@ public abstract class AbstractEnvIndependentSqlService {
 				.build(new CacheLoader<Long, XmlResult.Journalpost>() {
 					@Override
 					public XmlResult.Journalpost load(Long key) throws Exception {
-						return new XmlResult.Journalpost().journalpostId(key);
+						return XmlResult.Journalpost.builder().journalpostId(key).build();
 					}
 				});
 		maps.stream().forEach(row -> {
 			try {
 				jps.get(getBigDecAsLong(row, "JOURNALPOST_ID"))
-						.dokument(new XmlResult.Dokument()
-								.dokumentInfoId(getBigDecAsLong(row, "DOKUMENT_INFO_ID"))
+						.dokument(XmlResult.Dokument.builder()
+								.dokumentInfoId(getBigDecAsLong(row,"DOKUMENT_INFO_ID"))
 								.time(getTimestampAndFormat(row, datoOpprettetColumn()))
 								.brevmal((String) row.get(brevmalColumn()))
-								.xml(getBlobAsString(row, xmlColumn())));
+								.xml(getBlobAsString(row,xmlColumn()))
+								.build());
+				;
 			} catch (ExecutionException e) {
 				throw new RuntimeException(e);
 			}
@@ -75,7 +81,11 @@ public abstract class AbstractEnvIndependentSqlService {
 		List<XmlResult.Journalpost> journalposts = Lists.newArrayList(jps.asMap().values());
 		journalposts.forEach(journalpost -> sort(journalpost.getDokuments()));
 		sort(journalposts);
-		return new XmlResult().mottakerId(mottakerId).journalposts(journalposts);
+		return XmlResult.builder()
+				.mottakerId(mottakerId)
+				.journalposts(journalposts)
+				.build();
+
 	}
 
 	protected String getTimestampAndFormat(Map<String, Object> row, String column) {

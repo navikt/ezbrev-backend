@@ -2,8 +2,10 @@ package no.nav.ezbrev.sql.to;
 
 
 import com.google.common.collect.Lists;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
@@ -14,10 +16,13 @@ import java.util.List;
 @Setter
 @Getter
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class XmlResult {
 
 	private String mottakerId;
 	private List<Journalpost> journalposts;
+	private Dokument dokument;
 
 	@Getter
 	@Setter

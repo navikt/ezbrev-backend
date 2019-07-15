@@ -1,6 +1,7 @@
 package no.nav.ezbrev.sql.support;
 
 
+import no.nav.ezbrev.consumer.FasitConsumer;
 import no.nav.ezbrev.sql.BestillingXmlService;
 import no.nav.ezbrev.sql.to.XmlResult;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -33,6 +34,11 @@ public class JoarkSqlService extends AbstractEnvIndependentSqlService implements
 			//"LEFT JOIN T_SAKSRELASJON s ON s.journalpost_id = j.journalpost_id " +
 			"INNER JOIN T_DOKUMENT_FIL df ON f.FIL_UUID = df.FIL_UUID " +
 			"WHERE f.k_variant_format = 'BREVBESTILLING' ";
+
+
+	public JoarkSqlService(FasitConsumer fasitConsumer) {
+		super(fasitConsumer);
+	}
 
 	@Override
 	public XmlResult getXmlForJpId(Long jpid, String env) {
