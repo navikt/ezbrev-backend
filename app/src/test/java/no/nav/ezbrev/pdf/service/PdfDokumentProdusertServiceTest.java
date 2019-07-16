@@ -7,7 +7,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
-import static no.nav.ezbrev.pdf.service.TestUtils.classpathToByte;
+import static no.nav.ezbrev.utils.TestUtils.classpathToByte;
 
 
 public class PdfDokumentProdusertServiceTest {

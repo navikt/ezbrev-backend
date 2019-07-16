@@ -6,9 +6,11 @@ import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.config.alias.ServiceuserTAlias;
 import no.nav.ezbrev.monitor.DokMonitoringAspect;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.retry.annotation.EnableRetry;
 
 /**
@@ -22,6 +24,8 @@ import org.springframework.retry.annotation.EnableRetry;
 })
 
 @Configuration
+@EnableAutoConfiguration
+@EnableAspectJAutoProxy
 @EnableRetry
 public class ApplicationConfig {
 	@Bean

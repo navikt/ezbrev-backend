@@ -1,4 +1,4 @@
-package no.nav.ezbrev.pdf.service;
+package no.nav.ezbrev.utils;
 
 import org.apache.commons.io.IOUtils;
 import org.springframework.core.io.ClassPathResource;

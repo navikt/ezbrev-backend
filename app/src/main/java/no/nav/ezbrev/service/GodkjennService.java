@@ -53,7 +53,7 @@ public class GodkjennService {
         log.info(String.format("%s har oppretet PDF dokument fra ezbrev databasen. brevdataId=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID),godkjenn.getBrevdataId()));
     }
 
-    private Dokumentvariant createAndSaveDokumentvariant(Godkjenn godkjenn, Brevdata brevdata, Dokumentvariant dokumentvariant) {
+    public Dokumentvariant createAndSaveDokumentvariant(Godkjenn godkjenn, Brevdata brevdata, Dokumentvariant dokumentvariant) {
 
        if(dokumentvariant.getDokumentvariantId()==null){
            dokumentvariant.setDokumentmal(brevdata.getDokumentmal());

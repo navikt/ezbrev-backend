@@ -16,7 +16,7 @@ import javax.inject.Inject;
 @Component
 public class STSConfig {
 
-	@Value("${securityTokenService.url}")
+	@Value("${security_token_service.url}")
 	private String stsUrl;
 
 	@Inject
