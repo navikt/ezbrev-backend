@@ -92,7 +92,7 @@ public class DokprodConsumer {
 		} else {
 			JournalPostDokumentInfo journalPostDokumentInfo = produserBrev(bestill, env);
 			BestillResponse response = hentConsumerUtil.hentRedigerbartDokument(journalPostDokumentInfo, env);
-			log.info(String.format("IkkeRedigerbart dokument med dokumenttypeId=%s bestilt. journalpostId=%s, dokumentInfoId=%s", bestill
+			log.info(String.format("IkkeRedigerbart dokument bestilt med dokumenttypeId=%s, journalpostId=%s og dokumentInfoId=%s", bestill
 					.getBrevmal(), response.getJournalpostId(), response.getDokumentInfoId()));
 			return response;
 		}

@@ -2,7 +2,6 @@ package no.nav.ezbrev.pdf.service;
 
 import de.redsix.pdfcompare.PdfComparator;
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.repository.FilinfoRepository;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -14,6 +13,7 @@ import org.springframework.stereotype.Component;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -24,11 +24,9 @@ import java.util.List;
 public class PdfDokumentProdusertService {
 
 	private static final String OUTPUT_DIR = "/tmp/";
-	private final HentDokumentConsumer hentDokumentConsumer;
 	private final FilinfoRepository filinfoRepository;
 
-	public PdfDokumentProdusertService(HentDokumentConsumer hentDokumentConsumer, FilinfoRepository filinfoRepository) {
-		this.hentDokumentConsumer = hentDokumentConsumer;
+	public PdfDokumentProdusertService(FilinfoRepository filinfoRepository) {
 		this.filinfoRepository = filinfoRepository;
 	}
 
@@ -55,6 +53,20 @@ public class PdfDokumentProdusertService {
 		}
 
 	}
+
+
+	public byte[] produserByteArrayFraPDFDokument(String filNavn) throws IOException{
+
+		File fil = new File(filNavn);
+		ByteArrayOutputStream dokumentByteStream = new ByteArrayOutputStream();
+		FileInputStream fileInputStream = new FileInputStream(fil);
+		byte[] byteArrayData = new byte[(int)fil.length()];
+		fileInputStream.read(byteArrayData);
+		fileInputStream.close();
+		return byteArrayData;
+	}
+
+
 
 
 	public List<byte[]> konverterPdfToImage(byte[] inputPdf) throws IOException {

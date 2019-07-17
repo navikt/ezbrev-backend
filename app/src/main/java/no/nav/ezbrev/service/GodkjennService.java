@@ -25,75 +25,78 @@ import java.util.Optional;
 @Slf4j
 public class GodkjennService {
 
-    private final BrevdataRepository brevdataRepository;
-    private final DokumentVariantRepository dokumentVariantRepository;
-    private final FilinfoRepository filinfoRepository;
+	private final BrevdataRepository brevdataRepository;
+	private final DokumentVariantRepository dokumentVariantRepository;
+	private final FilinfoRepository filinfoRepository;
 
 
-    public GodkjennService(BrevdataRepository brevdataRepository, DokumentVariantRepository dokumentVariantRepository,
-                           FilinfoRepository filinfoRepository) {
-        this.brevdataRepository = brevdataRepository;
-        this.dokumentVariantRepository = dokumentVariantRepository;
-        this.filinfoRepository = filinfoRepository;
-    }
-
+	public GodkjennService(BrevdataRepository brevdataRepository, DokumentVariantRepository dokumentVariantRepository,
+						   FilinfoRepository filinfoRepository) {
+		this.brevdataRepository = brevdataRepository;
+		this.dokumentVariantRepository = dokumentVariantRepository;
+		this.filinfoRepository = filinfoRepository;
+	}
 
 
 	public void godkjennBrevdata(Godkjenn godkjenn) throws EzbrevFunctionalException {
-        Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(godkjenn.getBrevdataId());
-        Dokumentvariant dokumentvariant= brevdata.map(brev ->
-                createAndSaveDokumentvariant(godkjenn,brev,dokumentVariantRepository.findDokumentvariantByBrevdata(brev)))
-                .orElseThrow(()->  new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s",brevdata.get().getBrevdataId())));
 
-        filinfoRepository.deleteAllByDokumentvariant(dokumentvariant);
+		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(godkjenn.getBrevdataId());
+		if (brevdata.isPresent()) {
+			Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata.get());
+			filinfoRepository.deleteAllByDokumentvariant(dokumentvariant);
+			opprettPngs(godkjenn, dokumentvariant);
+			log.info(String.format("%s har oppretet png-bilder fra ezbrev databasen. brevdataId=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID), godkjenn.getBrevdataId()));
+			opprettPdf(godkjenn, dokumentvariant);
+			log.info(String.format("%s har oppretet PDF dokument fra ezbrev databasen. brevdataId=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID), godkjenn.getBrevdataId()));
 
-        opprettPngs(godkjenn, dokumentvariant);
-        log.info(String.format("%s har oppretet png-bilder fra ezbrev databasen. brevdataId=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID),godkjenn.getBrevdataId()));
-        opprettPdf(godkjenn, dokumentvariant);
-        log.info(String.format("%s har oppretet PDF dokument fra ezbrev databasen. brevdataId=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID),godkjenn.getBrevdataId()));
-    }
 
-    public Dokumentvariant createAndSaveDokumentvariant(Godkjenn godkjenn, Brevdata brevdata, Dokumentvariant dokumentvariant) {
+		} else {
+			throw new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s", brevdata.get().getBrevdataId()));
+		}
 
-       if(dokumentvariant.getDokumentvariantId()==null){
-           dokumentvariant.setDokumentmal(brevdata.getDokumentmal());
-           dokumentvariant.setBrevdata(brevdata);
+	}
 
-       }
+	public Dokumentvariant createAndSaveDokumentvariant(Godkjenn godkjenn, Brevdata brevdata, Dokumentvariant dokumentvariant) {
 
-      dokumentvariant =  Dokumentvariant.builder()
-                .godkjentAv(MDC.get(MDCConstants.USER_ID))
-                .beskrivelse(godkjenn.getBeskrivelse())
-                .godkjentDato(LocalDateTime.now())
-                .godkjentMiljoe(godkjenn.getEnv())
-                .build();
+		if (dokumentvariant.getDokumentvariantId() == null) {
+			dokumentvariant.setDokumentmal(brevdata.getDokumentmal());
+			dokumentvariant.setBrevdata(brevdata);
 
-        dokumentVariantRepository.save(dokumentvariant);
-        log.info(String.format("%s har opprettet og lagret dokumentvariant i ezbrev databasen. dokumentvarinatId=%s brevdataId=%s ",MDC
-                .get(MDCConstants.MDC_REQUEST_ID),dokumentvariant.getDokumentvariantId(),brevdata.getBrevdataId()));
-        return dokumentvariant;
-    }
+		}
 
-    private void opprettPngs(Godkjenn godkjenn, Dokumentvariant dokumentvariant){
-        List<byte[]> pages = godkjenn.getPngPages();
-        for (int i = 0; i < pages.size(); i++) {
-            byte[] bytes = pages.get(i);
+		dokumentvariant = Dokumentvariant.builder()
+				.godkjentAv(MDC.get(MDCConstants.USER_ID))
+				.beskrivelse(godkjenn.getBeskrivelse())
+				.godkjentDato(LocalDateTime.now())
+				.godkjentMiljoe(godkjenn.getEnv())
+				.build();
 
-            filinfoRepository.save(FilInfo.builder()
-                    .dokumentvariant(dokumentvariant)
-                    .fil(bytes)
-                    .filtypeKode(FiltypeKode.PNG)
-                    .filnavn(String.format("page_%s",i + 1))
-                    .build());
-        }
-    }
+		dokumentVariantRepository.save(dokumentvariant);
+		log.info(String.format("%s har opprettet og lagret dokumentvariant i ezbrev databasen. dokumentvarinatId=%s brevdataId=%s ", MDC
+				.get(MDCConstants.MDC_REQUEST_ID), dokumentvariant.getDokumentvariantId(), brevdata.getBrevdataId()));
+		return dokumentvariant;
+	}
 
-    private void opprettPdf(Godkjenn godkjenn, Dokumentvariant dokumentvariant) {
-        filinfoRepository.save(FilInfo.builder()
-                .dokumentvariant(dokumentvariant)
-                .fil(godkjenn.getPdf())
-                .filtypeKode(FiltypeKode.PDF)
-                .filnavn("page_" +"pdf")
-                .build());
-    }
+	public void opprettPngs(Godkjenn godkjenn, Dokumentvariant dokumentvariant) {
+		List<byte[]> pages = godkjenn.getPngPages();
+		for (int i = 0; i < pages.size(); i++) {
+			byte[] bytes = pages.get(i);
+
+			filinfoRepository.save(FilInfo.builder()
+					.dokumentvariant(dokumentvariant)
+					.fil(bytes)
+					.filtypeKode(FiltypeKode.PNG)
+					.filnavn(String.format("page_%s", i + 1))
+					.build());
+		}
+	}
+
+	public void opprettPdf(Godkjenn godkjenn, Dokumentvariant dokumentvariant) {
+		filinfoRepository.save(FilInfo.builder()
+				.dokumentvariant(dokumentvariant)
+				.fil(godkjenn.getPdf())
+				.filtypeKode(FiltypeKode.PDF)
+				.filnavn("page_" + "pdf")
+				.build());
+	}
 }

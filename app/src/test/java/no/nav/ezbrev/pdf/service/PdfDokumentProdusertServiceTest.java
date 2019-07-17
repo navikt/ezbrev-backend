@@ -1,7 +1,8 @@
 package no.nav.ezbrev.pdf.service;
 
 import no.nav.ezbrev.domain.objects.Brevdata;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+
 
 import java.io.File;
 import java.io.FileOutputStream;

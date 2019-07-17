@@ -8,6 +8,7 @@ import no.nav.freg.security.oidc.auth.common.OidcTokenAuthentication;
 import no.nav.freg.security.oidc.idp.validation.ValidationResult;
 import no.nav.freg.security.test.oidc.tools.OidcTestService;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.runner.RunWith;
 import org.slf4j.MDC;
 import org.springframework.boot.test.autoconfigure.core.AutoConfigureCache;
@@ -18,10 +19,13 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureTestEnti
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.cache.CacheManager;
 import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.web.servlet.RequestBuilder;
 
 import javax.inject.Inject;
+import javax.servlet.ServletContext;
 import javax.transaction.Transactional;
 import java.util.UUID;
 
@@ -46,19 +50,23 @@ public class AbstractIT {
 
 	@Inject
 	protected CacheManager cacheManager;
-	private String CALL_ID= UUID.randomUUID().toString();
+	private String CALL_ID = UUID.randomUUID().toString();
 
 
 	@BeforeEach
-	public void setUp(){
+	public void setUp() {
 		WireMock.resetToDefault();
 		WireMock.resetAllRequests();
-		MDC.put(MDCConstants.MDC_CALL_ID,CALL_ID);
+		MDC.put(MDCConstants.MDC_CALL_ID, CALL_ID);
 		SecurityContextHolder.getContext()
-				.setAuthentication(new OidcTokenAuthentication("test","test", ValidationResult.builder().build()));
+				.setAuthentication(new OidcTokenAuthentication("test", "test", ValidationResult.builder().build()));
 		cacheManager.getCache(BREVMALER_CACHENAME).clear();
 
 	}
+
+
+
+}
 
 
 */
