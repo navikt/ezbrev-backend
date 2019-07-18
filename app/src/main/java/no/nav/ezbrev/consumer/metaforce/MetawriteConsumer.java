@@ -28,8 +28,12 @@ public class MetawriteConsumer {
 
 	private static final Pattern PATTERN = Pattern.compile(".+\".*leaseid=(.+?)[ \"].*");
 
-	@Inject
-	private MetawriteClient client;
+
+	private final MetawriteClient client;
+
+	public MetawriteConsumer(MetawriteClient client) {
+		this.client = client;
+	}
 
 	public void finalizeMetaforceDocument(String env, String url) {
 		String leaseId = mapLeaseUrlToId(url);

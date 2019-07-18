@@ -12,6 +12,7 @@ import no.nav.dokkat.api.tkat020.v4.DokumentTypeInfoToV4;
 import no.nav.ezbrev.domain.to.DokumenttypeInfoTo;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.service.fasit.DokkatVersion;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
@@ -34,15 +35,13 @@ public class DokumentkatalogAdminRestConsumer {
 
 	private final Map<String, RestTemplate> restTemplateMap;
 
-
 	private final FasitConsumer fasitConsumer;
-
-
 
 	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
 
 	public DokumentkatalogAdminRestConsumer(Map<String, RestTemplate> restTemplateMap,
-											@Value("${dokumenttypeinfov4.url}") String dokumenttypeInfoV4Url,FasitConsumer fasitConsumer) {
+											@Value("${dokumenttypeinfov4.url}") String dokumenttypeInfoV4Url,
+											FasitConsumer fasitConsumer) {
 		this.restTemplateMap = restTemplateMap;
 		this.fasitConsumer=fasitConsumer;
 	}
@@ -56,6 +55,7 @@ public class DokumentkatalogAdminRestConsumer {
 	 */
 	@Cacheable(value = TKAT020_CACHE)
 	@Retryable(include = EzbrevTechnicalException.class, maxAttempts = 3, backoff = @Backoff(delay = 200, multiplier = 2), exceptionExpression = EXCEPTION_EXPRESSION_STRING)
+	@Monitor(value="ezbrev_consumer_request",extraTags = {"consumer","DOKKAT","process_code","getDokumenttypeInfo"},percentiles = {0.5,0.95})
 	public DokumenttypeInfoTo getDokumenttypeInfo(final String dokumenttypeId, String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		Histogram.Timer requestTimer = requestLatency.labels("", "", "Dokkat::TKAT020:getDokumentTypeInfo")
 				.startTimer();

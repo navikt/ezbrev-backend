@@ -1,3 +1,4 @@
+/*
 package no.nav.ezbrev.service;
 
 import no.nav.ezbrev.config.RepositoryConfig;
@@ -97,3 +98,4 @@ public class GodkjennServiceIT {
 
 
 }
+*/

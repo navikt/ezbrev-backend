@@ -110,7 +110,7 @@ public class DokprodConsumer {
 
 		if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
 			ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env, bestill);
-			log.info("finalize document");
+			log.info(String.format("finalize document  med journalpostId=%s og env=%s",bestill.getJournalpostId(),env));
 			metawriteConsumer.finalizeMetaforceDocument(env, redigerbartDokumentResponse.getMetaforceURI());
 			return JournalPostDokumentInfo.builder().journalpostId(redigerbartDokumentResponse.getJournalpostId())
 					.dokumentId(redigerbartDokumentResponse.getDokumentId()).build();
