@@ -1,6 +1,6 @@
 package no.nav.ezbrev.utils;
 
-import no.nav.ezbrev.domain.kode.FiltypeKode;
+import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Brevpakke;
 import no.nav.ezbrev.domain.objects.Dokumentmal;
@@ -9,6 +9,7 @@ import no.nav.ezbrev.domain.objects.FilInfo;
 import no.nav.ezbrev.domain.to.Bestill;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.Godkjenn;
+import org.slf4j.MDC;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -25,7 +26,7 @@ public class TestEzBrevDataUtil {
 	public static final Long FILINFO_ID = 182339L;
 	public static final Long DOKUMENTVARIANT_ID=31147l;
 	public static final String MAL_ID ="638be904-54df-42f3-abe5-0311ea0f90e8";
-	public static final String GODKJENT_AV ="A155956";
+	public static final String USER_ID ="Z1234567";
 	public static final String GODKJENT_MILJOE="q";
 	public static final String BESKRIVELSE ="Foreldrepengebrev 4.0.90 000085 NB";
 	public static final String TITLE ="Vedtak om avslag på foreldrepenger";
@@ -98,7 +99,6 @@ public class TestEzBrevDataUtil {
 				.brevdata(createBrevData())
 				.beskrivelse(BESKRIVELSE)
 				.dokumentmal(createDokumentmal())
-				.godkjentAv(GODKJENT_AV)
 				.build();
 
 	}

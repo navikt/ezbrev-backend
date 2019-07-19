@@ -5,6 +5,8 @@ import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.modig.security.ws.SystemSAMLOutInterceptor;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.DokumentproduksjonV2;
 import org.apache.cxf.ws.addressing.WSAddressingFeature;
+import org.springframework.boot.autoconfigure.AutoConfigurationPackage;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -25,6 +27,7 @@ public class DokumentProduksjonV2Config extends AbstractCxfEndpointConfig {
 	private static final QName DOKPROD_V2_SERVICE_QNAME = new QName(NAMESPACE, "Dokumentproduksjon_v2");
 
 	public static final String WSDL_URL = "wsdl/no/nav/tjeneste/virksomhet/dokumentproduksjon/v2/Binding.wsdl";
+
 
 	@Bean
 	public DokumentproduksjonV2 dokumentproduksjonV2(DokprodV2Alias dokprodV2Alias, NavAppCertAlias navAppCertAlias) {

@@ -38,7 +38,7 @@ import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
 @AutoConfigureCache
 @AutoConfigureDataLdap
 @Transactional
-public class AbstractIT {
+public class AbstractEzbrevBakendITest {
 
 	@Inject
 	protected TestRestTemplate testRestTemplate;

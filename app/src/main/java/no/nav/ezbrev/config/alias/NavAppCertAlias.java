@@ -4,6 +4,7 @@ import static no.nav.modig.security.ws.AbstractSAMLOutInterceptor.SYSTEM_PROPERT
 import static no.nav.modig.security.ws.AbstractSAMLOutInterceptor.SYSTEM_PROPERTY_APPCERT_FILE;
 import static no.nav.modig.security.ws.AbstractSAMLOutInterceptor.SYSTEM_PROPERTY_APPCERT_PASSWORD;
 
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -18,6 +19,7 @@ import javax.annotation.PostConstruct;
  */
 @Getter
 @Setter
+@Builder
 @ToString
 @ConfigurationProperties("srvezbrevcert")
 @Validated

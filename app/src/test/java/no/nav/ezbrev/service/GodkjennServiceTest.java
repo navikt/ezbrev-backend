@@ -1,5 +1,6 @@
 package no.nav.ezbrev.service;
 
+import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Dokumentvariant;
@@ -16,19 +17,27 @@ import no.nav.freg.security.oidc.auth.common.OidcTokenAuthentication;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+import org.slf4j.MDC;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
+import static no.nav.ezbrev.utils.TestEzBrevDataUtil.BESKRIVELSE;
 import static no.nav.ezbrev.utils.TestEzBrevDataUtil.BREVDATA_ID;
+import static no.nav.ezbrev.utils.TestEzBrevDataUtil.DOKUMENTMAL_ID;
 import static no.nav.ezbrev.utils.TestEzBrevDataUtil.DOKUMENTVARIANT_ID;
+import static no.nav.ezbrev.utils.TestEzBrevDataUtil.GODKJENT_MILJOE;
+import static no.nav.ezbrev.utils.TestEzBrevDataUtil.USER_ID;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.mockito.Matchers.any;
+import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.ignoreStubs;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.hamcrest.CoreMatchers.is;
 
 public class GodkjennServiceTest {
 
@@ -61,12 +70,13 @@ public class GodkjennServiceTest {
 		dokumentVariantRepository = mock(DokumentVariantRepository.class);
 		filinfoRepository = mock(FilinfoRepository.class);
 		brevdataRepository = mock(BrevdataRepository.class);
-
+		MDC.put(MDCConstants.USER_ID, USER_ID);
 		when(brevdataRepository.save(any(Brevdata.class))).thenReturn(TestEzBrevDataUtil.createBrevData());
 
-		when(dokumentVariantRepository.save(any(Dokumentvariant.class))).thenReturn(TestEzBrevDataUtil.createDokumentVariant());
+		when(dokumentVariantRepository.save(any(Dokumentvariant.class)))
+				.thenReturn(TestEzBrevDataUtil.createDokumentVariant());
 
-		when(brevdataRepository.findBrevdataByBrevdataId(any())).thenReturn(Optional.of(TestEzBrevDataUtil.createBrevData()));
+		when(brevdataRepository.findBrevdataByBrevdataId(TestEzBrevDataUtil.createGodkjenn().getBrevdataId())).thenReturn(Optional.of(TestEzBrevDataUtil.createBrevData()));
 
 		when(filinfoRepository.save(any(FilInfo.class)))
 				.thenReturn(TestEzBrevDataUtil.createFilinfo().filtypeKode(FiltypeKode.PDF).build());
@@ -96,9 +106,20 @@ public class GodkjennServiceTest {
 	@Test
 	public void shouldCreateAndSaveDokumentVariant() throws IOException{
 
-		Dokumentvariant dokumentvariant=godkjennService.createAndSaveDokumentvariant(TestEzBrevDataUtil.createGodkjenn(),
-				TestEzBrevDataUtil.createBrevData(), TestEzBrevDataUtil.createDokumentVariant());
+		Dokumentvariant dokumentvariant = TestEzBrevDataUtil.createDokumentVariant();
+		dokumentvariant.setGodkjentAv(MDC.get(MDCConstants.USER_ID));
 
+		Dokumentvariant dokumentvariantResponse=godkjennService.createAndSaveDokumentvariant(TestEzBrevDataUtil.createGodkjenn(),
+				TestEzBrevDataUtil.createBrevData(), dokumentvariant);
+		assertThat(dokumentvariantResponse.getDokumentvariantId(),is(DOKUMENTVARIANT_ID));
+		assertThat(dokumentvariantResponse.getGodkjentMiljoe(),is(GODKJENT_MILJOE));
+		assertThat(dokumentvariantResponse.getGodkjentAv(),is(USER_ID));
+		assertThat(dokumentvariant.getBeskrivelse(),is(BESKRIVELSE));
+		Brevdata brevdata=dokumentvariantResponse.getBrevdata();
+
+		assertThat(brevdata.getBrevdataId(),is(BREVDATA_ID));
+		assertThat(brevdata.getDokumentmal().getDokumentmalId(),is(DOKUMENTMAL_ID));
+		assertThat(brevdata.getXmlInnhold(),is("test_document.pdf"));
 		verify(dokumentVariantRepository).save(any(Dokumentvariant.class));
 
 
@@ -109,10 +130,10 @@ public class GodkjennServiceTest {
 	@Test
 	public void shouldOpprettPdfFraBrecData(){
 
+		FilInfo filInfo = TestEzBrevDataUtil.createFilinfo().filtypeKode(FiltypeKode.PDF).build();
+		doReturn(filInfo).when(filinfoRepository).save(any());
 		godkjennService.opprettPdf(TestEzBrevDataUtil.createGodkjenn(),TestEzBrevDataUtil.createDokumentVariant());
-
 		verify(filinfoRepository).save(any(FilInfo.class));
-
 
 	}
 

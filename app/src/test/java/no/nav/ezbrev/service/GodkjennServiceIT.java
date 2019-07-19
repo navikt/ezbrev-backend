@@ -1,6 +1,5 @@
 package no.nav.ezbrev.service;
 
-import no.nav.ezbrev.config.RepositoryConfig;
 import no.nav.ezbrev.domain.objects.Dokumentvariant;
 import no.nav.ezbrev.domain.to.Godkjenn;
 import no.nav.ezbrev.pdf.service.PdfDokumentProdusertService;
@@ -10,17 +9,14 @@ import no.nav.ezbrev.repository.FilinfoRepository;
 import no.nav.ezbrev.utils.TestEzBrevDataUtil;
 import no.nav.ezbrev.utils.TestUtils;
 import no.nav.freg.security.oidc.auth.common.OidcTokenAuthentication;
-
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.mockito.Mock;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import javax.inject.Inject;
 import java.io.IOException;
@@ -28,24 +24,20 @@ import java.io.IOException;
 import static no.nav.ezbrev.utils.TestEzBrevDataUtil.DOKUMENTVARIANT_ID;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
+import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.when;
 
-@ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = {RepositoryConfig.class,
-		BrevdataRepository.class,
-		DokumentVariantRepository.class,
-		FilinfoRepository.class
-})
-@ActiveProfiles("itest")
-@DataJpaTest
+
 public class GodkjennServiceIT {
 
-	@Inject
+	@Mock
 	private DokumentVariantRepository dokumentVariantRepository;
 
-	@Inject
+	@Mock
 	private FilinfoRepository filinfoRepository;
 
-	@Inject
+	@Mock
 	private BrevdataRepository brevdataRepository;
 	@Inject
 	private GodkjennService godkjennService;
@@ -67,7 +59,7 @@ public class GodkjennServiceIT {
 	}
 
 
-	@BeforeEach
+	@AfterEach
 	public void cleanUp(){
 		dokumentVariantRepository.deleteAll();
 		filinfoRepository.deleteAll();
@@ -75,13 +67,16 @@ public class GodkjennServiceIT {
 	}
 
 	@Test
-	@DisplayName("")
+	@DisplayName("Opprett og lage dokumentvariant")
 	@Disabled
 	public void shouldOpprettOgLageDokumentVariant() throws IOException{
 
+		Dokumentvariant dokumentvariant = TestEzBrevDataUtil.createDokumentVariant();
 
-		Dokumentvariant dokumentvariant =  godkjennService.createAndSaveDokumentvariant(godkjenn,TestEzBrevDataUtil.createBrevData(),
-				TestEzBrevDataUtil.createDokumentVariant());
+		when(dokumentVariantRepository.save(any(Dokumentvariant.class))).thenReturn(dokumentvariant);
+	//	doReturn(TestEzBrevDataUtil.createDokumentVariant()).when(dokumentVariantRepository).findAllByDokumentvariantId(DOKUMENTVARIANT_ID);
+		dokumentvariant =  godkjennService.createAndSaveDokumentvariant(TestEzBrevDataUtil.createGodkjenn(),TestEzBrevDataUtil.createBrevData(),
+				dokumentvariant);
 
 		Dokumentvariant result=dokumentVariantRepository.findAllByDokumentvariantId(dokumentvariant.getDokumentvariantId());
 
