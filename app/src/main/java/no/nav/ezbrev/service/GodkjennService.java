@@ -58,23 +58,27 @@ public class GodkjennService {
 
 	public Dokumentvariant createAndSaveDokumentvariant(Godkjenn godkjenn, Brevdata brevdata, Dokumentvariant dokumentvariant) {
 
+		Dokumentvariant lagretDokumentvariant=Dokumentvariant.builder().build();
+
 		if (dokumentvariant.getDokumentvariantId() == null) {
-			dokumentvariant.setDokumentmal(brevdata.getDokumentmal());
-			dokumentvariant.setBrevdata(brevdata);
+
+
+			lagretDokumentvariant.setDokumentmal(brevdata.getDokumentmal());
+			lagretDokumentvariant.setBrevdata(brevdata);
 
 		}
 
-		dokumentvariant = Dokumentvariant.builder()
+		lagretDokumentvariant = Dokumentvariant.builder()
 				.godkjentAv(MDC.get(MDCConstants.USER_ID))
 				.beskrivelse(godkjenn.getBeskrivelse())
 				.godkjentDato(LocalDateTime.now())
 				.godkjentMiljoe(godkjenn.getEnv())
 				.build();
 
-		dokumentVariantRepository.save(dokumentvariant);
+		dokumentVariantRepository.save(lagretDokumentvariant);
 		log.info(String.format("%s har opprettet og lagret dokumentvariant i ezbrev databasen. dokumentvarinatId=%s brevdataId=%s ", MDC
-				.get(MDCConstants.MDC_REQUEST_ID), dokumentvariant.getDokumentvariantId(), brevdata.getBrevdataId()));
-		return dokumentvariant;
+				.get(MDCConstants.MDC_REQUEST_ID), lagretDokumentvariant.getDokumentvariantId(), brevdata.getBrevdataId()));
+		return lagretDokumentvariant;
 	}
 
 	public void opprettPngs(Godkjenn godkjenn, Dokumentvariant dokumentvariant) {

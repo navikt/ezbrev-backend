@@ -1,5 +1,6 @@
 package no.nav.ezbrev.service;
 
+import no.nav.ezbrev.domain.kode.FiltypeKode;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Dokumentvariant;
 import no.nav.ezbrev.domain.objects.FilInfo;
@@ -13,17 +14,21 @@ import no.nav.ezbrev.utils.TestEzBrevDataUtil;
 import no.nav.ezbrev.utils.TestUtils;
 import no.nav.freg.security.oidc.auth.common.OidcTokenAuthentication;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-
 import java.io.IOException;
+import java.util.Optional;
 
+import static no.nav.ezbrev.utils.TestEzBrevDataUtil.BREVDATA_ID;
+import static no.nav.ezbrev.utils.TestEzBrevDataUtil.DOKUMENTVARIANT_ID;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.hamcrest.CoreMatchers.is;
 
 public class GodkjennServiceTest {
 
@@ -34,7 +39,9 @@ public class GodkjennServiceTest {
 
 	private BrevdataRepository brevdataRepository;
 
+	@Mock
 	private GodkjennService godkjennService;
+	@Mock
 	private PdfDokumentProdusertService pdfDokumentProdusertService;
 	private  byte[] pdfByteArray;
 	private Godkjenn godkjenn;
@@ -59,26 +66,28 @@ public class GodkjennServiceTest {
 
 		when(dokumentVariantRepository.save(any(Dokumentvariant.class))).thenReturn(TestEzBrevDataUtil.createDokumentVariant());
 
+		when(brevdataRepository.findBrevdataByBrevdataId(any())).thenReturn(Optional.of(TestEzBrevDataUtil.createBrevData()));
+
 		when(filinfoRepository.save(any(FilInfo.class)))
-				.thenReturn(TestEzBrevDataUtil.createFilinfo().fil(TestUtils.classpathToByte("test_document.pdf")).build());
+				.thenReturn(TestEzBrevDataUtil.createFilinfo().filtypeKode(FiltypeKode.PDF).build());
 
 		godkjennService = new GodkjennService(brevdataRepository, dokumentVariantRepository, filinfoRepository);
 		pdfDokumentProdusertService= new PdfDokumentProdusertService(filinfoRepository);
-		godkjenn = TestEzBrevDataUtil.createGodkjenn()
-				.pdf(pdfByteArray)
-				.pngPages(pdfDokumentProdusertService.konverterPdfToImage(pdfByteArray))
-				.build();
+
 	}
 
 
 	@Test
-	@Disabled
-	public void shouldGodkjennBrevData() throws EzbrevFunctionalException, IOException {
+	//@Disabled
+	public void shouldGodkjennBrevData() throws EzbrevFunctionalException {
 
-		godkjennService.godkjennBrevdata(TestEzBrevDataUtil.createGodkjenn()
-				.pdf(pdfByteArray)
-		.pngPages(pdfDokumentProdusertService.konverterPdfToImage(pdfByteArray)).build());
-		verify(brevdataRepository).save(any(Brevdata.class));
+
+		godkjennService.godkjennBrevdata(TestEzBrevDataUtil.createGodkjenn());
+		godkjennService.opprettPdf(TestEzBrevDataUtil.createGodkjenn(),TestEzBrevDataUtil.createDokumentVariant());
+
+		verify(brevdataRepository).findBrevdataByBrevdataId(BREVDATA_ID);
+		verify(dokumentVariantRepository).findDokumentvariantByBrevdata(any(Brevdata.class));
+		verify(filinfoRepository).deleteAllByDokumentvariant(any(Dokumentvariant.class));
 
 
 	}
@@ -87,20 +96,24 @@ public class GodkjennServiceTest {
 	@Test
 	public void shouldCreateAndSaveDokumentVariant() throws IOException{
 
-		godkjennService.createAndSaveDokumentvariant(TestEzBrevDataUtil.createGodkjenn().pdf(pdfByteArray)
-				.pngPages(pdfDokumentProdusertService.konverterPdfToImage(pdfByteArray)).build(),
+		Dokumentvariant dokumentvariant=godkjennService.createAndSaveDokumentvariant(TestEzBrevDataUtil.createGodkjenn(),
 				TestEzBrevDataUtil.createBrevData(), TestEzBrevDataUtil.createDokumentVariant());
+
 		verify(dokumentVariantRepository).save(any(Dokumentvariant.class));
+
+
 
 	}
 
 
 	@Test
-	public void shouldOpprettPngBildeFraPdfEllerPdf(){
+	public void shouldOpprettPdfFraBrecData(){
 
-		godkjennService.opprettPngs(godkjenn,TestEzBrevDataUtil.createDokumentVariant());
+		godkjennService.opprettPdf(TestEzBrevDataUtil.createGodkjenn(),TestEzBrevDataUtil.createDokumentVariant());
 
 		verify(filinfoRepository).save(any(FilInfo.class));
+
+
 	}
 
 

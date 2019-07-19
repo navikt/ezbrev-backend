@@ -6,10 +6,13 @@ import no.nav.ezbrev.domain.objects.Brevpakke;
 import no.nav.ezbrev.domain.objects.Dokumentmal;
 import no.nav.ezbrev.domain.objects.Dokumentvariant;
 import no.nav.ezbrev.domain.objects.FilInfo;
+import no.nav.ezbrev.domain.to.Bestill;
+import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.Godkjenn;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 
 public class TestEzBrevDataUtil {
 
@@ -22,29 +25,50 @@ public class TestEzBrevDataUtil {
 	public static final Long FILINFO_ID = 182339L;
 	public static final Long DOKUMENTVARIANT_ID=31147l;
 	public static final String MAL_ID ="638be904-54df-42f3-abe5-0311ea0f90e8";
-	public static final String GODKJENT_AV ="Maria Ariam Stein";
+	public static final String GODKJENT_AV ="A155956";
 	public static final String GODKJENT_MILJOE="q";
 	public static final String BESKRIVELSE ="Foreldrepengebrev 4.0.90 000085 NB";
 	public static final String TITLE ="Vedtak om avslag på foreldrepenger";
-	private static final String files = "jlsagjslgjslgjsdlgk";
-	public static final byte[] FIL = files.getBytes();
 
+	public static Bestill createBestill(){
+		return Bestill.builder()
+				.brevmal("brevmal")
+				.xml(XML_INNHOLD)
+				.rediger(true)
+				.utledRegisterInfo(true)
+				.journalpostId(JOURNALPOST_ID)
+				.build();
+	}
+	public static BestillResponse createBestillResponse() throws IOException{
 
-	public static Godkjenn.GodkjennBuilder createGodkjenn() {
+		return BestillResponse.builder()
+				.journalpostId(JOURNALPOST_ID)
+				.dokumentInfoId(DOKUMENT_INFO_ID)
+				.document("test_document.pdf".getBytes())
+				.metawriteUri("http://metaforce.no")
+				.mimetype("none")
+				.build();
+	}
+
+	public static Godkjenn createGodkjenn() {
 
 		return Godkjenn.builder()
 				.brevdataId(BREVDATA_ID)
 				.journalpostId(JOURNALPOST_ID)
 				.dokumentInfoId(DOKUMENT_INFO_ID)
 				.env(GODKJENT_MILJOE)
-				.beskrivelse(BESKRIVELSE);
+				.pngPages(Arrays.asList("test_document.pdf".getBytes()))
+				.pdf("test_document.pdf".getBytes())
+				.beskrivelse(BESKRIVELSE)
+				.build();
 	}
+
 	public static Brevdata createBrevData(){
 		return Brevdata.builder()
 				.brevdataId(BREVDATA_ID)
 				.dokumentmal(createDokumentmal())
 				.beskrivelse(BESKRIVELSE)
-				.xmlInnhold(XML_INNHOLD)
+				.xmlInnhold("test_document.pdf")
 				.build();
 	}
 
@@ -65,8 +89,6 @@ public class TestEzBrevDataUtil {
 				.build();
 	}
 
-
-
 	public static Dokumentvariant createDokumentVariant() {
 
 		return Dokumentvariant.builder()
@@ -85,9 +107,9 @@ public class TestEzBrevDataUtil {
 
 		return FilInfo.builder()
 				.filInfoId(FILINFO_ID)
-				.filnavn("page_pdf")
+				.filnavn("test_document")
 				.dokumentvariant(createDokumentVariant())
-				.filtypeKode(FiltypeKode.PDF);
+				.fil("test_document.pdf".getBytes());
 	}
 
 

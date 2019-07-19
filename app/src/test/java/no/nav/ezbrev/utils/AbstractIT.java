@@ -1,4 +1,3 @@
-/*
 package no.nav.ezbrev.utils;
 
 
@@ -8,32 +7,31 @@ import no.nav.freg.security.oidc.auth.common.OidcTokenAuthentication;
 import no.nav.freg.security.oidc.idp.validation.ValidationResult;
 import no.nav.freg.security.test.oidc.tools.OidcTestService;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.MDC;
 import org.springframework.boot.test.autoconfigure.core.AutoConfigureCache;
 import org.springframework.boot.test.autoconfigure.data.ldap.AutoConfigureDataLdap;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureDataJpa;
 import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureTestEntityManager;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.cache.CacheManager;
 import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
-import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.context.junit4.SpringRunner;
-import org.springframework.test.web.servlet.RequestBuilder;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import javax.inject.Inject;
-import javax.servlet.ServletContext;
 import javax.transaction.Transactional;
 import java.util.UUID;
 
 import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
 
 
-@RunWith(SpringRunner.class)
-@AutoConfigureWireMock(port=0)
+@ExtendWith(SpringExtension.class)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE,
+		classes = {})
+@AutoConfigureWireMock(port = 0)
 @AutoConfigureDataJpa
 @AutoConfigureTestDatabase
 @AutoConfigureTestEntityManager
@@ -45,8 +43,7 @@ public class AbstractIT {
 	@Inject
 	protected TestRestTemplate testRestTemplate;
 
-	@Inject
-	protected OidcTestService oidcTestService;
+
 
 	@Inject
 	protected CacheManager cacheManager;
@@ -65,8 +62,6 @@ public class AbstractIT {
 	}
 
 
-
 }
 
 
-*/

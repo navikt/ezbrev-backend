@@ -68,7 +68,6 @@ public class PdfDokumentProdusertService {
 
 
 
-
 	public List<byte[]> konverterPdfToImage(byte[] inputPdf) throws IOException {
 
 		List<byte[]> listImages = new ArrayList<>();
@@ -77,8 +76,8 @@ public class PdfDokumentProdusertService {
 			PDFRenderer pdfRenderer = new PDFRenderer(pdfDokument);
 			for (int page = 0; page < pdfDokument.getNumberOfPages(); ++page) {
 				BufferedImage bufferedImage = pdfRenderer.renderImageWithDPI(page, 300, ImageType.RGB);
-				String imagefilNavn = String.format("%spage%s.png", OUTPUT_DIR, page);
-				ImageIOUtil.writeImage(bufferedImage, imagefilNavn, byteArrayBrevOutPut, 300);
+				String imagefilNavn = String.format("page%s.png", page);
+				ImageIOUtil.writeImage(bufferedImage, "png", byteArrayBrevOutPut, 300);
 				listImages.add(byteArrayBrevOutPut.toByteArray());
 
 			}

@@ -1,4 +1,3 @@
-/*
 package no.nav.ezbrev.service;
 
 import no.nav.ezbrev.config.RepositoryConfig;
@@ -11,16 +10,17 @@ import no.nav.ezbrev.repository.FilinfoRepository;
 import no.nav.ezbrev.utils.TestEzBrevDataUtil;
 import no.nav.ezbrev.utils.TestUtils;
 import no.nav.freg.security.oidc.auth.common.OidcTokenAuthentication;
-import org.junit.Test;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import javax.inject.Inject;
 import java.io.IOException;
@@ -29,7 +29,7 @@ import static no.nav.ezbrev.utils.TestEzBrevDataUtil.DOKUMENTVARIANT_ID;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = {RepositoryConfig.class,
 		BrevdataRepository.class,
 		DokumentVariantRepository.class,
@@ -78,10 +78,7 @@ public class GodkjennServiceIT {
 	@DisplayName("")
 	@Disabled
 	public void shouldOpprettOgLageDokumentVariant() throws IOException{
-		godkjenn = TestEzBrevDataUtil.createGodkjenn()
-				.pdf(pdfByteArray)
-				.pngPages(pdfDokumentProdusertService.konverterPdfToImage(pdfByteArray))
-				.build();
+
 
 		Dokumentvariant dokumentvariant =  godkjennService.createAndSaveDokumentvariant(godkjenn,TestEzBrevDataUtil.createBrevData(),
 				TestEzBrevDataUtil.createDokumentVariant());
@@ -98,4 +95,3 @@ public class GodkjennServiceIT {
 
 
 }
-*/
