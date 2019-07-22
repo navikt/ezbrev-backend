@@ -15,13 +15,13 @@ import no.nav.ezbrev.utils.TestEzBrevDataUtil;
 import no.nav.ezbrev.utils.TestUtils;
 import no.nav.freg.security.oidc.auth.common.OidcTokenAuthentication;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.slf4j.MDC;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static no.nav.ezbrev.utils.TestEzBrevDataUtil.BESKRIVELSE;
@@ -33,8 +33,6 @@ import static no.nav.ezbrev.utils.TestEzBrevDataUtil.USER_ID;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.ignoreStubs;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -104,6 +102,7 @@ public class GodkjennServiceTest {
 
 
 	@Test
+	@DisplayName("Opprett og lagrer dokumentvariant")
 	public void shouldCreateAndSaveDokumentVariant() throws IOException{
 
 		Dokumentvariant dokumentvariant = TestEzBrevDataUtil.createDokumentVariant();
@@ -128,10 +127,10 @@ public class GodkjennServiceTest {
 
 
 	@Test
-	public void shouldOpprettPdfFraBrecData(){
+	@DisplayName("Opprett pdf fil fra godkjenn dokument og dokumentvariant")
+	public void shouldOpprettPdfFraBrevData(){
 
 		FilInfo filInfo = TestEzBrevDataUtil.createFilinfo().filtypeKode(FiltypeKode.PDF).build();
-		doReturn(filInfo).when(filinfoRepository).save(any());
 		godkjennService.opprettPdf(TestEzBrevDataUtil.createGodkjenn(),TestEzBrevDataUtil.createDokumentVariant());
 		verify(filinfoRepository).save(any(FilInfo.class));
 

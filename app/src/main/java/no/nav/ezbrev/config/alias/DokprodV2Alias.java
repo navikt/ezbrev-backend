@@ -1,7 +1,9 @@
 package no.nav.ezbrev.config.alias;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -17,6 +19,8 @@ import javax.validation.constraints.NotEmpty;
 @Setter
 @Builder
 @ToString
+@NoArgsConstructor
+@AllArgsConstructor
 @ConfigurationProperties("dokumentproduksjonv2")
 @Validated
 public class DokprodV2Alias {

@@ -7,6 +7,8 @@ import no.nav.ezbrev.repository.FilinfoRepository;
 import no.nav.ezbrev.repository.MaskRepository;
 import org.junit.jupiter.api.BeforeEach;
 
+import static org.mockito.Mockito.mock;
+
 public class AdminControllerTest {
 
 
@@ -21,8 +23,16 @@ public class AdminControllerTest {
 	@BeforeEach
 	public void setUp(){
 
-
+		brevdataRepository=mock(BrevdataRepository.class);
+		maskRepository=mock(MaskRepository.class);
+		dokumentVariantRepository=mock(DokumentVariantRepository.class);
+		dokumentmalRepository=mock(DokumentmalRepository.class);
+		filinfoRepository=mock(FilinfoRepository.class);
 
 	}
+
+
+
+
 
 }

@@ -1,17 +1,18 @@
 package no.nav.ezbrev.config.alias;
 
-import static no.nav.modig.security.ws.AbstractSAMLOutInterceptor.SYSTEM_PROPERTY_APPCERT_ALIAS;
-import static no.nav.modig.security.ws.AbstractSAMLOutInterceptor.SYSTEM_PROPERTY_APPCERT_FILE;
-import static no.nav.modig.security.ws.AbstractSAMLOutInterceptor.SYSTEM_PROPERTY_APPCERT_PASSWORD;
-
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.PostConstruct;
+
+import static no.nav.modig.security.ws.AbstractSAMLOutInterceptor.SYSTEM_PROPERTY_APPCERT_ALIAS;
+import static no.nav.modig.security.ws.AbstractSAMLOutInterceptor.SYSTEM_PROPERTY_APPCERT_FILE;
+import static no.nav.modig.security.ws.AbstractSAMLOutInterceptor.SYSTEM_PROPERTY_APPCERT_PASSWORD;
 
 
 /**
@@ -21,8 +22,9 @@ import javax.annotation.PostConstruct;
 @Setter
 @Builder
 @ToString
-@ConfigurationProperties("srvezbrevcert")
-@Validated
+@AllArgsConstructor
+@NoArgsConstructor
+@ConfigurationProperties(value = "srvezbrevcert")
 public class NavAppCertAlias {
 
 	private String keystore;

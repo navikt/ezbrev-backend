@@ -9,29 +9,33 @@ import no.nav.ezbrev.domain.objects.FilInfo;
 import no.nav.ezbrev.domain.to.Bestill;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.Godkjenn;
+import no.nav.ezbrev.security.internal.User;
 import org.slf4j.MDC;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 public class TestEzBrevDataUtil {
 
 	public static final Long BREVDATA_ID = 35248L;
 	public static final Long DOKUMENTMAL_ID = 11018L;
 	public static final Long BREVPAKKE_ID = 528L;
-	public static final String DOKUMENTTYPE_ID ="";
+	public static final String DOKUMENTTYPE_ID = "";
 	public static final String DOKUMENT_INFO_ID = "11111";
 	public static final String JOURNALPOST_ID = "22222";
 	public static final Long FILINFO_ID = 182339L;
-	public static final Long DOKUMENTVARIANT_ID=31147l;
-	public static final String MAL_ID ="638be904-54df-42f3-abe5-0311ea0f90e8";
-	public static final String USER_ID ="Z1234567";
-	public static final String GODKJENT_MILJOE="q";
-	public static final String BESKRIVELSE ="Foreldrepengebrev 4.0.90 000085 NB";
-	public static final String TITLE ="Vedtak om avslag på foreldrepenger";
+	public static final Long DOKUMENTVARIANT_ID = 31147l;
+	public static final String MAL_ID = "638be904-54df-42f3-abe5-0311ea0f90e8";
+	public static final String USER_ID = "Z1234567";
+	public static final String GODKJENT_MILJOE = "q";
+	public static final String BESKRIVELSE = "Foreldrepengebrev 4.0.90 000085 NB";
+	public static final String TITLE = "Vedtak om avslag på foreldrepenger";
 
-	public static Bestill createBestill(){
+	public static Bestill createBestill() {
 		return Bestill.builder()
 				.brevmal("brevmal")
 				.xml(XML_INNHOLD)
@@ -40,7 +44,8 @@ public class TestEzBrevDataUtil {
 				.journalpostId(JOURNALPOST_ID)
 				.build();
 	}
-	public static BestillResponse createBestillResponse() throws IOException{
+
+	public static BestillResponse createBestillResponse() throws IOException {
 
 		return BestillResponse.builder()
 				.journalpostId(JOURNALPOST_ID)
@@ -64,7 +69,7 @@ public class TestEzBrevDataUtil {
 				.build();
 	}
 
-	public static Brevdata createBrevData(){
+	public static Brevdata createBrevData() {
 		return Brevdata.builder()
 				.brevdataId(BREVDATA_ID)
 				.dokumentmal(createDokumentmal())
@@ -73,7 +78,7 @@ public class TestEzBrevDataUtil {
 				.build();
 	}
 
-	public static Dokumentmal createDokumentmal(){
+	public static Dokumentmal createDokumentmal() {
 		return Dokumentmal.builder()
 				.dokumentmalId(DOKUMENTMAL_ID)
 				.malId(MAL_ID)
@@ -83,7 +88,7 @@ public class TestEzBrevDataUtil {
 				.build();
 	}
 
-	public static Brevpakke createBrevPakke(){
+	public static Brevpakke createBrevPakke() {
 		return Brevpakke.builder()
 				.brevpakkeId(BREVPAKKE_ID)
 				.navn("Foreldrepenger")
@@ -112,6 +117,12 @@ public class TestEzBrevDataUtil {
 				.fil("test_document.pdf".getBytes());
 	}
 
+	public static User createUser() {
+
+		Set<String> roles = new HashSet<>();
+
+		return new User("Ana Mairt", "ZS12345", null);
+	}
 
 
 	public static final String XML_INNHOLD = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +

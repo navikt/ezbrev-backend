@@ -10,6 +10,7 @@ import no.nav.ezbrev.repository.MaskRepository;
 import oracle.net.ns.SQLnetDef;
 import oracle.ucp.jdbc.PoolDataSource;
 import oracle.ucp.jdbc.PoolDataSourceFactory;
+import org.flywaydb.core.Flyway;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -63,5 +64,15 @@ public class RepositoryConfig {
 		poolDataSource.setMaxConnectionReuseCount(100);
 		poolDataSource.setConnectionProperties(connProperties);
 		return poolDataSource;
+	}
+
+	@Bean(initMethod = "migrate")
+	public Flyway flyway(DataSource dataSource) {
+		Flyway flyway = new Flyway();
+		flyway.setBaselineOnMigrate(false);
+		flyway.setTable("schema_version");
+		flyway.setOutOfOrder(false);
+		flyway.setDataSource(dataSource);
+		return flyway;
 	}
 }

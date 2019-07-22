@@ -1,12 +1,8 @@
 package no.nav.ezbrev.consumer;
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.config.alias.NavAppCertAlias;
-import no.nav.ezbrev.config.alias.ServiceuserAlias;
-import no.nav.ezbrev.config.cxf.CxfTimeoutOutInterceptor;
-import no.nav.ezbrev.config.cxf.DokumentproduksjonInfoV1Timeouts;
+import no.nav.ezbrev.config.cxf.JournalV3Config;
 import no.nav.ezbrev.config.mdc.MDCConstants;
-import no.nav.ezbrev.config.sts.STSConfig;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Dokumentvariant;
@@ -26,14 +22,10 @@ import no.nav.tjeneste.virksomhet.journal.v3.JournalV3;
 import no.nav.tjeneste.virksomhet.journal.v3.informasjon.Variantformater;
 import no.nav.tjeneste.virksomhet.journal.v3.meldinger.HentDokumentRequest;
 import no.nav.tjeneste.virksomhet.journal.v3.meldinger.HentDokumentResponse;
-import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
-import org.apache.cxf.ws.addressing.WSAddressingFeature;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -49,25 +41,20 @@ public class HentDokumentConsumer {
 	private final BrevdataRepository brevdataRepository;
 	private final DokumentVariantRepository dokumentVariantRepository;
 	private final FilinfoRepository filinfoRepository;
-	private final DokumentproduksjonInfoV1Timeouts timeouts;
-	private final NavAppCertAlias navAppCertAlias;
-	private final ServiceuserAlias serviceuserAlias;
-	private final STSConfig stsConfig;
+	private final JournalV3Config journalV3Config;
 
-	public HentDokumentConsumer(BrevdataRepository brevdataRepository, DokumentVariantRepository dokumentVariantRepository, FilinfoRepository filinfoRepository, DokumentproduksjonInfoV1Timeouts timeouts, NavAppCertAlias navAppCertAlias, ServiceuserAlias serviceuserAlias, STSConfig stsConfig) {
+	public HentDokumentConsumer(BrevdataRepository brevdataRepository, DokumentVariantRepository dokumentVariantRepository,
+								FilinfoRepository filinfoRepository, JournalV3Config journalV3Config) {
 		this.brevdataRepository = brevdataRepository;
 		this.dokumentVariantRepository = dokumentVariantRepository;
 		this.filinfoRepository = filinfoRepository;
-		this.timeouts = timeouts;
-		this.navAppCertAlias = navAppCertAlias;
-		this.serviceuserAlias = serviceuserAlias;
-		this.stsConfig = stsConfig;
+		this.journalV3Config = journalV3Config;
 	}
 
 	public BestillResponse getDokument(String journalpostId, String dokumentId, String env) throws EzbrevFunctionalIoException {
 
 
-		JournalV3 journalV3 = getJournalV3(env);
+		JournalV3 journalV3 = journalV3Config.getJournalV3(env);
 
 		HentDokumentRequest request = new HentDokumentRequest();
 		request.setJournalpostId(journalpostId);
@@ -103,25 +90,6 @@ public class HentDokumentConsumer {
 
 	}
 
-
-	public JournalV3 getJournalV3(String env) {
-
-		String endpointUrl = ENDPOINTURL.replace("TEMPLATE_ENV", env);
-
-		serviceuserAlias.postConstruct();
-		navAppCertAlias.postConstruct();
-		JaxWsProxyFactoryBean clientFactory = new JaxWsProxyFactoryBean();
-
-		clientFactory.setServiceClass(JournalV3.class);
-		clientFactory.setAddress(endpointUrl);
-		clientFactory.setFeatures(Collections.singletonList(new WSAddressingFeature()));
-		clientFactory.setOutInterceptors(Arrays.asList(new CxfTimeoutOutInterceptor(timeouts.getDefaultReceiveTimeoutms(), timeouts.getOperationsTimeouts())));
-		JournalV3 journalV3 = (JournalV3) (clientFactory.create());
-		stsConfig.configureSTS(journalV3);
-		return journalV3;
-
-
-	}
 
 
 	public List<byte[]> getPng(long brevdataId) {

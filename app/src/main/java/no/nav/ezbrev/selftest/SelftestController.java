@@ -1,8 +1,8 @@
 package no.nav.ezbrev.selftest;
 
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.config.cxf.JournalV3Config;
 import no.nav.ezbrev.consumer.FasitConsumer;
-import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
 import no.nav.ezbrev.consumer.metaforce.MetawriteClient;
 import no.nav.ezbrev.controller.EnvController;
@@ -50,10 +50,12 @@ public class SelftestController {
 	private DokprodSqlService dokprodSqlService;
 	private EnvController envController;
 	private FasitConsumer fasitConsumer;
-	private HentDokumentConsumer hentDokumentConsumer;
+	private JournalV3Config journalV3Config;
 
 
-	public SelftestController(EzbrevDsSelfTest ezbrevDsSelfTest, DokprodV3Client dokprodV3Client, MetawriteClient metawriteClient, JoarkSqlService joarkSqlService, DokprodSqlService dokprodSqlService, EnvController envController, FasitConsumer fasitConsumer, HentDokumentConsumer hentDokumentConsumer) {
+	public SelftestController(EzbrevDsSelfTest ezbrevDsSelfTest, DokprodV3Client dokprodV3Client, MetawriteClient metawriteClient,
+							  JoarkSqlService joarkSqlService, DokprodSqlService dokprodSqlService, EnvController envController,
+							  FasitConsumer fasitConsumer, JournalV3Config journalV3Config) {
 		this.ezbrevDsSelfTest = ezbrevDsSelfTest;
 		this.dokprodV3Client = dokprodV3Client;
 		this.metawriteClient = metawriteClient;
@@ -61,7 +63,7 @@ public class SelftestController {
 		this.dokprodSqlService = dokprodSqlService;
 		this.envController = envController;
 		this.fasitConsumer = fasitConsumer;
-		this.hentDokumentConsumer = hentDokumentConsumer;
+		this.journalV3Config = journalV3Config;
 	}
 
 	/**
@@ -156,7 +158,7 @@ public class SelftestController {
 		response.addCheck(new AbstractSelftest("Journal, joark", env) {
 			@Override
 			protected void doCheck() {
-				hentDokumentConsumer.getJournalV3(env);
+				journalV3Config.getJournalV3(env);
 
 			}
 		}.check());

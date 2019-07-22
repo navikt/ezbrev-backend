@@ -1,6 +1,7 @@
 package no.nav.ezbrev.config.alias;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -17,6 +18,7 @@ import javax.validation.constraints.NotEmpty;
 @Getter
 @Setter
 @ToString
+@Builder
 @ConfigurationProperties("serviceuser")
 @AllArgsConstructor
 @NoArgsConstructor
