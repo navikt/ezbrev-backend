@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 		classes = {AbstractCxfEndpointConfig.class, HentDokumentConsumer.class})
 @AutoConfigureWireMock(port = 0)
 @AutoConfigureDataJpa
-//@AutoConfigureTestDatabase
+@AutoConfigureTestDatabase
 @AutoConfigureTestEntityManager
 @AutoConfigureCache
 @AutoConfigureDataLdap

@@ -2,9 +2,11 @@ package no.nav.ezbrev.consumer;
 
 
 import static no.nav.ezbrev.config.cache.CacheConstants.TKAT020_CACHE;
-import static no.nav.ezbrev.prometheus.PrometheusMetrics.requestLatency;
+import static no.nav.ezbrev.monitor.MetricUtils.EZBREV_CONSUMER_REQUEST_FUNCTIONAL_COUNTER;
+import static no.nav.ezbrev.monitor.MetricUtils.EZBREV_CONSUMER_REQUEST_FUNCTIONAL_EXCEPTION_COUNTER;
 
-import io.prometheus.client.Histogram;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.dokkat.api.tkat020.DistribusjonInfoTo;
 import no.nav.dokkat.api.tkat020.v4.DokumentProduksjonsInfoToV4;
@@ -23,8 +25,8 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
-import javax.inject.Inject;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * @author Ugur Alpay Cenar, Visma Consulting.
@@ -33,17 +35,29 @@ import java.util.Map;
 @Component
 public class DokumentkatalogAdminRestConsumer {
 
+
 	private final Map<String, RestTemplate> restTemplateMap;
 
 	private final FasitConsumer fasitConsumer;
 
+
 	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
+	private static final AtomicInteger dokumentKatalogGetDokumenttypeInfoGauge = new AtomicInteger(0);
+	private static final AtomicInteger dokumentKatalogGetDokumenttypeInfoExceptionGauge = new AtomicInteger(0);
 
 	public DokumentkatalogAdminRestConsumer(Map<String, RestTemplate> restTemplateMap,
 											@Value("${dokumenttypeinfov4.url}") String dokumenttypeInfoV4Url,
-											FasitConsumer fasitConsumer) {
+											FasitConsumer fasitConsumer, MeterRegistry meterRegistry) {
 		this.restTemplateMap = restTemplateMap;
 		this.fasitConsumer=fasitConsumer;
+
+
+		Gauge.builder(EZBREV_CONSUMER_REQUEST_FUNCTIONAL_COUNTER, dokumentKatalogGetDokumenttypeInfoGauge,AtomicInteger::get)
+				.tag("beskrivelse","Get Dokumenttype Info")
+				.register(meterRegistry);
+		Gauge.builder(EZBREV_CONSUMER_REQUEST_FUNCTIONAL_EXCEPTION_COUNTER, dokumentKatalogGetDokumenttypeInfoExceptionGauge,AtomicInteger::get)
+				.tag("beskrivelse","Get Dokumenttype Info Exception")
+				.register(meterRegistry);
 	}
 
 	/**
@@ -57,21 +71,21 @@ public class DokumentkatalogAdminRestConsumer {
 	@Retryable(include = EzbrevTechnicalException.class, maxAttempts = 3, backoff = @Backoff(delay = 200, multiplier = 2), exceptionExpression = EXCEPTION_EXPRESSION_STRING)
 	@Monitor(value="ezbrev_consumer_request",extraTags = {"consumer","DOKKAT","process_code","getDokumenttypeInfo"},percentiles = {0.5,0.95})
 	public DokumenttypeInfoTo getDokumenttypeInfo(final String dokumenttypeId, String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
-		Histogram.Timer requestTimer = requestLatency.labels("", "", "Dokkat::TKAT020:getDokumentTypeInfo")
-				.startTimer();
+
 		try {
 			String dokumenttypeInfoUrl = fasitConsumer.getDokkatRest(env, DokkatVersion.V4);
 			DokumentTypeInfoToV4 response = restTemplateMap.get("restTemplate_"+env.charAt(0)).getForObject(dokumenttypeInfoUrl + "/" + dokumenttypeId, DokumentTypeInfoToV4.class);
+			dokumentKatalogGetDokumenttypeInfoGauge.incrementAndGet();
 			return mapResponse(response);
 		} catch (HttpClientErrorException e) {
+			dokumentKatalogGetDokumenttypeInfoExceptionGauge.incrementAndGet();
 			throw new EzbrevFunctionalException(String.format("TKAT020 feilet med statusKode=%s. Fant ingen dokumenttypeInfo med dokumenttypeId=%s. FeilMelding=%s", e
 					.getStatusCode(), dokumenttypeId, e
 					.getResponseBodyAsString()), e, "Dokkat - dokumenttypeInfo ikke funnet", e.getStatusCode());
 		} catch (HttpServerErrorException e) {
+			dokumentKatalogGetDokumenttypeInfoExceptionGauge.incrementAndGet();
 			throw new EzbrevTechnicalException(String.format("TKAT020 feilet teknisk med statusKode=%s, feilMelding=%s", e.getStatusCode(), e
 					.getResponseBodyAsString()), e, "Dokkat - teknisk feil", e.getStatusCode());
-		} finally {
-			requestTimer.observeDuration();
 		}
 	}
 

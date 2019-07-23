@@ -4,6 +4,7 @@ import no.nav.ezbrev.consumer.AbstractWebserviceClient;
 import org.apache.cxf.endpoint.Client;
 import org.apache.cxf.frontend.ClientProxy;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Component;
 import se.metaforce.services.IMetaWriteService;
 import se.metaforce.services.MetaWriteInteractOnlineProcess;
 
@@ -13,6 +14,7 @@ import java.io.IOException;
 /**
  * @author Andreas Skomedal, Visma Consulting.
  */
+
 public class MetawriteClient extends AbstractWebserviceClient<IMetaWriteService> {
 
 	private static final String WSDL = "/metawrite.wsdl";

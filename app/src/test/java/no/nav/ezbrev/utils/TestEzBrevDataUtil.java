@@ -10,6 +10,9 @@ import no.nav.ezbrev.domain.to.Bestill;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.Godkjenn;
 import no.nav.ezbrev.security.internal.User;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.Aktoer;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.Dokumentbestillingsinformasjon;
+import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.informasjon.Fagsystemer;
 import org.slf4j.MDC;
 
 import java.io.IOException;
@@ -123,6 +126,8 @@ public class TestEzBrevDataUtil {
 
 		return new User("Ana Mairt", "ZS12345", null);
 	}
+
+
 
 
 	public static final String XML_INNHOLD = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +

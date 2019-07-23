@@ -1,5 +1,7 @@
 package no.nav.ezbrev.consumer;
 
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.cxf.JournalV3Config;
 import no.nav.ezbrev.config.mdc.MDCConstants;
@@ -29,8 +31,11 @@ import org.springframework.stereotype.Component;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static java.util.stream.Collectors.toList;
+import static no.nav.ezbrev.monitor.MetricUtils.EZBREV_REQUEST_FUNCTIONAL_COUNTER;
+import static no.nav.ezbrev.monitor.MetricUtils.EZBREV_REQUEST_FUNCTIONAL_EXCEPTION_COUNTER;
 
 @Slf4j
 @Component
@@ -38,21 +43,33 @@ public class HentDokumentConsumer {
 
 	private static final String ENDPOINTURL = "https://dokarkiv-TEMPLATE_ENV.nais.preprod.local/services/journal/v3";
 
+	private static final AtomicInteger hentDokumentConsumerGauge= new AtomicInteger(0);
+	private static final AtomicInteger hentDokumentConsumerExceptionGauge= new AtomicInteger(0);
+
 	private final BrevdataRepository brevdataRepository;
 	private final DokumentVariantRepository dokumentVariantRepository;
 	private final FilinfoRepository filinfoRepository;
 	private final JournalV3Config journalV3Config;
 
 	public HentDokumentConsumer(BrevdataRepository brevdataRepository, DokumentVariantRepository dokumentVariantRepository,
-								FilinfoRepository filinfoRepository, JournalV3Config journalV3Config) {
+								FilinfoRepository filinfoRepository, JournalV3Config journalV3Config, MeterRegistry meterRegistry) {
 		this.brevdataRepository = brevdataRepository;
 		this.dokumentVariantRepository = dokumentVariantRepository;
 		this.filinfoRepository = filinfoRepository;
 		this.journalV3Config = journalV3Config;
+		Variantformater variantformater= new Variantformater();
+		Gauge.builder(EZBREV_REQUEST_FUNCTIONAL_COUNTER, hentDokumentConsumerGauge,AtomicInteger::get)
+				.tag("beskrivelse","Hent Dokument Consumer")
+				.tag("variantformater","ARKIV")
+				.register(meterRegistry);
+
+		Gauge.builder(EZBREV_REQUEST_FUNCTIONAL_EXCEPTION_COUNTER, hentDokumentConsumerExceptionGauge,AtomicInteger::get)
+				.tag("error_type","Henting Dokument Exception")
+				.tag("exception_name","EzbrevFunctionalIoException")
+				.register(meterRegistry);
 	}
 
 	public BestillResponse getDokument(String journalpostId, String dokumentId, String env) throws EzbrevFunctionalIoException {
-
 
 		JournalV3 journalV3 = journalV3Config.getJournalV3(env);
 
@@ -67,16 +84,19 @@ public class HentDokumentConsumer {
 			MDC.put(MDCConstants.MDC_REQUEST_ID,"getDokument");
 			log.info(String.format("%s har mottat kall om å hente dokument fra journalV3 med journalpostId=%s, dokumentId=%s og env=%s",
 					MDC.get(MDCConstants.MDC_CALL_ID),journalpostId,dokumentId,env));
+			hentDokumentConsumerGauge.incrementAndGet();
 			response = journalV3.hentDokument(request);
 
 		} catch (HentDokumentDokumentIkkeFunnet | HentDokumentJournalpostIkkeFunnet err) {
 
 			log.warn(String.format("Kunn ikke hente dokument med journalpostId=%s,dokumentId=%s og feilmelding=%s", journalpostId, dokumentId, err.getMessage()));
+			hentDokumentConsumerExceptionGauge.incrementAndGet();
 			throw new EzbrevFunctionalIoException(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at " +
 					"brevet ikke er godkjent for redigering", journalpostId, dokumentId),
 					err, "Dokument ikke funnet", HttpStatus.BAD_REQUEST);
 		} catch (HentDokumentSikkerhetsbegrensning err) {
 			log.warn(String.format("Fant ikke dokumentet med journalId=%s, dokumentId=%s og feilmelding=%s", journalpostId, dokumentId, err.getMessage()));
+			hentDokumentConsumerExceptionGauge.incrementAndGet();
 			throw new EzbrevFunctionalIoException(String.format("Kunne ikke hente dokumenter med journalId=%s og dokumentId=%s " +
 					"på grunn av sikkerhetsbegrensning", journalpostId, dokumentId), err, "Dokument kan ikke hentes", HttpStatus.FORBIDDEN);
 		}

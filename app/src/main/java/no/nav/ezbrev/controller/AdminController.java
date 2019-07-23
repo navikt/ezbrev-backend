@@ -74,7 +74,8 @@ public class AdminController {
 
 	@GetMapping(value = "/isAdmin")
 	public Boolean isUserAdmin() {
-
+		MDC.put(MDCConstants.USER_ID,"isUserAdmin");
+		log.info(String.format("%s har mottat kall til bekrefte at brukeren er Admin",MDCConstants.USER_ID));
 		return User.getUser().getRoles().contains(ApplicationRole.ROLE_ADMIN.name());
 	}
 

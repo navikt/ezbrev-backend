@@ -5,13 +5,14 @@ import no.nav.ezbrev.config.alias.ServiceuserTAlias;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
-@EnableAutoConfiguration
+@Configuration
 public class RestTemplateConfig {
 
 	public static final Duration DURATION = Duration.ofMillis(30000L);

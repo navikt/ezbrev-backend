@@ -2,6 +2,7 @@ package no.nav.ezbrev.selftest;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.cxf.JournalV3Config;
+import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.FasitConsumer;
 import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
 import no.nav.ezbrev.consumer.metaforce.MetawriteClient;
@@ -12,6 +13,7 @@ import no.nav.ezbrev.selftest.test.EzbrevDsSelfTest;
 import no.nav.ezbrev.service.fasit.DokkatVersion;
 import no.nav.ezbrev.sql.support.DokprodSqlService;
 import no.nav.ezbrev.sql.support.JoarkSqlService;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -99,6 +101,7 @@ public class SelftestController {
 	@ResponseBody
 	@RequestMapping(value = "/isAlive", produces = MediaType.TEXT_PLAIN_VALUE)
 	public String isAlive() {
+
 		return APPLICATION_UP;
 	}
 

@@ -1,5 +1,6 @@
 package no.nav.ezbrev.consumer;
 
+import lombok.extern.slf4j.Slf4j;
 import no.nav.brevogarkiv.common.fasit.FasitClient;
 import no.nav.ezbrev.service.fasit.DokkatVersion;
 import no.nav.ezbrev.service.fasit.DokprodVersion;
@@ -14,9 +15,9 @@ import org.springframework.stereotype.Service;
  * @author Andreas Skomedal, Visma Consulting.
  */
 @Service
+@Slf4j
 public class FasitConsumer {
 
-	private static final Logger LOG = LoggerFactory.getLogger(FasitConsumer.class);
 	public static final String SRV_USER_EZBREV = "srvezbrev";
 	private static final String IMPOSSIBLE ="impossible";
 
@@ -46,7 +47,7 @@ public class FasitConsumer {
 
 			return map(credential, certificate, env);
 		} catch (Exception e) {
-			LOG.warn(String.format("could not obtain credential for env %s:%s", env, e.getMessage()));
+			log.warn(String.format("could not obtain credential for env %s:%s", env, e.getMessage()));
 			return null;
 		}
 	}
