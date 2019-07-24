@@ -74,8 +74,8 @@ public class SammenlignService {
 
 		return SammenlignReply.builder()
 				.sider(diff.getPngDiffs())
-				.unifiedDiff(diff.getUnifiedDiff())
 				.errors(diff.getPngErrorCount())
+				.unifiedDiff(diff.getUnifiedDiff())
 				.textErrorCount(diff.getTextErrorCount())
 				.godkjentAv(godkjentPdf.getGodkjentAv())
 				.godkjentDato(godkjentPdf.getGodkjentDato())

@@ -1,7 +1,7 @@
 package no.nav.ezbrev.consumers;
 
 
-import no.nav.ezbrev.config.cxf.JournalV3Config;
+import no.nav.ezbrev.config.cxf.JournalV2Config;
 import no.nav.tjeneste.virksomhet.journal.v3.JournalV3;
 import no.nav.tjeneste.virksomhet.journal.v3.informasjon.Variantformater;
 import no.nav.tjeneste.virksomhet.journal.v3.meldinger.HentDokumentRequest;
@@ -16,7 +16,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.notNullValue;
 
 @ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = JournalV3Config.class)
+@ContextConfiguration(classes = JournalV2Config.class)
 public class JournalV3EndpointTest {
 
 

@@ -13,10 +13,7 @@ public class MetricUtils {
 
 
 	private final MeterRegistry meterRegistry;
-	public static String EZBREV_REQUEST_FUNCTIONAL_COUNTER="ezbrev_request_functional_counter";
-	public static String EZBREV_REQUEST_FUNCTIONAL_EXCEPTION_COUNTER ="ezbrev_request_functional_exception_counter";
-	public static String EZBREV_CONSUMER_REQUEST_FUNCTIONAL_COUNTER="ezbrev_consumer_request_counter";
-	public static String EZBREV_CONSUMER_REQUEST_FUNCTIONAL_EXCEPTION_COUNTER="ezbrev_consumer_request_exception_counter";
+
 
 	public MetricUtils(MeterRegistry meterRegistry) {
 		this.meterRegistry = meterRegistry;
@@ -30,6 +27,9 @@ public class MetricUtils {
 				.register(meterRegistry)
 				.increment();
 	}
+
+
+
 
 	public static boolean isFunctionalException(Throwable e) {
 		return e instanceof EzbrevFunctionalException;

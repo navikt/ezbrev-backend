@@ -48,7 +48,7 @@ import static java.util.stream.Collectors.groupingBy;
 @RestController
 @RequestMapping("rest/admin")
 @Slf4j
-@CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
 @Transactional
 public class AdminController {
 
@@ -60,8 +60,7 @@ public class AdminController {
 	private final FilinfoRepository filinfoRepository;
 	private final BestillController bestillController;
 
-	public AdminController(BrevdataRepository brevdataRepository, BrevpakkeRepository brevpakkeRepository, MaskRepository maskRepository,
-						   DokumentVariantRepository dokumentVariantRepository, DokumentmalRepository dokumentmalRepository,
+	public AdminController(BrevdataRepository brevdataRepository, BrevpakkeRepository brevpakkeRepository, MaskRepository maskRepository, DokumentVariantRepository dokumentVariantRepository, DokumentmalRepository dokumentmalRepository,
 						   FilinfoRepository filinfoRepository, BestillController bestillController) {
 		this.brevdataRepository = brevdataRepository;
 		this.brevpakkeRepository = brevpakkeRepository;
@@ -127,7 +126,6 @@ public class AdminController {
 		Long dokumentmalId = getDokumentIdfromDokumenttypeId(dokumenttypeId);
 		Dokumentmal censorDokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
 		EzbrevAssert.notNull(censorDokumentmal, String.format("Finner ikke dokumentmal med dokumenttypeId=%s ", dokumenttypeId));
-		mask.setDokumentmal(censorDokumentmal);
 
 		try {
 
@@ -158,7 +156,6 @@ public class AdminController {
 				.orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s", brevdataId)));
 
 		Dokumentmal censorDokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
-		mask.setDokumentmal(censorDokumentmal);
 		try {
 			maskRepository.save(mask);
 		} catch (Exception e) {

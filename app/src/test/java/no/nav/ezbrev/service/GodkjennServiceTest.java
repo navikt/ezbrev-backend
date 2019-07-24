@@ -17,9 +17,12 @@ import no.nav.freg.security.oidc.auth.common.OidcTokenAuthentication;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.MDC;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -36,6 +39,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
 
 public class GodkjennServiceTest {
 
@@ -78,7 +82,6 @@ public class GodkjennServiceTest {
 
 		when(filinfoRepository.save(any(FilInfo.class)))
 				.thenReturn(TestEzBrevDataUtil.createFilinfo().filtypeKode(FiltypeKode.PDF).build());
-
 		godkjennService = new GodkjennService(brevdataRepository, dokumentVariantRepository, filinfoRepository);
 		pdfDokumentProdusertService= new PdfDokumentProdusertService(filinfoRepository);
 
@@ -86,7 +89,6 @@ public class GodkjennServiceTest {
 
 
 	@Test
-	//@Disabled
 	public void shouldGodkjennBrevData() throws EzbrevFunctionalException {
 
 
@@ -95,7 +97,7 @@ public class GodkjennServiceTest {
 
 		verify(brevdataRepository).findBrevdataByBrevdataId(BREVDATA_ID);
 		verify(dokumentVariantRepository).findDokumentvariantByBrevdata(any(Brevdata.class));
-		verify(filinfoRepository).deleteAllByDokumentvariant(any(Dokumentvariant.class));
+		verify(filinfoRepository).deleteAllByDokumentvariant(TestEzBrevDataUtil.createDokumentVariant());
 
 
 	}

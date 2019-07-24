@@ -1,7 +1,6 @@
 package no.nav.ezbrev.controller;
 
-import io.micrometer.core.instrument.Gauge;
-import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Counter;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
@@ -40,8 +39,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
-import static no.nav.ezbrev.monitor.MetricUtils.EZBREV_REQUEST_FUNCTIONAL_COUNTER;
-import static no.nav.ezbrev.monitor.MetricUtils.EZBREV_REQUEST_FUNCTIONAL_EXCEPTION_COUNTER;
 
 /**
  * @author Ugur Alpay Cenar, Visma Consulting.
@@ -49,7 +46,7 @@ import static no.nav.ezbrev.monitor.MetricUtils.EZBREV_REQUEST_FUNCTIONAL_EXCEPT
 @RestController
 @RequestMapping("rest")
 @Slf4j
-@CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class EnvController {
 
 	private static final String GET_ENVS_URL = "https://vera.adeo.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=dokkat";
@@ -62,19 +59,14 @@ public class EnvController {
 	private final CacheManager cacheManager;
 	private final Map<String, RestTemplate> restTemplateMap;
 
-	public EnvController(DokumentkatalogAdminRestConsumer dokumentkatalogAdmin, MeterRegistry meterRegistry,FasitConsumer fasitConsumer, CacheManager cacheManager, Map<String, RestTemplate> restTemplateMap) {
+
+	public EnvController(DokumentkatalogAdminRestConsumer dokumentkatalogAdmin, FasitConsumer fasitConsumer, CacheManager cacheManager, Map<String, RestTemplate> restTemplateMap) {
 		this.dokumentkatalogAdmin = dokumentkatalogAdmin;
 		this.fasitConsumer = fasitConsumer;
 		this.cacheManager = cacheManager;
 		this.restTemplateMap = restTemplateMap;
 
 
-		Gauge.builder(EZBREV_REQUEST_FUNCTIONAL_COUNTER,envControllerGauge, AtomicInteger::get)
-				.tag("beskrivelse", "Enviroment Controller")
-				.register(meterRegistry);
-		Gauge.builder(EZBREV_REQUEST_FUNCTIONAL_EXCEPTION_COUNTER,envControllerExceptionGauge, AtomicInteger::get)
-				.tag("beskrivelse", "Env Controller Exception")
-				.register(meterRegistry);
 	}
 
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}/{env}")
@@ -84,7 +76,6 @@ public class EnvController {
 												  @PathVariable String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "getDokumenttypeInfo");
 		log.info(String.format("{} har mottat kall om å hente env for dokument med dokumenttypeid={}", MDC.get(MDCConstants.MDC_REQUEST_ID), dokumenttypeid));
-		envControllerGauge.incrementAndGet();
 		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid, env);
 
 	}
@@ -103,11 +94,9 @@ public class EnvController {
 			MDC.put(MDCConstants.MDC_REQUEST_ID, "getEnvs");
 			List<AppInfo> appInfoList = Arrays.asList(restTemplateMap.get("restTemplate_q").getForObject(GET_ENVS_URL, AppInfo[].class));
 			log.info(String.format("%s har motta kall om å hente applikasjon env list ", MDC.get(MDCConstants.MDC_REQUEST_ID)));
-			envControllerGauge.incrementAndGet();
 			return appInfoList.stream().map(appInfo -> appInfo.toString()).collect(Collectors.toList());
 		} catch (RestClientException e) {
 			log.warn(String.format("%s Reast Client Exception med feilmelding=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
-			envControllerExceptionGauge.incrementAndGet();
 			throw new EzbrevTechnicalException(String.format("{} feilet med feilmeldinng={}", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()), e);
 		}
 	}
@@ -138,13 +127,11 @@ public class EnvController {
 						brevmaler.add(x.getInfoFrontend());
 					});
 			log.info(String.format("%s har hentet brevmaler FrontEnd info med env=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env));
-			envControllerGauge.incrementAndGet();
 			return brevmaler;
 
 
 		} catch (RestClientException e) {
 			log.warn(String.format("%s Rest client exception", MDC.get(MDCConstants.MDC_REQUEST_ID)), e);
-			envControllerExceptionGauge.incrementAndGet();
 			throw new EzbrevTechnicalException(String.format("Rest client exception. Client-side HTTP error."), e.getMessage());
 		}
 
@@ -159,7 +146,7 @@ public class EnvController {
 	})
 	@GetMapping(value = "/brevpakkeversjon/{brevpakke}/{env}")
 	@ResponseBody
-	@Monitor(value = "ezbrev_request", extraTags = {"process_id", "getBrevpakkeVersion"}, percentiles = {0.5, 0.95})
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevpakkeVersion"}, percentiles = {0.5, 0.95})
 	public BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke,
 												@PathVariable("env") String env) throws EzbrevTechnicalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "getBrevpakkeVersion");
@@ -169,7 +156,6 @@ public class EnvController {
 		List<BrevpakkeVersion> versions = Arrays.asList(restTemplateMap.get("restTemplate_" + env.charAt(0))
 				.getForObject(String.format(VERA_VERSION_URL, brevpakkeNavn, env), BrevpakkeVersion[].class));
 		Assert.isTrue(versions.size() == 1, "Fant ikke brevpakkeversjon");
-		envControllerGauge.incrementAndGet();
 		return BrevpakkeVersion.builder().version(versions.get(0).getVersion()).build();
 	}
 

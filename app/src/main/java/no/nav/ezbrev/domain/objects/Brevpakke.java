@@ -42,6 +42,10 @@ public class Brevpakke extends AbstractDomainObject {
 	private Long brevpakkeId;
 	@Column(name = "navn", nullable = false)
 	private String navn;
+	@Column(name = "brevpakke_versjon", nullable = false)
+	private String brevpakkeVersjon;
+	@Column(name = "leveranse", nullable = false)
+	private String leveranse;
 
 
 }

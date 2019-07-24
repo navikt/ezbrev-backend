@@ -13,6 +13,7 @@ public class ServiceConfig {
 
 	@Bean
 	public XMLTransformerService xmlTransformerService() {
+
 		return new XMLTransformerService();
 	}
 

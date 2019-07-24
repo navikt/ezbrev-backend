@@ -1,8 +1,7 @@
 package no.nav.ezbrev.selftest;
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.config.cxf.JournalV3Config;
-import no.nav.ezbrev.config.mdc.MDCConstants;
+import no.nav.ezbrev.config.cxf.JournalV2Config;
 import no.nav.ezbrev.consumer.FasitConsumer;
 import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
 import no.nav.ezbrev.consumer.metaforce.MetawriteClient;
@@ -13,7 +12,6 @@ import no.nav.ezbrev.selftest.test.EzbrevDsSelfTest;
 import no.nav.ezbrev.service.fasit.DokkatVersion;
 import no.nav.ezbrev.sql.support.DokprodSqlService;
 import no.nav.ezbrev.sql.support.JoarkSqlService;
-import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -34,7 +32,7 @@ import java.net.UnknownHostException;
 @RestController
 @RequestMapping("/internal")
 @Slf4j
-@CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000", "http://10.33.44.222:3000"}, allowCredentials = "true")
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000", "http://10.33.44.222:3000"}, allowCredentials = "true")
 public class SelftestController {
 
 	// Application is up and running
@@ -52,12 +50,12 @@ public class SelftestController {
 	private DokprodSqlService dokprodSqlService;
 	private EnvController envController;
 	private FasitConsumer fasitConsumer;
-	private JournalV3Config journalV3Config;
+	private JournalV2Config journalV2Config;
 
 
 	public SelftestController(EzbrevDsSelfTest ezbrevDsSelfTest, DokprodV3Client dokprodV3Client, MetawriteClient metawriteClient,
 							  JoarkSqlService joarkSqlService, DokprodSqlService dokprodSqlService, EnvController envController,
-							  FasitConsumer fasitConsumer, JournalV3Config journalV3Config) {
+							  FasitConsumer fasitConsumer, JournalV2Config journalV2Config) {
 		this.ezbrevDsSelfTest = ezbrevDsSelfTest;
 		this.dokprodV3Client = dokprodV3Client;
 		this.metawriteClient = metawriteClient;
@@ -65,7 +63,7 @@ public class SelftestController {
 		this.dokprodSqlService = dokprodSqlService;
 		this.envController = envController;
 		this.fasitConsumer = fasitConsumer;
-		this.journalV3Config = journalV3Config;
+		this.journalV2Config = journalV2Config;
 	}
 
 	/**
@@ -161,7 +159,7 @@ public class SelftestController {
 		response.addCheck(new AbstractSelftest("Journal, joark", env) {
 			@Override
 			protected void doCheck() {
-				journalV3Config.getJournalV3(env);
+				journalV2Config.getJournalV3(env);
 
 			}
 		}.check());

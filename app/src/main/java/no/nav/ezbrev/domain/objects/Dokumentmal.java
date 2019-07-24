@@ -37,7 +37,6 @@ public class Dokumentmal extends AbstractDomainObject {
 	@Column(name = "dokumentmal_id")
 	private Long dokumentmalId;
 
-
 	@JsonIgnore
 	@ManyToOne
 	@JoinColumn(name = "brevpakke_id", nullable = false)
