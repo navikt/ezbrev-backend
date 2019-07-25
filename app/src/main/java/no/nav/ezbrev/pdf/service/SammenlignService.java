@@ -1,5 +1,6 @@
 package no.nav.ezbrev.pdf.service;
 
+import de.redsix.pdfcompare.PageDiffCalculator;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
@@ -8,15 +9,18 @@ import no.nav.ezbrev.domain.to.Sammenlign;
 import no.nav.ezbrev.domain.to.SammenlignReply;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.pdf.textdiff.TextComparer;
 import no.nav.ezbrev.pdf.to.Diff;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.MaskRepository;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
+import javax.xml.soap.Text;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,13 +34,17 @@ public class SammenlignService {
 	private final BrevdataRepository brevdataRepository;
 	private final MaskRepository maskRepository;
 	private final PdfDokumentProdusertService pdfDokumentProdusertService;
+	private final TextComparer textComparer;
 
-	public SammenlignService(PdfService pdfService, HentDokumentConsumer hentDokumentConsumer, BrevdataRepository brevdataRepository, MaskRepository maskRepository, PdfDokumentProdusertService pdfDokumentProdusertService) {
+	public SammenlignService(PdfService pdfService, HentDokumentConsumer hentDokumentConsumer,
+							 BrevdataRepository brevdataRepository, MaskRepository maskRepository,
+							 PdfDokumentProdusertService pdfDokumentProdusertService, TextComparer textComparer) {
 		this.pdfService = pdfService;
 		this.hentDokumentConsumer = hentDokumentConsumer;
 		this.brevdataRepository = brevdataRepository;
 		this.maskRepository = maskRepository;
 		this.pdfDokumentProdusertService = pdfDokumentProdusertService;
+		this.textComparer = textComparer;
 	}
 
 	private byte[] hentReferanseDokument(Long brevdataId) throws EzbrevTechnicalException,EzbrevFunctionalException {
@@ -54,33 +62,22 @@ public class SammenlignService {
 		}
 
 		byte[] referanseDokument = hentReferanseDokument(request.getBrevdataId());
-		List<byte[]> referanse = pdfDokumentProdusertService.konverterPdfToImage(referanseDokument);
-		List<byte[]> ny = pdfDokumentProdusertService.konverterPdfToImage(dokument);
-
-		if (referanse == null) {
+		if (referanseDokument == null) {
 			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
 		}
 
-		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId()).get();
 
-		log.info(String.format("Number of pages: %s", referanse.size()));
-
-		pdfDokumentProdusertService.comparePdf(referanseDokument,dokument);
-
-
-		Diff diff = pdfService.comparePngs(referanse, ny,
-				maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
-				.merge(pdfService.comparePdfText(referanseDokument, dokument));
+		List<byte[]> differncePDF = pdfDokumentProdusertService.comparePdf(referanseDokument,dokument);
+		Diff textDiff = textComparer.diff(referanseDokument,dokument);
 
 		return SammenlignReply.builder()
-				.sider(diff.getPngDiffs())
-				.errors(diff.getPngErrorCount())
-				.unifiedDiff(diff.getUnifiedDiff())
-				.textErrorCount(diff.getTextErrorCount())
+				.sider(differncePDF)
 				.godkjentAv(godkjentPdf.getGodkjentAv())
 				.godkjentDato(godkjentPdf.getGodkjentDato())
 				.build();
 	}
+
+
 
 	public SammenlignReply sammenlignPercentage(byte[] dokument, Sammenlign request) throws EzbrevTechnicalException, IOException,EzbrevFunctionalException {
 

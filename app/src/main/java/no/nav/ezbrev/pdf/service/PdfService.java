@@ -1,6 +1,7 @@
 package no.nav.ezbrev.pdf.service;
 
 import com.google.common.collect.Lists;
+import de.redsix.pdfcompare.PageArea;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.objects.Mask;
 import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
@@ -69,6 +70,9 @@ public class PdfService {
 			throw new EzbrevTechnicalException("Sammenligning feilet. Prøv å kjøre sammelign på nytt. Hvis ikke det løser seg så kontakt utviklerne.", e);
 		}
 	}
+
+
+
 
 	public Diff comparePdfText(byte[] original, byte[] compareTo) {
 		return textComparer.diff(original, compareTo);

@@ -1,6 +1,7 @@
 package no.nav.ezbrev.config.cache;
 
 
+import static de.redsix.pdfcompare.DiffImage.color;
 import static no.nav.ezbrev.config.cache.CacheConstants.TKAT020_CACHE;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -12,6 +13,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
+import java.awt.*;
 import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 

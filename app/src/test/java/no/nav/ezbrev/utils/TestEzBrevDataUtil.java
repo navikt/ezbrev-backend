@@ -138,13 +138,10 @@ public class TestEzBrevDataUtil {
 	public static SammenlignReply createSammenlignReply(){
 
 		return SammenlignReply.builder()
-				.sider(Arrays.asList("page1".getBytes(),"page2".getBytes()))
-				.unifiedDiff(Arrays.asList("unifiedDiff1","unifiedDiff2"))
+
 				.godkjentAv(GODKJENT_AV)
 				.godkjentDato(LocalDateTime.now().format(DateTimeFormatter.ISO_DATE))
-				.errors(ERRORS)
 				.textErrorCount(TEXT_ERROR_COUNT)
-				.percentage(PERCENTAGE)
 				.build();
 	}
 

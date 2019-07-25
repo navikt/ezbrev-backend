@@ -2,8 +2,10 @@ package no.nav.ezbrev.pdf.service;
 
 import no.nav.ezbrev.domain.objects.Brevdata;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 
 
+import javax.inject.Inject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -12,6 +14,11 @@ import static no.nav.ezbrev.utils.TestUtils.classpathToByte;
 
 
 public class PdfDokumentProdusertServiceTest {
+
+	@Inject
+	private PdfDokumentProdusertService pdfDokumentProdusertService;
+
+
 
 
 	@Test

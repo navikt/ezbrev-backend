@@ -31,7 +31,9 @@ import java.util.UUID;
 @Slf4j
 public class ShellUtils {
 
-	private static Logger logger = LoggerFactory.getLogger(ShellUtils.class);
+
+	boolean isWindows = System.getProperty("os.name").toLowerCase().startsWith("windows");
+
 
 	private Runtime runtime = Runtime.getRuntime();
 	public static final Path SHELL_WORKDIR = Paths.get(PdfConstants.WORK_DIR, "shell_workdir");
@@ -82,17 +84,17 @@ public class ShellUtils {
      */
 	public void runcommand(String command, ErrorCallback errorCallback) {
 		try {
-			logger.info("Running command: " + command);
+			log.info("Running command: " + command);
 			Process p = runtime.exec(command);
 			p.waitFor();
 
 			String stdOut = IOUtils.toString(p.getInputStream());
 			String stdErr = IOUtils.toString(p.getErrorStream());
 			if (stdOut.length() > 0) {
-				logger.error("stdout: {}", stdOut);
+				log.error("stdout: {}", stdOut);
 			}
 			if (p.exitValue() != 0 || stdErr.length() > 0) {
-				logger.error("stderr: {}, stdOut: {} exitvalue: {}", stdErr, stdOut, p.exitValue());
+				log.error("stderr: {}, stdOut: {} exitvalue: {}", stdErr, stdOut, p.exitValue());
 				//errorCallback.error(stdErr, p.exitValue());
 			}
 		} catch (IOException | InterruptedException e) {

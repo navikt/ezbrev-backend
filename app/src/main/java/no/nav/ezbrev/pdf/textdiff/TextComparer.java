@@ -10,6 +10,7 @@ import no.nav.ezbrev.pdf.to.Diff;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
 import org.apache.pdfbox.lucene.LucenePDFDocument;
+import org.apache.pdfbox.pdmodel.PDDocument;
 import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayInputStream;

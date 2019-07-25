@@ -1,3 +1,4 @@
+/*
 package no.nav.ezbrev.service;
 
 import no.nav.ezbrev.domain.objects.Dokumentvariant;
@@ -90,3 +91,4 @@ public class GodkjennServiceIT {
 
 
 }
+*/
