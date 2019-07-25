@@ -9,11 +9,12 @@ import no.nav.ezbrev.monitor.MetricUtils;
 import no.nav.ezbrev.monitor.Monitor;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 
 @Slf4j
-@Service
+@Component
 public class HentDokumentClient {
 
     private  final HentDokumentConsumer hentDokumentConsumer;
