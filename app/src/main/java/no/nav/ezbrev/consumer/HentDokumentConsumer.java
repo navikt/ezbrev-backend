@@ -36,7 +36,7 @@ import static java.util.stream.Collectors.toList;
 @Component
 public class HentDokumentConsumer {
 
-	private static final String ENDPOINTURL = "https://dokarkiv-TEMPLATE_ENV.nais.preprod.local/services/journal/v3";
+	private static final String ENDPOINTURL = "https://wasapp-TEMPLATE_ENV.adeo.no/joark/Journal/v2";
 
 	private final BrevdataRepository brevdataRepository;
 	private final DokumentVariantRepository dokumentVariantRepository;
@@ -55,7 +55,7 @@ public class HentDokumentConsumer {
 
 	public BestillResponse getDokument(String journalpostId, String dokumentId, String env) throws EzbrevFunctionalIoException {
 
-		JournalV2 journalV2 = journalV2Config.getJournalV3(env);
+		JournalV2 journalV2 = journalV2Config.getJournalV2(env);
 
 		HentDokumentRequest request = new HentDokumentRequest();
 		request.setJournalpostId(journalpostId);
@@ -63,10 +63,10 @@ public class HentDokumentConsumer {
 		Variantformater variantFormater = new Variantformater();
 		variantFormater.setValue("ARKIV"); // PRODUKSJON if redigerbart
 		request.setVariantformat(variantFormater);
-		HentDokumentResponse response= new HentDokumentResponse();
+		HentDokumentResponse response;
 		try {
 			MDC.put(MDCConstants.MDC_REQUEST_ID,"getDokument");
-			log.info(String.format("%s har mottat kall om å hente dokument fra journalV3 med journalpostId=%s, dokumentId=%s og env=%s",
+			log.info(String.format("%s har mottat kall om å hente dokument fra journalV2 med journalpostId=%s, dokumentId=%s og env=%s",
 					MDC.get(MDCConstants.MDC_CALL_ID),journalpostId,dokumentId,env));
 			response = journalV2.hentDokument(request);
 
@@ -90,7 +90,6 @@ public class HentDokumentConsumer {
 
 
 	}
-
 
 
 	public List<byte[]> getPng(long brevdataId) {

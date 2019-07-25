@@ -29,7 +29,7 @@ public class JournalV2Config {
         this.stsConfig = stsConfig;
     }
 
-    public JournalV2 getJournalV3(String env) {
+    public JournalV2 getJournalV2(String env) {
 
         String endpointUrl = ENDPOINTURL.replace("TEMPLATE_ENV", env);
 
@@ -40,7 +40,8 @@ public class JournalV2Config {
         clientFactory.setServiceClass(JournalV2.class);
         clientFactory.setAddress(endpointUrl);
         clientFactory.setFeatures(Collections.singletonList(new WSAddressingFeature()));
-        clientFactory.setOutInterceptors(Arrays.asList(new CxfTimeoutOutInterceptor(timeouts.getDefaultReceiveTimeoutms(), timeouts.getOperationsTimeouts())));
+        clientFactory.setOutInterceptors(Arrays.asList(
+        		new CxfTimeoutOutInterceptor(timeouts.getDefaultReceiveTimeoutms(), timeouts.getOperationsTimeouts())));
         JournalV2 journalV2 = (JournalV2) (clientFactory.create());
         stsConfig.configureSTS(journalV2);
         return journalV2;

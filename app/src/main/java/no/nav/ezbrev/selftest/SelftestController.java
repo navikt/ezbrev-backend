@@ -159,7 +159,7 @@ public class SelftestController {
 		response.addCheck(new AbstractSelftest("Journal, joark", env) {
 			@Override
 			protected void doCheck() {
-				journalV2Config.getJournalV3(env);
+				journalV2Config.getJournalV2(env);
 
 			}
 		}.check());
