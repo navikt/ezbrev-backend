@@ -1,9 +1,15 @@
 package no.nav.ezbrev.pdf.service;
 
-import de.redsix.pdfcompare.CompareResult;
+import de.redsix.pdfcompare.ImageWithDimension;
+import de.redsix.pdfcompare.PageArea;
 import de.redsix.pdfcompare.PdfComparator;
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.domain.objects.Dokumentmal;
+import no.nav.ezbrev.domain.objects.Mask;
 import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
+import no.nav.ezbrev.pdf.to.Diff;
+import no.nav.ezbrev.repository.BrevdataRepository;
+import no.nav.ezbrev.repository.DokumentmalRepository;
 import no.nav.ezbrev.repository.MaskRepository;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.ImageType;
@@ -11,7 +17,9 @@ import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.tools.imageio.ImageIOUtil;
 import org.springframework.stereotype.Component;
 
+import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -19,17 +27,26 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 @Slf4j
 public class PdfDokumentProdusertService {
 
 
-	public PdfDokumentProdusertService(MaskRepository maskRepository) {
+	private final BrevdataRepository brevdataRepository;
+	private final MaskRepository maskRepository;
+	private final DokumentmalRepository dokumentmalRepository;
+
+	public PdfDokumentProdusertService(BrevdataRepository brevdataRepository, MaskRepository maskRepository,
+									   DokumentmalRepository dokumentmalRepository) {
+		this.brevdataRepository = brevdataRepository;
 		this.maskRepository = maskRepository;
+		this.dokumentmalRepository = dokumentmalRepository;
 	}
 
-	private MaskRepository maskRepository;
+
+
 
 	public List<byte[]> comparePdf(byte[] expectedPdfDokument, byte[] actualPdfDokument) throws IOException {
 
@@ -44,11 +61,9 @@ public class PdfDokumentProdusertService {
 			FileOutputStream fileOutputStreamExpected = new FileOutputStream(expectedPdfFile);
 			fileOutputStreamExpected.write(expectedPdfDokument);
 
-			CompareResult pdfComparatorResult = new PdfComparator(expectedPdfFile.getPath(), actulaPdfFile.getPath())
-					.withIgnore("ignore.conf")
-					.compare();
+			PdfComparator pdfComparator = new PdfComparator(expectedPdfFile.getPath(), actulaPdfFile.getPath());
 
-			pdfComparatorResult.writeTo(byteArrayBrevOutPut);
+			pdfComparator.compare().writeTo(byteArrayBrevOutPut);
 
 			return 	konverterPdfToImage(byteArrayBrevOutPut.toByteArray());
 
@@ -59,7 +74,6 @@ public class PdfDokumentProdusertService {
 
 
 	}
-
 
 
 	public byte[] produserByteArrayFraPDFDokument(String filNavn) throws IOException{
@@ -73,7 +87,7 @@ public class PdfDokumentProdusertService {
 		return byteArrayData;
 	}
 
-	/*public DiffImage compareImage(byte[] originalImage, byte[] expectedImage) throws  IOException{
+	public Diff compareImage(byte[] originalImage, byte[] expectedImage) throws  IOException{
 		BufferedImage bufferedOriginalImage = ImageIO.read(new ByteArrayInputStream(originalImage));
 		BufferedImage bufferedExprctedImage = ImageIO.read(new ByteArrayInputStream(expectedImage));
 		ImageWithDimension actualImageWithDimension= new ImageWithDimension(bufferedOriginalImage,
@@ -84,7 +98,7 @@ public class PdfDokumentProdusertService {
 
 		return null;
 
-	}*/
+	}
 
 	public List<byte[]> konverterPdfToImage(byte[] inputPdf) throws IOException {
 		List<byte[]> listImages = new ArrayList<>();
@@ -105,15 +119,16 @@ public class PdfDokumentProdusertService {
 		}
 	}
 
-	/*public PageArea maskedPageArea(Long maskId){
-
-		Optional<Mask> mask = maskRepository.findMaskByMaskId(maskId);
+	public List<PageArea> maskedPageArea(String dokumenttypeId){
+		List<Long> dokumentmalIdList = dokumentmalRepository.findDokumentmalIdBydokumenttypeId(dokumenttypeId);
+		Long dokumentId = dokumentmalIdList.size() == 1 ? dokumentmalIdList.get(0) : dokumentmalRepository
+				.findOpprettetDatoBydokumenttypeId(dokumenttypeId);
+		Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentId);
+		List<Mask> masks = new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmal));
 		PageArea pageArea= new PageArea(0);
 
-		if(mask.isPresent()){
-			pageArea= new PageArea(mask.get().getSidenr(),mask.get().getXStart(),mask.get().getYStart(), mask.get().getXSlutt(), mask.get().getYSlutt() );
-		}
-
-		return pageArea;
-	}*/
+		return masks.stream().map(mask ->
+			new PageArea(mask.getSidenr(),mask.getXStart(),mask.getYStart(), mask.getXSlutt(), mask.getYSlutt() ))
+				.collect(Collectors.toList());
+	}
 }

@@ -223,6 +223,12 @@
 			<artifactId>spring-xml</artifactId>
 			<version>3.0.7.RELEASE</version>
 		</dependency>
+
+		<dependency>
+			<groupId>com.github.romankh3</groupId>
+			<artifactId>image-comparison</artifactId>
+			<version>3.1.1</version>
+		</dependency>
 		<dependency>
 			<groupId>org.apache.pdfbox</groupId>
 			<artifactId>xmpbox</artifactId>

@@ -43,7 +43,7 @@ public class PdfService {
 	private final TextComparer textComparer;
 	private final PdfUtilService pdfUtilService;
 	private final ShellUtils shell;
-
+	private  String SHELL_WORKDIR="/	temp/";
 
 	public PdfService(ImageMagick imageMagick, GhostScript ghostScript, TextComparer textComparer,
 					  PdfUtilService pdfUtilService, ShellUtils shell)  {
@@ -86,6 +86,7 @@ public class PdfService {
 			padPages(compareTo, original.size());
 		}
 
+
 		List<Path> compareToPngs = shell.saveToFiles(compareTo);
 		List<Path> originalPngs = shell.saveToFiles(original);
 
@@ -101,6 +102,9 @@ public class PdfService {
 		}
 
 	}
+
+
+
 
 	public void padPages(List<byte[]> pages, int size) throws IOException {
 		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(pages.get(0)));

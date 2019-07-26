@@ -18,6 +18,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributeView;
+import java.nio.file.attribute.FileAttribute;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -30,9 +32,6 @@ import java.util.UUID;
 @Component
 @Slf4j
 public class ShellUtils {
-
-
-	boolean isWindows = System.getProperty("os.name").toLowerCase().startsWith("windows");
 
 
 	private Runtime runtime = Runtime.getRuntime();
@@ -232,6 +231,9 @@ public class ShellUtils {
 	 * @param bytesList list of bytes per file
 	 * @return Path of the created file
 	 */
+
+
+
 	public List<Path> saveToFiles(List<byte[]> bytesList) {
 		checkWrite();
 		Assert.notNull(bytesList, "bytesList null");
@@ -242,6 +244,8 @@ public class ShellUtils {
 		for (byte[] bytes : bytesList) {
 			try {
 				Path path = SHELL_WORKDIR.resolve(UUID.randomUUID().toString());
+				//File tempDir = com.google.common.io.Files.createTempDir();
+				//Path path = tempDir.toPath();
 				Files.write(path, bytes, StandardOpenOption.WRITE, StandardOpenOption.CREATE);
 				paths.add(path);
 			} catch (IOException e) {

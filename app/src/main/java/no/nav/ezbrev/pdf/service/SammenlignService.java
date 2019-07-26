@@ -18,6 +18,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,21 +57,27 @@ public class SammenlignService {
 
 		GodkjentPdf godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
 		if (godkjentPdf == null) {
-			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen", request.getJournalpostId(), request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId().toString()));
+			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen", request.getJournalpostId(),
+					request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId().toString()));
 		}
 
 		byte[] referanseDokument = hentReferanseDokument(request.getBrevdataId());
 		if (referanseDokument == null) {
 			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
 		}
-
+		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId()).get();
 
 		List<byte[]> differncePDF = pdfDokumentProdusertService.comparePdf(referanseDokument,dokument);
 		Diff textDiff = textComparer.diff(referanseDokument,dokument);
+		Diff imageDiff = pdfService.comparePngs(pdfDokumentProdusertService.konverterPdfToImage(referanseDokument),
+				pdfDokumentProdusertService.konverterPdfToImage(dokument),maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()));
+
+
 
 		return SammenlignReply.builder()
 				.sider(differncePDF)
 				.textErrorCount(textDiff.getTextErrorCount())
+				.errors(imageDiff.getPngErrorCount())
 				.unifiedDiff(textDiff.getUnifiedDiff())
 				.godkjentAv(godkjentPdf.getGodkjentAv())
 				.godkjentDato(godkjentPdf.getGodkjentDato())
