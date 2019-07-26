@@ -2,20 +2,18 @@ package no.nav.ezbrev.pdf.textdiff;
 
 
 import com.google.common.base.Splitter;
-import com.google.common.io.CharStreams;
 import difflib.DiffUtils;
 import difflib.Patch;
+import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.pdf.PdfConstants;
 import no.nav.ezbrev.pdf.to.Diff;
-import org.apache.lucene.document.Document;
-import org.apache.lucene.document.Field;
-import org.apache.pdfbox.lucene.LucenePDFDocument;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.pdfbox.text.PDFTextStripperByArea;
 import org.springframework.stereotype.Component;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.Reader;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -30,15 +28,16 @@ public class TextComparer {
 
 	public static final Pattern SEPARATOR_PATTERN = Pattern.compile("\\r?\\n");
 
-	public String extract(byte[] bytes) {
-		try {
-			Document document = LucenePDFDocument.getDocument(new ByteArrayInputStream(bytes));
+	public String extract(byte[] bytes) throws IOException {
+		try (PDDocument pdDocument = PDDocument.load(bytes)) {
 
-            Field contents = document.getField("contents");
-			Reader reader = contents.readerValue();
-			return CharStreams.toString(reader);
+				PDFTextStripperByArea stripper = new PDFTextStripperByArea();
+				stripper.setSortByPosition(true);
+				PDFTextStripper textStripper = new PDFTextStripper();
+				return textStripper.getText(pdDocument);
+
 		} catch (IOException e) {
-			throw new RuntimeException(e);
+			throw new EzbrevFunctionalIoException(e.getMessage());
 		}
 	}
 
@@ -54,7 +53,7 @@ public class TextComparer {
 				.build();
 	}
 
-	public Diff diff(byte[] original, byte[] compareTo) {
+	public Diff diff(byte[] original, byte[] compareTo) throws IOException{
 		return diff(extract(original), extract(compareTo));
 	}
 

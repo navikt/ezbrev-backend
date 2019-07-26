@@ -1,6 +1,5 @@
 package no.nav.ezbrev.pdf.service;
 
-import de.redsix.pdfcompare.PageDiffCalculator;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.HentDokumentConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
@@ -16,13 +15,13 @@ import no.nav.ezbrev.repository.MaskRepository;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
-import javax.xml.soap.Text;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+
+
 
 @Slf4j
 @Component
@@ -51,7 +50,6 @@ public class SammenlignService {
 		return hentDokumentConsumer.getPdf(brevdataId).getPdf();
 	}
 
-	
 
 
 	public SammenlignReply pdfComparator(byte[] dokument, Sammenlign request) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
@@ -72,6 +70,8 @@ public class SammenlignService {
 
 		return SammenlignReply.builder()
 				.sider(differncePDF)
+				.textErrorCount(textDiff.getTextErrorCount())
+				.unifiedDiff(textDiff.getUnifiedDiff())
 				.godkjentAv(godkjentPdf.getGodkjentAv())
 				.godkjentDato(godkjentPdf.getGodkjentDato())
 				.build();
@@ -95,6 +95,7 @@ public class SammenlignService {
 		for (int i = 0; i < diff.getPngDiffs().size(); i++) {
 			pngSize += pageSize(diff.getPngDiffs().get(i));
 		}
+
 
 		return SammenlignReply.builder()
 				.percentage(pngSize != 0 ? 100 - diff.getPngErrorCount() * 100.0 / pngSize : 100)

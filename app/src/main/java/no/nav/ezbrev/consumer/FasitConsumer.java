@@ -7,8 +7,6 @@ import no.nav.ezbrev.service.fasit.DokprodVersion;
 import no.nav.ezbrev.service.fasit.to.Credential;
 import no.nav.ezbrev.util.Environment;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**

@@ -1,7 +1,6 @@
 package no.nav.ezbrev.pdf.service;
 
 import com.google.common.collect.Lists;
-import de.redsix.pdfcompare.PageArea;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.objects.Mask;
 import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
@@ -74,7 +73,7 @@ public class PdfService {
 
 
 
-	public Diff comparePdfText(byte[] original, byte[] compareTo) {
+	public Diff comparePdfText(byte[] original, byte[] compareTo) throws IOException {
 		return textComparer.diff(original, compareTo);
 	}
 
