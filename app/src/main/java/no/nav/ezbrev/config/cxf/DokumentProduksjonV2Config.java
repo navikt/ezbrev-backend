@@ -41,8 +41,9 @@ public class DokumentProduksjonV2Config extends AbstractCxfEndpointConfig {
 		setReceiveTimeout(dokprodV2Alias.getReadtimeoutms());
 		setConnectTimeout(dokprodV2Alias.getConnecttimeoutms());
 		addFeature(new WSAddressingFeature());
-		addOutInterceptor(new SystemSAMLOutInterceptor());
-		return createPort(DokumentproduksjonV2.class);
+		DokumentproduksjonV2 v2 = createPort(DokumentproduksjonV2.class);
+		configureSTSSamlToken(v2);
+		return v2;
 	}
 
 }

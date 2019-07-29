@@ -124,7 +124,6 @@ public class PdfService {
 		Graphics2D g = imagePage.createGraphics();
 
 		if(maskColor==MaskColor.YELLOW) {
-
 			g.setColor(Color.YELLOW);
 		} else {
 				g.setColor(new Color(255, 20, 147, 127));
