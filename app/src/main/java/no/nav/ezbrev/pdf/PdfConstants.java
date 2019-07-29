@@ -22,11 +22,14 @@ public final class PdfConstants {
 	static {
 		String workdir = System.getProperty("folder.workdir");
 		if (workdir == null) {
-			workdir = System.getProperty("user.dir");
+			workdir = System.getProperty("java.io.tmpdir");
+
 		}
 		WORK_DIR = workdir;
 	}
 
 	private PdfConstants() {
 	}
+
+
 }

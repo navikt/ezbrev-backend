@@ -3,6 +3,7 @@ package no.nav.ezbrev.pdf.service;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.objects.Mask;
+import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.pdf.pngdiff.ImageComparer;
 import no.nav.ezbrev.pdf.to.Diff;
@@ -14,14 +15,14 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
-import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
 
 
@@ -51,6 +52,23 @@ public class PdfService {
 		}
 	}
 
+	public List<BufferedImage> konvertByteToBufferedImage(List<byte[]> byteArrayImage) throws IOException {
+
+		List<BufferedImage> originalBufferedImage = new ArrayList<>();
+		for (int i = 0; i < byteArrayImage.size(); i++) {
+			ByteArrayInputStream byteArrayInputStreams = new ByteArrayInputStream(byteArrayImage.get(i));
+			BufferedImage bufferedImage = ImageIO.read(byteArrayInputStreams);
+			originalBufferedImage.add(bufferedImage);
+			File tempDir = com.google.common.io.Files.createTempDir();
+			File fil = File.createTempFile(String.format("image_%s", i), ".png", tempDir);
+			ImageIO.write(originalBufferedImage.get(i), "png", fil);
+			//ImageIOUtil.writeImage(originalBufferedImage.get(i),fil.getName(),300);
+
+
+		}
+
+		return originalBufferedImage;
+	}
 
 	private Diff comparePngs0(List<byte[]> original, List<byte[]> compareTo) throws IOException {
 		log.info("original size={} compareTo size={}", original.size(), compareTo.size());
@@ -61,23 +79,19 @@ public class PdfService {
 			padPages(compareTo, original.size());
 		}
 
-		List<Path> compareToPngs = shell.saveToFiles(compareTo);
-		List<Path> originalPngs = shell.saveToFiles(original);
+		List<BufferedImage> compareToPngs = konvertByteToBufferedImage(compareTo);
+		List<BufferedImage> originalPngs = konvertByteToBufferedImage(original);
 
-		log.info("originalPngs={}", originalPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
-		log.info("compareToPngs={}", compareToPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
+		log.info("originalPngs={}", originalPngs.stream().map(image -> image.getHeight()).collect(toList()));
+		log.info("compareToPngs={}", compareToPngs.stream().map(image -> image.getHeight()).collect(toList()));
 		try {
 			return imageComparer.hentImageDiff(originalPngs, compareToPngs);
 
-		} finally {
-			// cleanup workarea
-			shell.delete(originalPngs);
-			shell.delete(compareToPngs);
+		} catch (EzbrevFunctionalIoException e) {
+			throw new EzbrevFunctionalIoException(String.format("Fant ikke bilde med bufferimage format"));
 		}
 
 	}
-
-
 
 
 	private void padPages(List<byte[]> pages, int size) throws IOException {
@@ -123,10 +137,10 @@ public class PdfService {
 		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
 		Graphics2D g = imagePage.createGraphics();
 
-		if(maskColor==MaskColor.YELLOW) {
+		if (maskColor == MaskColor.YELLOW) {
 			g.setColor(Color.YELLOW);
 		} else {
-				g.setColor(new Color(255, 20, 147, 127));
+			g.setColor(new Color(255, 20, 147, 127));
 		}
 
 		try {

@@ -8,18 +8,17 @@ import org.apache.commons.exec.DefaultExecutor;
 import org.apache.commons.exec.ExecuteWatchdog;
 import org.apache.commons.exec.PumpStreamHandler;
 import org.apache.commons.io.IOUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.*;
-import java.nio.file.attribute.BasicFileAttributeView;
-import java.nio.file.attribute.FileAttribute;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -39,11 +38,11 @@ public class ShellUtils {
 
 
 	public byte[] runcommand(String command, String[] args, InputStream inputStream, int timeout) {
-	    log.info(SHELL_WORKDIR.toString());
+		log.info(SHELL_WORKDIR.toString());
 		ExecuteWatchdog watchdog = new ExecuteWatchdog(timeout);
 		String errMsg = null;
 		try (ByteArrayOutputStream out = new ByteArrayOutputStream();
-		     ByteArrayOutputStream err = new ByteArrayOutputStream()) {
+			 ByteArrayOutputStream err = new ByteArrayOutputStream()) {
 
 			CommandLine cmdLine = new CommandLine(command);
 			cmdLine.addArguments(args);
@@ -54,7 +53,7 @@ public class ShellUtils {
 			executor.setWatchdog(watchdog);
 
 			try {
-				log.info("Executing command: "+cmdLine);
+				log.info("Executing command: " + cmdLine);
 				executor.execute(cmdLine);
 			} catch (Exception e) {
 				errMsg = err.toString();
@@ -75,12 +74,12 @@ public class ShellUtils {
 		}
 	}
 
-    /**
-     * Execute a string command
-     *
-     * @param command       the command
-     * @param errorCallback callback for if the command failed
-     */
+	/**
+	 * Execute a string command
+	 *
+	 * @param command       the command
+	 * @param errorCallback callback for if the command failed
+	 */
 	public void runcommand(String command, ErrorCallback errorCallback) {
 		try {
 			log.info("Running command: " + command);
@@ -233,19 +232,15 @@ public class ShellUtils {
 	 */
 
 
-
 	public List<Path> saveToFiles(List<byte[]> bytesList) {
 		checkWrite();
 		Assert.notNull(bytesList, "bytesList null");
 		Assert.isTrue(!bytesList.isEmpty(), "bytesList empty");
 
-
 		List<Path> paths = new ArrayList<>();
 		for (byte[] bytes : bytesList) {
 			try {
 				Path path = SHELL_WORKDIR.resolve(UUID.randomUUID().toString());
-				//File tempDir = com.google.common.io.Files.createTempDir();
-				//Path path = tempDir.toPath();
 				Files.write(path, bytes, StandardOpenOption.WRITE, StandardOpenOption.CREATE);
 				paths.add(path);
 			} catch (IOException e) {
@@ -255,7 +250,7 @@ public class ShellUtils {
 		return paths;
 	}
 
-	public Path saveToFile(byte[] bytes){
+	public Path saveToFile(byte[] bytes) {
 		Path path = SHELL_WORKDIR.resolve(UUID.randomUUID().toString());
 		try {
 			Files.write(path, bytes, StandardOpenOption.WRITE, StandardOpenOption.CREATE);

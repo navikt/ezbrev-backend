@@ -44,8 +44,6 @@ public class PdfDokumentProdusertService {
 	}
 
 
-
-
 	public List<byte[]> comparePdf(byte[] expectedPdfDokument, byte[] actualPdfDokument) throws IOException {
 
 		ByteArrayOutputStream byteArrayBrevOutPut = new ByteArrayOutputStream();
@@ -63,7 +61,7 @@ public class PdfDokumentProdusertService {
 
 			pdfComparator.compare().writeTo(byteArrayBrevOutPut);
 
-			return 	konverterPdfToImage(byteArrayBrevOutPut.toByteArray());
+			return konverterPdfToImage(byteArrayBrevOutPut.toByteArray());
 
 		} catch (EzbrevFunctionalIoException e) {
 			log.warn(String.format("Fant ikke aktual dokument  med feilmelding=%s", e.getMessage()));
@@ -76,7 +74,7 @@ public class PdfDokumentProdusertService {
 
 	public List<byte[]> konverterPdfToImage(byte[] inputPdf) throws IOException {
 		List<byte[]> listImages = new ArrayList<>();
-		try (PDDocument pdfDokument = PDDocument.load(inputPdf)){
+		try (PDDocument pdfDokument = PDDocument.load(inputPdf)) {
 			PDFRenderer pdfRenderer = new PDFRenderer(pdfDokument);
 			for (int page = 0; page < pdfDokument.getNumberOfPages(); ++page) {
 				ByteArrayOutputStream byteArrayBrevOutPut = new ByteArrayOutputStream();
@@ -93,7 +91,7 @@ public class PdfDokumentProdusertService {
 		}
 	}
 
-	public List<PageArea> maskedPageArea(String dokumenttypeId){
+	public List<PageArea> maskedPageArea(String dokumenttypeId) {
 		List<Long> dokumentmalIdList = dokumentmalRepository.findDokumentmalIdBydokumenttypeId(dokumenttypeId);
 		Long dokumentId = dokumentmalIdList.size() == 1 ? dokumentmalIdList.get(0) : dokumentmalRepository
 				.findOpprettetDatoBydokumenttypeId(dokumenttypeId);
@@ -101,7 +99,7 @@ public class PdfDokumentProdusertService {
 		List<Mask> masks = new ArrayList<>(maskRepository.findAllByDokumentmal(dokumentmal));
 
 		return masks.stream().map(mask ->
-			new PageArea(mask.getSidenr(),mask.getXStart(),mask.getYStart(), mask.getXSlutt(), mask.getYSlutt() ))
+				new PageArea(mask.getSidenr(), mask.getXStart(), mask.getYStart(), mask.getXSlutt(), mask.getYSlutt()))
 				.collect(Collectors.toList());
 	}
 }
