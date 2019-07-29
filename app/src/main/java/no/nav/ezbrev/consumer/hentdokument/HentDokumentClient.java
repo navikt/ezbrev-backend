@@ -1,4 +1,4 @@
-package no.nav.ezbrev.consumer;
+package no.nav.ezbrev.consumer.hentdokument;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.to.BestillResponse;
@@ -10,7 +10,6 @@ import no.nav.ezbrev.monitor.Monitor;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
 
 
 @Slf4j

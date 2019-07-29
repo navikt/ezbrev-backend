@@ -1,7 +1,7 @@
 package no.nav.ezbrev.sql.support;
 
 
-import no.nav.ezbrev.consumer.FasitConsumer;
+import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.sql.BestillingXmlService;
 import no.nav.ezbrev.sql.to.XmlResult;
 import org.springframework.jdbc.core.JdbcTemplate;

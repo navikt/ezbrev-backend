@@ -1,13 +1,12 @@
 package no.nav.ezbrev.controller;
 
-import io.micrometer.core.instrument.Counter;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
-import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
-import no.nav.ezbrev.consumer.FasitConsumer;
+import no.nav.ezbrev.consumer.dokkat.DokumentkatalogAdminRestConsumer;
+import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.domain.to.AppInfo;
 import no.nav.ezbrev.domain.to.BrevpakkeVersion;
 import no.nav.ezbrev.domain.to.DokkatTo;

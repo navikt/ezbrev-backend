@@ -1,4 +1,4 @@
-package no.nav.ezbrev.consumer;
+package no.nav.ezbrev.consumer.hentdokument;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.cxf.JournalV2Config;

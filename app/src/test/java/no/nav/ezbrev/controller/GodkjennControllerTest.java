@@ -1,9 +1,8 @@
 package no.nav.ezbrev.controller;
 
 
-import no.nav.ezbrev.consumer.HentDokumentConsumer;
+import no.nav.ezbrev.consumer.hentdokument.HentDokumentConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
-import no.nav.ezbrev.domain.to.Godkjenn;
 import no.nav.ezbrev.domain.to.GodkjennResponse;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
@@ -20,8 +19,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.io.IOException;
 
 import static no.nav.ezbrev.utils.TestEzBrevDataUtil.BREVDATA_ID;
 import static org.mockito.Matchers.any;

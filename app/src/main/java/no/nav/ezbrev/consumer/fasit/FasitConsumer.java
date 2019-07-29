@@ -1,4 +1,4 @@
-package no.nav.ezbrev.consumer;
+package no.nav.ezbrev.consumer.fasit;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.brevogarkiv.common.fasit.FasitClient;
@@ -7,12 +7,13 @@ import no.nav.ezbrev.service.fasit.DokprodVersion;
 import no.nav.ezbrev.service.fasit.to.Credential;
 import no.nav.ezbrev.util.Environment;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 /**
  * @author Andreas Skomedal, Visma Consulting.
  */
-@Service
+@Component
 @Slf4j
 public class FasitConsumer {
 

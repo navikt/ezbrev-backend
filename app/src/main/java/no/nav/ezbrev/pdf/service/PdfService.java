@@ -3,12 +3,8 @@ package no.nav.ezbrev.pdf.service;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.objects.Mask;
-import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
-import no.nav.ezbrev.pdf.PdfConstants;
-import no.nav.ezbrev.pdf.converter.GhostScript;
-import no.nav.ezbrev.pdf.pngdiff.ImageMagick;
-import no.nav.ezbrev.pdf.textdiff.TextComparer;
+import no.nav.ezbrev.pdf.pngdiff.ImageComparer;
 import no.nav.ezbrev.pdf.to.Diff;
 import no.nav.ezbrev.util.ShellUtils;
 import org.springframework.stereotype.Component;
@@ -38,30 +34,15 @@ public class PdfService {
 
 	private static final String PNG = "png";
 
-	private final ImageMagick imageMagick;
-	private final GhostScript ghostScript;
-	private final TextComparer textComparer;
-	private final PdfUtilService pdfUtilService;
+	private final ImageComparer imageComparer;
 	private final ShellUtils shell;
-	private  String SHELL_WORKDIR="/	temp/";
 
-	public PdfService(ImageMagick imageMagick, GhostScript ghostScript, TextComparer textComparer,
-					  PdfUtilService pdfUtilService, ShellUtils shell)  {
-		this.imageMagick = imageMagick;
-		this.ghostScript = ghostScript;
-		this.textComparer = textComparer;
-		this.pdfUtilService = pdfUtilService;
+	public PdfService(ImageComparer imageComparer, ShellUtils shell) {
+		this.imageComparer = imageComparer;
 		this.shell = shell;
 	}
 
-
-	public List<byte[]> pdfToPng(byte[] input) throws IOException{
-		int numberOfPages = pdfUtilService.getNumberOfPages(input);
-		return ghostScript.pdfToPng(input, PdfConstants.QUALITY, 1, numberOfPages);
-	}
-
-
-	public Diff comparePngs(List<byte[]> original, List<byte[]> compareTo, Set<Mask> masks) throws EzbrevTechnicalException {
+	private Diff comparePngs(List<byte[]> original, List<byte[]> compareTo, Set<Mask> masks) throws EzbrevTechnicalException {
 		try {
 			return comparePngs0(mask(original, masks), mask(compareTo, masks));
 		} catch (Exception e) {
@@ -70,12 +51,6 @@ public class PdfService {
 		}
 	}
 
-
-
-
-	public Diff comparePdfText(byte[] original, byte[] compareTo) throws IOException {
-		return textComparer.diff(original, compareTo);
-	}
 
 	private Diff comparePngs0(List<byte[]> original, List<byte[]> compareTo) throws IOException {
 		log.info("original size={} compareTo size={}", original.size(), compareTo.size());
@@ -86,15 +61,14 @@ public class PdfService {
 			padPages(compareTo, original.size());
 		}
 
-
 		List<Path> compareToPngs = shell.saveToFiles(compareTo);
 		List<Path> originalPngs = shell.saveToFiles(original);
 
 		log.info("originalPngs={}", originalPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
 		log.info("compareToPngs={}", compareToPngs.stream().map(path -> path.toAbsolutePath().toString()).collect(joining(", ")));
 		try {
-			Diff pngDiff = imageMagick.compareImages(originalPngs, compareToPngs);
-			return pngDiff;
+			return imageComparer.hentImageDiff(originalPngs, compareToPngs);
+
 		} finally {
 			// cleanup workarea
 			shell.delete(originalPngs);
@@ -106,7 +80,7 @@ public class PdfService {
 
 
 
-	public void padPages(List<byte[]> pages, int size) throws IOException {
+	private void padPages(List<byte[]> pages, int size) throws IOException {
 		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(pages.get(0)));
 		byte[] bytes = createWhitePngPage(imagePage.getWidth(), imagePage.getHeight());
 		int oldSize = pages.size();
@@ -129,7 +103,7 @@ public class PdfService {
 		return output.toByteArray();
 	}
 
-	public List<byte[]> mask(List<byte[]> inPages, Collection<Mask> censors) throws IOException {
+	private List<byte[]> mask(List<byte[]> inPages, Collection<Mask> censors) throws IOException {
 		List<byte[]> processedPages = Lists.newArrayList();
 		for (int i = 0; i < inPages.size(); i++) {
 			final int finalI = i;
@@ -145,7 +119,7 @@ public class PdfService {
 		return processedPages;
 	}
 
-	public byte[] maskPage(byte[] page, Collection<Mask> censors, MaskColor maskColor) throws EzbrevFunctionalIoException,IOException {
+	public byte[] maskPage(byte[] page, Collection<Mask> censors, MaskColor maskColor) throws IOException {
 		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
 		Graphics2D g = imagePage.createGraphics();
 

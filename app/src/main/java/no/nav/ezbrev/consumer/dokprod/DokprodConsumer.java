@@ -2,8 +2,8 @@ package no.nav.ezbrev.consumer.dokprod;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
-import no.nav.ezbrev.consumer.DokumentkatalogAdminRestConsumer;
-import no.nav.ezbrev.consumer.HentDokumentClient;
+import no.nav.ezbrev.consumer.dokkat.DokumentkatalogAdminRestConsumer;
+import no.nav.ezbrev.consumer.hentdokument.HentDokumentClient;
 import no.nav.ezbrev.consumer.metaforce.MetawriteConsumer;
 import no.nav.ezbrev.domain.to.Bestill;
 import no.nav.ezbrev.domain.to.BestillResponse;

@@ -2,12 +2,11 @@ package no.nav.ezbrev.consumers;
 
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
-import no.nav.ezbrev.consumer.HentDokumentClient;
-import no.nav.ezbrev.consumer.HentDokumentConsumer;
+import no.nav.ezbrev.consumer.hentdokument.HentDokumentClient;
+import no.nav.ezbrev.consumer.hentdokument.HentDokumentConsumer;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.JournalPostDokumentInfo;
 import no.nav.tjeneste.virksomhet.journal.v3.JournalV3;
-import no.nav.tjeneste.virksomhet.journal.v3.informasjon.Variantformater;
 import no.nav.tjeneste.virksomhet.journal.v3.meldinger.HentDokumentRequest;
 import no.nav.tjeneste.virksomhet.journal.v3.meldinger.HentDokumentResponse;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
@@ -19,10 +18,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import javax.xml.ws.WebServiceContext;
-import java.io.IOException;
-import java.security.Principal;
 
 import static no.nav.ezbrev.utils.TestEzBrevDataUtil.DOKUMENT_INFO_ID;
 import static no.nav.ezbrev.utils.TestEzBrevDataUtil.GODKJENT_MILJOE;

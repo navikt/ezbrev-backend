@@ -13,7 +13,6 @@ import org.apache.pdfbox.text.PDFTextStripperByArea;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -21,14 +20,15 @@ import java.util.regex.Pattern;
  * Extract text from PDF and compare texts
  *
  * @author Andreas Berg Skomedal, Visma Consulting.
+ * 			Tsigab Angosom Gebremedhin, NAV.
  */
 @Component
 public class TextComparer {
 
 
-	public static final Pattern SEPARATOR_PATTERN = Pattern.compile("\\r?\\n");
+	private static final Pattern SEPARATOR_PATTERN = Pattern.compile("\\r?\\n");
 
-	public String extract(byte[] bytes) throws IOException {
+	private String extract(byte[] bytes) throws IOException {
 		try (PDDocument pdDocument = PDDocument.load(bytes)) {
 
 				PDFTextStripperByArea stripper = new PDFTextStripperByArea();

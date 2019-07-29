@@ -1,8 +1,9 @@
 package no.nav.ezbrev.pdf.service;
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.consumer.HentDokumentConsumer;
+import no.nav.ezbrev.consumer.hentdokument.HentDokumentConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
+import no.nav.ezbrev.domain.objects.Mask;
 import no.nav.ezbrev.domain.to.GodkjentPdf;
 import no.nav.ezbrev.domain.to.Sammenlign;
 import no.nav.ezbrev.domain.to.SammenlignReply;
@@ -18,10 +19,9 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-
+import java.util.Set;
 
 
 @Slf4j
@@ -65,12 +65,16 @@ public class SammenlignService {
 		if (referanseDokument == null) {
 			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
 		}
-		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId()).get();
+
+		Set<Mask> masks = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId())
+				.map(brevdata ->  maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
+				.orElseThrow(()-> new EzbrevFunctionalException(String.
+						format("Fant ikke brev med brevdataId=%s",request.getBrevdataId())));
 
 		List<byte[]> differncePDF = pdfDokumentProdusertService.comparePdf(referanseDokument,dokument);
 		Diff textDiff = textComparer.diff(referanseDokument,dokument);
 		Diff imageDiff = pdfService.comparePngs(pdfDokumentProdusertService.konverterPdfToImage(referanseDokument),
-				pdfDokumentProdusertService.konverterPdfToImage(dokument),maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()));
+				pdfDokumentProdusertService.konverterPdfToImage(dokument),masks);
 
 
 
@@ -96,7 +100,7 @@ public class SammenlignService {
 
 
 		Diff diff = pdfService.comparePngs(referanse, ny,
-				maskRepository.findAllByDokumentmal(brevdata.get().getDokumentmal()));
+				maskRepository.findAllByDokumentmal(brevdata.isPresent()? brevdata.get().getDokumentmal():null));
 
 		int pngSize = 0;
 		for (int i = 0; i < diff.getPngDiffs().size(); i++) {

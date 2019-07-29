@@ -1,7 +1,8 @@
 package no.nav.ezbrev.consumers;
 
 import no.nav.ezbrev.config.cxf.AbstractCxfEndpointConfig;
-import no.nav.ezbrev.consumer.HentDokumentConsumer;
+import no.nav.ezbrev.consumer.hentdokument.HentDokumentConsumer;
+import no.nav.tjeneste.virksomhet.journal.v2.binding.JournalV2;
 import no.nav.tjeneste.virksomhet.journal.v3.JournalV3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,7 +33,7 @@ public abstract class AbstractJournalV3ITest {
 	protected static String INTERN_USER = "Z991006";
 
 
-	protected JournalV3 journalV3Provider;
+	protected JournalV2 journalV2Provider;
 
 	@BeforeAll
 	public static void setUp(){

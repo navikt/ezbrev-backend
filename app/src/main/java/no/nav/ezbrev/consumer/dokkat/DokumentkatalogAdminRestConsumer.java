@@ -1,10 +1,11 @@
-package no.nav.ezbrev.consumer;
+package no.nav.ezbrev.consumer.dokkat;
 
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.dokkat.api.tkat020.DistribusjonInfoTo;
 import no.nav.dokkat.api.tkat020.v4.DokumentProduksjonsInfoToV4;
 import no.nav.dokkat.api.tkat020.v4.DokumentTypeInfoToV4;
+import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.domain.to.DokumenttypeInfoTo;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;

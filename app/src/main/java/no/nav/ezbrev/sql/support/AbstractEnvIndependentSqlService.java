@@ -7,13 +7,12 @@ import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Lists;
 
 import no.nav.brevogarkiv.common.fasit.FasitClient;
-import no.nav.ezbrev.consumer.FasitConsumer;
+import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.sql.to.XmlResult;
 import no.nav.ezbrev.util.ToUtils;
 import oracle.jdbc.pool.OracleDataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import javax.inject.Inject;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.List;
@@ -52,7 +51,7 @@ public abstract class AbstractEnvIndependentSqlService {
 			});
 
 	protected XmlResult mapToXmlResult(List<Map<String, Object>> maps) {
-		if (maps.size() == 0) {
+		if (maps.isEmpty()) {
 			return new XmlResult();
 		}
 		String mottakerId = (String) maps.get(0).get(mottakerColumn());
@@ -72,7 +71,6 @@ public abstract class AbstractEnvIndependentSqlService {
 								.brevmal((String) row.get(brevmalColumn()))
 								.xml(getBlobAsString(row,xmlColumn()))
 								.build());
-				;
 			} catch (ExecutionException e) {
 				throw new RuntimeException(e);
 			}

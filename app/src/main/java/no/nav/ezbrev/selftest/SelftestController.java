@@ -2,7 +2,7 @@ package no.nav.ezbrev.selftest;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.cxf.JournalV2Config;
-import no.nav.ezbrev.consumer.FasitConsumer;
+import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
 import no.nav.ezbrev.consumer.metaforce.MetawriteClient;
 import no.nav.ezbrev.controller.EnvController;
@@ -181,7 +181,7 @@ public class SelftestController {
 		try {
 			return InetAddress.getLocalHost().getCanonicalHostName();
 		} catch (UnknownHostException e) {
-			return String.format("Feilet til å hente server host address. N/A");
+			return "Feilet til å hente server host address. N/A";
 		}
 	}
 }
