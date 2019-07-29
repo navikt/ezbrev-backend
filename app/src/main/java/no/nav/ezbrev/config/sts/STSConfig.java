@@ -21,7 +21,7 @@ public class STSConfig {
 	private final ServiceuserAlias serviceuserAlias;
 
 	@Inject
-	public STSConfig(@Value("${security_token_service.url}") String stsUrl, ServiceuserAlias serviceuserAlias) {
+	public STSConfig(@Value("${SECURITYTOKENSERVICE_URL}") String stsUrl, ServiceuserAlias serviceuserAlias) {
 		this.stsUrl=stsUrl;
 		this.serviceuserAlias = serviceuserAlias;
 	}
