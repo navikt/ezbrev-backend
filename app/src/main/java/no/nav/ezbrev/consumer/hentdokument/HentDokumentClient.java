@@ -5,7 +5,6 @@ import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.JournalPostDokumentInfo;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
-import no.nav.ezbrev.monitor.MetricUtils;
 import no.nav.ezbrev.monitor.Monitor;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
@@ -17,11 +16,9 @@ import org.springframework.stereotype.Component;
 public class HentDokumentClient {
 
     private  final HentDokumentConsumer hentDokumentConsumer;
-    private final MetricUtils metricUtils;
 
-    public HentDokumentClient(HentDokumentConsumer hentDokumentConsumer, MetricUtils metricUtils) {
+    public HentDokumentClient(HentDokumentConsumer hentDokumentConsumer) {
         this.hentDokumentConsumer = hentDokumentConsumer;
-        this.metricUtils=metricUtils;
 
     }
 

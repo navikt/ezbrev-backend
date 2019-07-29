@@ -18,7 +18,6 @@ import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.pdf.service.PdfDokumentProdusertService;
-import no.nav.ezbrev.pdf.service.PdfService;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
@@ -49,19 +48,17 @@ public class GodkjennController {
 
 	private final HentDokumentConsumer hentDokumentConsumer;
 	private final GodkjennService godkjennService;
-	private final PdfService pdfService;
 	private final DokumentVariantRepository dokumentVariantRepository;
 	private final BrevdataRepository brevdataRepository;
 	private final FilinfoRepository filinfoRepository;
 	private final PdfDokumentProdusertService pdfDokumentProdusertService;
 
 	public GodkjennController(HentDokumentConsumer hentDokumentConsumer, GodkjennService godkjennService,
-							  PdfService pdfService, DokumentVariantRepository dokumentVariantRepository,
+							  DokumentVariantRepository dokumentVariantRepository,
 							  BrevdataRepository brevdataRepository, FilinfoRepository filinfoRepository,
 							  PdfDokumentProdusertService pdfDokumentProdusertService) {
 		this.hentDokumentConsumer = hentDokumentConsumer;
 		this.godkjennService = godkjennService;
-		this.pdfService = pdfService;
 		this.dokumentVariantRepository = dokumentVariantRepository;
 		this.brevdataRepository = brevdataRepository;
 		this.filinfoRepository = filinfoRepository;
@@ -95,7 +92,6 @@ public class GodkjennController {
 			throw new EzbrevFunctionalIoException(String.format("Kann ikke godkjenn brevdata med feilmelding=%s", e.getMessage()),
 					HttpStatus.BAD_REQUEST);
 		}
-		log.info(String.format(""));
 		return GodkjennResponse.builder().message("Brevdata godkjent").build();
 	}
 
