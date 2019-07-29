@@ -42,7 +42,7 @@ public class PdfService {
 		this.shell = shell;
 	}
 
-	private Diff comparePngs(List<byte[]> original, List<byte[]> compareTo, Set<Mask> masks) throws EzbrevTechnicalException {
+	public Diff comparePngs(List<byte[]> original, List<byte[]> compareTo, Set<Mask> masks) throws EzbrevTechnicalException {
 		try {
 			return comparePngs0(mask(original, masks), mask(compareTo, masks));
 		} catch (Exception e) {
@@ -123,13 +123,11 @@ public class PdfService {
 		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
 		Graphics2D g = imagePage.createGraphics();
 
-		switch (maskColor) {
-			case YELLOW:
-				g.setColor(Color.YELLOW);
-				break;
-			case LYS_BLACK:
+		if(maskColor==MaskColor.YELLOW) {
+
+			g.setColor(Color.YELLOW);
+		} else {
 				g.setColor(new Color(255, 20, 147, 127));
-				break;
 		}
 
 		try {
