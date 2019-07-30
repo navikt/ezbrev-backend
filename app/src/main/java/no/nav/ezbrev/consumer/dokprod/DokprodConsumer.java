@@ -137,7 +137,7 @@ public class DokprodConsumer {
 
 			request.setBrevdata(createDomElement(bestill.getXml()));
 		} catch (IllegalStateException e) {
-			log.warn(String.format("%s ugyldig XML med feilmelding=%s, %s", MDC.get(MDCConstants.CONSUMER_ID),e.getMessage(), e));
+			log.warn(String.format("%s ugyldig XML med feilmelding=%s", MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
 			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
 		}
 		try {
@@ -147,7 +147,7 @@ public class DokprodConsumer {
 			log.warn(String.format("Brevmalen er ikke redigerbar og feiltet med journalpostId={} , feilmelding={}" , bestill.getJournalpostId(),e.getMessage()));
 			throw new EzbrevFunctionalException(String.format("Brevmalen er ikke redigerbar og kan ikke produsere brev. Feilet med feilmelding=%s",e.getMessage()), HttpStatus.FORBIDDEN);
 		} catch (ProduserIkkeredigerbartDokumentDokumentErVedlegg e) {
-			log.warn("Brevmalen er et vedlegg", e);
+			log.warn(String.format("Brevmalen er et vedlegg med feilmelding=%s", e.getMessage()));
 			throw new EzbrevTechnicalException("Brevmalen er et vedlegg");
 		} catch (ProduserIkkeredigerbartDokumentBrevdataValideringFeilet e) {
 			log.warn((String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
@@ -155,13 +155,13 @@ public class DokprodConsumer {
 			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
 					.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {
-			log.warn("%s SOAPFaultException ved kall til Dokprod. Feilmelding: {}",MDC.get(MDCConstants.MDC_CALL_ID), e.getMessage(), e);
+			log.warn(String.format("%s SOAPFaultException ved kall til Dokprod. Feilmelding:%s",MDC.get(MDCConstants.MDC_CALL_ID), e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("%s SoapFaultException ved kall til Dokprod. Feilmelding: %s  Dersom feilmmeldingen lyder: Unmarshalling Error: unexpected element " +
 					"(uri:\"\", local:\"utledRegisterInfo\")..\" skyldes dette at en gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. " +
 					"Oppgrader Dokprod eller bytt miljø!", MDC.get(MDCConstants.MDC_CALL_ID),e.getMessage()));
 		} catch (Exception e) {
-			log.warn("Dokprod feilet.", e);
-			throw new EzbrevTechnicalException("Dokprod feilet: " + e.getMessage(), e, e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+			log.warn(String.format("%s, Dokprod feilet med feilmelding:%s",MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
+			throw new EzbrevTechnicalException(String.format("%s Dokprod feilet med feilmelding:%s",MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()), e,HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}
 
@@ -177,7 +177,7 @@ public class DokprodConsumer {
 		}
 		try {
 
-			log.info(String.format("%s producert redigerbart dokument fra env:%s med request={%s}", MDC.get(MDCConstants.MDC_CALL_ID),env,request));
+			log.info(String.format("%s producert redigerbart dokument fra env:%s med request=%s", MDC.get(MDCConstants.MDC_CALL_ID),env,request));
 			return dokprodV3Client.getClient(env).produserRedigerbartDokument(request);
 		} catch (ProduserRedigerbartDokumentDokumentIkkeRedigerbart produserRedigerbartDokumentDokumentIkkeRedigerbart) {
 			log.warn("Malen er ikke redigerbar", produserRedigerbartDokumentDokumentIkkeRedigerbart);
@@ -186,8 +186,8 @@ public class DokprodConsumer {
 			log.warn("Dokumentet er et vedlegg. Kan ikke produsere redigerbart brev", produserRedigerbartDokumentDokumentErVedlegg);
 			throw new EzbrevTechnicalException("Dokumentet er et vedlegg. Kan ikke produsere et redigerbart brev av et vedlegg.");
 		} catch (ProduserRedigerbartDokumentBrevdataValideringFeilet e) {
-			log.warn((String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
-					.getMessage())), e);
+			log.warn(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
+					.getMessage()));
 			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
 					.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {

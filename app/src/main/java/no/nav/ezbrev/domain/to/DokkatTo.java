@@ -1,6 +1,8 @@
 package no.nav.ezbrev.domain.to;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jdk.nashorn.internal.objects.annotations.Getter;
+import jdk.nashorn.internal.objects.annotations.Setter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,21 +28,7 @@ public class DokkatTo {
     private String dokumentTittel;
     private InfoFrontend infoFrontend;
 
-    public void setInfoFrontend(){
-        infoFrontend = InfoFrontend.builder().build();
-        infoFrontend.setMalID(this.dokumenttypeId);
-        infoFrontend.setDokumentTittel(this.dokumentTittel);
-        infoFrontend.setRedigerbar(this.dokumentProduksjonsInfo.isRedigerbar());
-        infoFrontend.setRedigerbarMalId(this.dokumentProduksjonsInfo.getRedigerbarMalId());
-        infoFrontend.setHasVedlegg(this.dokumentProduksjonsInfo.isVedlegg());
-        infoFrontend.setBrevPakke(this.dokumentProduksjonsInfo.getMalLogikkFil());
-        infoFrontend.setBrevpakkenavn(getLeadingPart(this.dokumentProduksjonsInfo.getMalXsdReferanse()));
-    }
 
-    private String getLeadingPart(String text) {
-        if(!text.contains("/"))
-            return text;
-        return text.substring(0, text.indexOf('/') > -1 ? text.indexOf('/') : 0);
-    }
+
 
 }

@@ -31,7 +31,7 @@ public abstract class AbstractVersionedClient<T> extends AbstractWebserviceClien
 		try {
 			getWebservice(env);
 		} catch (IllegalArgumentException e) {
-			// not the prettiest api, we cache locally as the api does not cache errors
+			// not the prettiest api, we cache locally as the api does not cache pdfErrorCount
 			if (!e.getMessage().contains("Not found")) {
 				throw e;
 			}

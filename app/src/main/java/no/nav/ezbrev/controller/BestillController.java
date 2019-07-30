@@ -11,6 +11,7 @@ import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Mask;
 import no.nav.ezbrev.domain.to.Bestill;
 import no.nav.ezbrev.domain.to.BestillResponse;
+import no.nav.ezbrev.domain.to.Brevmals;
 import no.nav.ezbrev.domain.to.JournalPostDokumentInfo;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
@@ -18,8 +19,8 @@ import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.pdf.service.MaskColor;
+import no.nav.ezbrev.pdf.service.MaskPageService;
 import no.nav.ezbrev.pdf.service.PdfDokumentProdusertService;
-import no.nav.ezbrev.pdf.service.PdfService;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.MaskRepository;
 import org.slf4j.MDC;
@@ -51,17 +52,17 @@ public class BestillController {
 	private final HentDokumentConsumer hentDokumentConsumer;
 	private final BrevdataRepository brevdataRepository;
 	private final DokprodConsumer dokprodConsumer;
-	private final PdfService pdfService;
+	private final MaskPageService maskPageService;
 	private final MaskRepository maskRepository;
 	private final PdfDokumentProdusertService pdfDokumentService;
 
 	public BestillController(HentDokumentConsumer hentDokumentConsumer, BrevdataRepository brevdataRepository,
-							 DokprodConsumer dokprodConsumer, PdfService pdfService, MaskRepository maskRepository,
+							 DokprodConsumer dokprodConsumer, MaskPageService maskPageService, MaskRepository maskRepository,
 							 PdfDokumentProdusertService pdfDokumentService) {
 		this.hentDokumentConsumer = hentDokumentConsumer;
 		this.brevdataRepository = brevdataRepository;
 		this.dokprodConsumer = dokprodConsumer;
-		this.pdfService = pdfService;
+		this.maskPageService = maskPageService;
 		this.maskRepository = maskRepository;
 		this.pdfDokumentService = pdfDokumentService;
 
@@ -90,11 +91,32 @@ public class BestillController {
 	})
 	@PostMapping(value = "/bestill/{env}")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "bestill"}, percentiles = {0.5, 0.95})
-	public @ResponseBody
-	BestillResponse bestill(@PathVariable("env") String env, @RequestBody Bestill bestill) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+	public @ResponseBody BestillResponse bestill(@PathVariable("env") String env, @RequestBody Bestill bestill) throws EzbrevFunctionalException {
+
 		EzbrevAssert.hasText(bestill.getBrevmal(), "mangler brevmal");
 		EzbrevAssert.hasText(bestill.getXml(), "mangler xml");
-		return dokprodConsumer.bestill(env, bestill);
+		MDC.put(MDCConstants.MDC_REQUEST_ID,"bestill");
+		try{
+			log.info(String.format("%s har mottat kall til å bestille dokument på env=%s med journalpostId=%s, brevmal=%s",
+					MDC.get(MDCConstants.MDC_REQUEST_ID),env,bestill.getJournalpostId(),bestill.getBrevmal()));
+			BestillResponse bestillResponse = dokprodConsumer.bestill(env,bestill);
+			log.info(String.format("%s har bestilt dokument fra dokprod i env=%s med journalpostId=%s og brevmal=%s",
+					MDC.get(MDCConstants.MDC_REQUEST_ID),env,bestill.getJournalpostId(),bestill.getBrevmal()));
+			return bestillResponse;
+		} catch ( EzbrevFunctionalException | IOException e){
+			log.warn(String.format("%s kan ikke bestill dokument fra dokprod i env=%s med journalpostId=%s og brevmal=%s og feilmelding=%s",
+					MDC.get(MDCConstants.MDC_REQUEST_ID),env, bestill.getJournalpostId(),bestill.getBrevmal()),e.getMessage());
+			throw new EzbrevFunctionalException(String.format("%s kan ikke bestill dokument fra dokprod i env=%s med journalpostId=%s og brevmal=%s og feilmelding=%s",
+					MDC.get(MDCConstants.MDC_REQUEST_ID),env,bestill.getJournalpostId(),bestill.getBrevmal(),e.getMessage()),e);
+
+		} catch (EzbrevTechnicalException e){
+			log.warn(String.format("%s kan ikke bestill dokument fra dokprod i env=%s med journalpostId=%s og brevmal=%s og feilmelding=%s",
+					MDC.get(MDCConstants.MDC_REQUEST_ID),env,bestill.getJournalpostId(),bestill.getBrevmal()),e.getMessage());
+			throw new EzbrevFunctionalException(String.format("%s kan ikke bestill dokument fra dokprod i env=%s med journalpostId=%s og brevmal=%s og feilmelding=%s",
+					MDC.get(MDCConstants.MDC_REQUEST_ID),env,bestill.getJournalpostId(),bestill.getBrevmal(),e.getMessage()),e.getHttpStatus());
+
+		}
+
 	}
 
 	@ApiOperation(value = "Bestill", notes = "Dette kallet tar inn en bestilling for et brev som skal produseres og gjør kall mot Dokprod for å " +
@@ -142,6 +164,7 @@ public class BestillController {
 			return bestill(env, bestill);
 
 		} else {
+			log.warn(String.format("Feilet: Mangler brevmal og brevdata med journalpostId=%s og brevdataId=%s", bestill.getJournalpostId(), brevdataId));
 			throw new EzbrevFunctionalException(String.format("Mangler brevmal og brevdata med  journalpostId=%s og brevdataId=%s.", bestill.getJournalpostId(), brevdataId));
 		}
 
@@ -168,7 +191,7 @@ public class BestillController {
 					tempSet.add(mask);
 				}
 			}
-			finalList.add(pdfService.maskPage(pngList.get(i), tempSet, MaskColor.LYS_BLACK));
+			finalList.add(maskPageService.maskPage(pngList.get(i), tempSet, MaskColor.LYS_BLACK));
 		}
 		log.info(String.format("%s har bestilt masked png bilder med brevdataId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), brevdataId));
 		return finalList;
@@ -179,6 +202,7 @@ public class BestillController {
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		Bestill bestill = brevdata.map(brev -> Bestill.builder()
 				.xml(brev.getXmlInnhold())
+				.brevmal(brev.getDokumentmal().getDokumenttypeId().replaceAll("\\D+", ""))
 				.rediger(false)
 				.build()).orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId= ", brevdataId)));
 
@@ -203,7 +227,7 @@ public class BestillController {
 				.filter(m -> Objects.equals(m.getSidenr(), page))
 				.collect(toSet())).orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId= ", brevdataId)));
 		byte[] fil = pngPages(env, brevdataId).get(page);
-		return pdfService.maskPage(fil, masks, MaskColor.LYS_BLACK);
+		return maskPageService.maskPage(fil, masks, MaskColor.LYS_BLACK);
 	}
 
 }

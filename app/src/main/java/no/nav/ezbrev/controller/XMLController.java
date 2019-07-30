@@ -16,6 +16,7 @@ import no.nav.ezbrev.domain.to.UpdateBrevdataFormat;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentmalRepository;
@@ -36,6 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 @RestController
@@ -63,8 +65,9 @@ public class XMLController {
 			@ApiResponse(code = 500, message = "Teknisk feil")
 	})
 	@GetMapping(value = "/getbrevdatabyid/{brevdataID}")
-	public @ResponseBody
-	Brevdata getBrevdataByBrevdataId(@PathVariable("brevdataID") Long brevdataId)
+	@ResponseBody
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevdataByBrevdataId"}, percentiles = {0.5, 0.95})
+	public Brevdata getBrevdataByBrevdataId(@PathVariable("brevdataID") Long brevdataId)
 			throws EzbrevFunctionalException {
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 
@@ -77,24 +80,33 @@ public class XMLController {
 	}
 
 	@PostMapping(value = "/{brevpakke}/getBrevdatasByDokumentmalIds")
-	public @ResponseBody
-	List<Brevdata> getBrevdatasByDokumentmals(@PathVariable("brevpakke") String brevpakkeNavn,
+	@ResponseBody
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevdatasByDokumentmals"}, percentiles = {0.5, 0.95})
+	public 	List<Brevdata> getBrevdatasByDokumentmals(@PathVariable("brevpakke") String brevpakkeNavn,
 											  @RequestBody Brevmals brevmals) throws EzbrevFunctionalException {
 		EzbrevAssert.notEmpty(brevmals.getBrevmalIds(), "Ingen dokumentmaler ble sendt");
+		MDC.put(MDCConstants.MDC_REQUEST_ID,"getBrevdatasByDokumentmals");
 		List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
+		log.info(String.format("%s har motatt kall til å hent brevdata ved benytte av brevpakkenavn=%s, brevmal=%s",MDC.get(MDCConstants.MDC_REQUEST_ID),brevpakkeNavn,brevmals.getBrevmalIds()));
 		brevmals.getBrevmalIds().forEach(brevmal -> dokumentmaler.addAll(getDokumentmalsByBrevpakkelist(brevmal, brevpakker)));
-		ArrayList<Brevdata> brevdata = new ArrayList<>();
-		dokumentmaler.forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
+		ArrayList<Brevdata> brevDatas = new ArrayList<>();
+		dokumentmaler.stream().forEach(dokumentmal -> brevDatas.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
 
+		log.info(String.format("%s har hentet brevdata liste med brevdataId=%s, ",MDC.get(MDCConstants.MDC_REQUEST_ID),brevDatas.stream().map(brev->brev.getBrevdataId())
+				.collect(Collectors.toList())));
 
-		brevdata.forEach(x -> x.setXmlInnhold(null));
-		return brevdata;
+		return brevDatas.stream().map(brevdata ->  Brevdata.builder()
+					.brevdataId(brevdata.getBrevdataId())
+					.beskrivelse(brevdata.getBeskrivelse())
+					.dokumentmal(brevdata.getDokumentmal())
+					.xmlInnhold(null).build()).filter(brevXml-> brevXml.getXmlInnhold()==null).collect(Collectors.toList());
 	}
 
 	@GetMapping(value = "/{brevpakke}/{mal}/brevdata")
-	public @ResponseBody
-	List<Brevdata> getBrevdataByBrevpakkeAndDokumentmal(@PathVariable("mal") String mal,
+	@ResponseBody
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevdataByBrevpakkeAndDokumentmal"}, percentiles = {0.5, 0.95})
+	public List<Brevdata> getBrevdataByBrevpakkeAndDokumentmal(@PathVariable("mal") String mal,
 														@PathVariable("brevpakke") String brevpakkeNavn) {
 		List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
 		List<Dokumentmal> dokumentmaler = getDokumentmalsByBrevpakkelist(mal, brevpakker);
@@ -106,7 +118,7 @@ public class XMLController {
 
 	private List<Dokumentmal> getDokumentmalsByBrevpakkelist(@PathVariable("mal") String mal, List<Brevpakke> brevpakker) {
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
-		brevpakker.forEach(brevpakke -> {
+		brevpakker.stream().forEach(brevpakke -> {
 			Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumenttypeIdAndBrevpakke(mal, brevpakke);
 			if (dokumentmal != null) {
 				dokumentmaler.add(dokumentmal);
@@ -116,8 +128,9 @@ public class XMLController {
 	}
 
 	@PostMapping(value = "/postbrevdata")
-	public @ResponseBody
-	Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws EzbrevFunctionalException, EzbrevTechnicalException {
+	@ResponseBody
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "postBrevdata"}, percentiles = {0.5, 0.95})
+	public Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws EzbrevFunctionalException, EzbrevTechnicalException {
 		assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
 
 		try {
@@ -165,8 +178,9 @@ public class XMLController {
 
 	@PostMapping(value = "/updatebrevdata")
 	@Transactional
-	public @ResponseBody
-	Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat)
+	@ResponseBody
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "updateBrevdata"}, percentiles = {0.5, 0.95})
+	public Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat)
 			throws EzbrevFunctionalException, EzbrevTechnicalException {
 		EzbrevAssert.notNull(updateBrevdataFormat.getBrevdataId(), "Kan ikke oppdatatere brevdata, må ha brevdataId");
 		EzbrevAssert.hasText(updateBrevdataFormat.getXml(), "Kan ikke oppdatatere brevdata, må ha Xml");

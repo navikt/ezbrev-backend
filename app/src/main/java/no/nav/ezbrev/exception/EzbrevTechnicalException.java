@@ -36,6 +36,11 @@ public class EzbrevTechnicalException extends Exception {
 		this.httpStatus = httpStatus;
 	}
 
+	public EzbrevTechnicalException(String message, Throwable cause, HttpStatus httpStatus) {
+		super(message, cause);
+		this.httpStatus = httpStatus;
+	}
+
 	public EzbrevTechnicalException(Throwable cause) {
 		super(cause);
 	}

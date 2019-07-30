@@ -5,7 +5,6 @@ import com.google.common.base.Splitter;
 import difflib.DiffUtils;
 import difflib.Patch;
 import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
-import no.nav.ezbrev.pdf.PdfConstants;
 import no.nav.ezbrev.pdf.to.Diff;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -25,7 +24,7 @@ import java.util.regex.Pattern;
 @Component
 public class TextComparer {
 
-
+	public static final int CONTEXT_SIZE = 3;
 	private static final Pattern SEPARATOR_PATTERN = Pattern.compile("\\r?\\n");
 
 	private String extract(byte[] bytes) throws IOException {
@@ -58,7 +57,7 @@ public class TextComparer {
 	}
 
 	private List<String> unifiedDiff(List<String> originalList, Patch<String> patch) {
-		return DiffUtils.generateUnifiedDiff("referanse", "ny", originalList, patch, PdfConstants.CONTEXT_SIZE);
+		return DiffUtils.generateUnifiedDiff("referanse", "ny", originalList, patch, CONTEXT_SIZE);
 	}
 
 	private List<String> split(String text) {

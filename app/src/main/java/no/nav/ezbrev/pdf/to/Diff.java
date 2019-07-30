@@ -6,7 +6,7 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * Collection object for a pdf diff
+ * Collection object for a pdf pngDiffImages
  *
  * @author Andreas Berg Skomedal, Visma Consulting.
  */
@@ -24,7 +24,7 @@ public class Diff {
 	private Integer textErrorCount;
 
 	/**
-	 * Merge non-null fields from other diff
+	 * Merge non-null fields from other pngDiffImages
 	 *
 	 * @param other the other Diff
 	 * @return this Diff

@@ -35,4 +35,8 @@ public class EzbrevFunctionalException extends Exception {
 		super(message);
 		this.httpStatus = httpStatus;
 	}
+	public EzbrevFunctionalException(String message, Throwable cause) {
+		super(message,cause);
+
+	}
 }
