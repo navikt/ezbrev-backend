@@ -111,7 +111,7 @@ public class DokprodConsumer {
 
 		if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
 			ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env, bestill);
-			log.info(String.format("finalize document  med journalpostId=%s og env=%s",bestill.getJournalpostId(),env));
+			log.info(String.format("produsert redigerbart brev dokument med  med journalpostId=%s og env=%s",bestill.getJournalpostId(),env));
 			metawriteConsumer.finalizeMetaforceDocument(env, redigerbartDokumentResponse.getMetaforceURI());
 			return JournalPostDokumentInfo.builder().journalpostId(redigerbartDokumentResponse.getJournalpostId())
 					.dokumentId(redigerbartDokumentResponse.getDokumentId()).build();
@@ -134,8 +134,10 @@ public class DokprodConsumer {
 		ProduserIkkeredigerbartDokumentRequest request = new ProduserIkkeredigerbartDokumentRequest();
 		request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser()
 				.getDisplayName()), bestill.getBrevmal(), ferdigstillForsendelse));
-		try {
+		MDC.put(MDCConstants.MDC_REQUEST_ID,"bestillIkkeRedigertbart");
 
+		try {
+			log.info(String.format("%s oprettet Domelement og set til BrevData ",MDC.get(MDCConstants.MDC_REQUEST_ID),bestill.getJournalpostId()));
 			request.setBrevdata(createDomElement(bestill.getXml()));
 		} catch (IllegalStateException e) {
 			log.warn(String.format("%s ugyldig XML med feilmelding=%s", MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
@@ -231,17 +233,20 @@ public class DokprodConsumer {
 	public Element createDomElement(String fletteDataXml) {
 		DocumentBuilder documentBuilder;
 		Document parse;
+		MDC.put(MDCConstants.MDC_REQUEST_ID,"createDomElement");
 
 		try {
 			documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
 			parse = documentBuilder.parse(new InputSource(new StringReader(fletteDataXml)));
 
-
 		} catch (SAXParseException e ) {
+			log.warn(String.format("%s Kunne ikke parse XML. Feil i linje %s, kolonne %s. Feilmelding: %s",MDC.get(MDCConstants.MDC_REQUEST_ID), e
+					.getLineNumber(), e.getColumnNumber(), e.getMessage()));
 			throw new IllegalStateException(String.format("Kunne ikke parse XML. Feil i linje %s, kolonne %s. Feilmelding: %s", e
 					.getLineNumber(), e.getColumnNumber(), e.getMessage()));
 		} catch (SAXException | ParserConfigurationException | IOException e) {
-			throw new IllegalStateException(String.format("Kunne ikke parse XML. Feilmelding: %s.", e.getMessage()), e);
+			log.warn(String.format("%s Kunne ikke parse XML. Feilmelding: %s.", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
+			throw new IllegalStateException(String.format("%s Kunne ikke parse XML. Feilmelding: %s.", MDC.get(MDCConstants.MDC_REQUEST_ID),e.getMessage()), e);
 		}
 
 		if (parse != null) {

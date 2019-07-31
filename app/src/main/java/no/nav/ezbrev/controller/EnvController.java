@@ -90,8 +90,12 @@ public class EnvController {
 
 		try {
 			MDC.put(MDCConstants.MDC_REQUEST_ID, "getEnvs");
+
+			log.info(String.format("%s har motta kall om å hente applikasjon miljø list ", MDC.get(MDCConstants.MDC_REQUEST_ID)));
 			List<AppInfo> appInfoList = Arrays.asList(restTemplateMap.get("restTemplate_q").getForObject(GET_ENVS_URL, AppInfo[].class));
-			log.info(String.format("%s har motta kall om å hente applikasjon Info list ", MDC.get(MDCConstants.MDC_REQUEST_ID)));
+
+			log.info(String.format("%s har hentet applikasjon milljø list env=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID),appInfoList));
+
 			return appInfoList.stream().map(appInfo -> appInfo.toString()).collect(Collectors.toList());
 		} catch (RestClientException e) {
 			log.warn(String.format("%s Reast Client Exception med feilmelding=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));

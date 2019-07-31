@@ -69,12 +69,18 @@ public class XMLController {
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevdataByBrevdataId"}, percentiles = {0.5, 0.95})
 	public Brevdata getBrevdataByBrevdataId(@PathVariable("brevdataID") Long brevdataId)
 			throws EzbrevFunctionalException {
+		MDC.put(MDCConstants.MDC_REQUEST_ID,"getBrevdataByBrevdataId");
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 
+
+
 		if (brevdata.isPresent()) {
+			log.info(String.format("%s har hentet brevdata fra databasen med brevdataId=%s",MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId));
 			return brevdata.get();
 		} else {
-			throw new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s",brevdataId));
+			log.warn(String.format("%s Fant ikke brevdata med brevdataId=%s",MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId));
+			throw new EzbrevFunctionalException(String.format("%s Fant ikke brevdata med brevdataId=%s",
+					MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId));
 		}
 
 	}
@@ -87,20 +93,21 @@ public class XMLController {
 		EzbrevAssert.notEmpty(brevmals.getBrevmalIds(), "Ingen dokumentmaler ble sendt");
 		MDC.put(MDCConstants.MDC_REQUEST_ID,"getBrevdatasByDokumentmals");
 		List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
+		log.info(String.format("%s har motatt kall til å hent brevdata fra ezbrev database med brevpakkenavn=%s, brevmal=%s",MDC.get(MDCConstants.MDC_REQUEST_ID),brevpakkeNavn,brevmals.getBrevmalIds()));
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
-		log.info(String.format("%s har motatt kall til å hent brevdata ved benytte av brevpakkenavn=%s, brevmal=%s",MDC.get(MDCConstants.MDC_REQUEST_ID),brevpakkeNavn,brevmals.getBrevmalIds()));
 		brevmals.getBrevmalIds().forEach(brevmal -> dokumentmaler.addAll(getDokumentmalsByBrevpakkelist(brevmal, brevpakker)));
 		ArrayList<Brevdata> brevDatas = new ArrayList<>();
 		dokumentmaler.stream().forEach(dokumentmal -> brevDatas.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
 
 		log.info(String.format("%s har hentet brevdata liste med brevdataId=%s, ",MDC.get(MDCConstants.MDC_REQUEST_ID),brevDatas.stream().map(brev->brev.getBrevdataId())
 				.collect(Collectors.toList())));
-
 		return brevDatas.stream().map(brevdata ->  Brevdata.builder()
 					.brevdataId(brevdata.getBrevdataId())
 					.beskrivelse(brevdata.getBeskrivelse())
 					.dokumentmal(brevdata.getDokumentmal())
-					.xmlInnhold(null).build()).filter(brevXml-> brevXml.getXmlInnhold()==null).collect(Collectors.toList());
+					.xmlInnhold(null).build())
+				.filter(brevXml-> brevXml.getXmlInnhold()==null)
+				.collect(Collectors.toList());
 	}
 
 	@GetMapping(value = "/{brevpakke}/{mal}/brevdata")
@@ -108,11 +115,15 @@ public class XMLController {
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevdataByBrevpakkeAndDokumentmal"}, percentiles = {0.5, 0.95})
 	public List<Brevdata> getBrevdataByBrevpakkeAndDokumentmal(@PathVariable("mal") String mal,
 														@PathVariable("brevpakke") String brevpakkeNavn) {
+		MDC.put(MDCConstants.MDC_REQUEST_ID,"getBrevdataByBrevpakkeAndDokumentmal");
 		List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
 		List<Dokumentmal> dokumentmaler = getDokumentmalsByBrevpakkelist(mal, brevpakker);
 		List<Brevdata> brevdata = new ArrayList<>();
-		dokumentmaler.forEach(dokumentmal -> brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
+		dokumentmaler.forEach(
+				dokumentmal -> brevdata.addAll(
+						brevdataRepository.findAllByDokumentmal(dokumentmal)));
 		brevdata.forEach(x -> x.setXmlInnhold(null));
+		log.info(String.format("%s har hentet brevdata list med mal=%s, brevpakkeNaven=%s", MDC.get(MDCConstants.MDC_REQUEST_ID),mal,brevpakkeNavn));
 		return brevdata;
 	}
 
@@ -132,21 +143,25 @@ public class XMLController {
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "postBrevdata"}, percentiles = {0.5, 0.95})
 	public Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws EzbrevFunctionalException, EzbrevTechnicalException {
 		assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
-
+		MDC.put(MDCConstants.MDC_REQUEST_ID,"postBrevdata");
 		try {
 			Brevdata brevdata = brevdataRepository.findBrevdataByBeskrivelse(lagreNyBrevdataFormat.getBeskrivelse());
 			if (brevdata != null) {
+				log.warn(String.format("%s feilet: Fant med samme brevdata i databasen, brevdataId=%s dokumentmal=%s, brevpakkenavn=%s",
+						MDC.get(MDCConstants.MDC_REQUEST_ID), brevdata.getBrevdataId(),lagreNyBrevdataFormat.dokumentmal, lagreNyBrevdataFormat.brevpakkenavn));
 				throw new EzbrevFunctionalException("Et innslag med samme beskrivelse finnes allerede i databasen", HttpStatus.CONFLICT);
 			}
 		} catch (IncorrectResultSizeDataAccessException e) {
+			log.warn(String.format("%s feilet: Fant To eller flere innslag med samme beskrivelse finnes allerede i databasen, dokumentmal=%s, brevpakkenavn=%s",
+					MDC.get(MDCConstants.MDC_REQUEST_ID), lagreNyBrevdataFormat.dokumentmal, lagreNyBrevdataFormat.brevpakkenavn));
 			throw new EzbrevFunctionalException("To eller flere innslag med samme beskrivelse finnes allerede i databasen. Vennligst rydd opp!", HttpStatus.CONFLICT);
 		}
 
 		try {
 			dokprodConsumer.createDomElement(lagreNyBrevdataFormat.getXml());
 		} catch (IllegalStateException e) {
-			log.warn(e.getMessage(), e);
-			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
+			log.warn(String.format("%s feilet: Ugydig XML med feilmelding=%s",MDC.get(MDCConstants.MDC_REQUEST_ID),e.getMessage()));
+			throw new EzbrevFunctionalException(String.format("%s feilet: Ugydig XML med feilmelding=%s",MDC.get(MDCConstants.MDC_REQUEST_ID),e.getMessage()), e, HttpStatus.BAD_REQUEST);
 		}
 
 		String navn = lagreNyBrevdataFormat.getBrevpakkenavn();
@@ -182,17 +197,17 @@ public class XMLController {
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "updateBrevdata"}, percentiles = {0.5, 0.95})
 	public Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat)
 			throws EzbrevFunctionalException, EzbrevTechnicalException {
+		MDC.put(MDCConstants.MDC_REQUEST_ID,"updateBrevdata");
 		EzbrevAssert.notNull(updateBrevdataFormat.getBrevdataId(), "Kan ikke oppdatatere brevdata, må ha brevdataId");
 		EzbrevAssert.hasText(updateBrevdataFormat.getXml(), "Kan ikke oppdatatere brevdata, må ha Xml");
-
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(updateBrevdataFormat.getBrevdataId());
 		EzbrevAssert.notNull(brevdata, String.format("Finner ikke eksisterende brevdata med brevdataID =%s ", updateBrevdataFormat.getBrevdataId()));
 
 		try {
 			dokprodConsumer.createDomElement(updateBrevdataFormat.getXml());
 		} catch (IllegalStateException e) {
-			log.warn(e.getMessage(), e);
-			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
+			log.warn(String.format("%s Ugyldig XML med feilmelding=%s ",MDC.get(MDCConstants.MDC_REQUEST_ID),e.getMessage()));
+			throw new EzbrevFunctionalException(String.format("%s Ugyldig XML med feilmelding=%s ",MDC.get(MDCConstants.MDC_REQUEST_ID),e.getMessage()), e, HttpStatus.BAD_REQUEST);
 		}
 
 		brevdata.get().setXmlInnhold(updateBrevdataFormat.getXml());
