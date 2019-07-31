@@ -148,6 +148,7 @@ public class AdminController {
 										 @PathVariable("brevdataId") Long brevdataId,
 										 @PathVariable("env") String env) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
 
+		MDC.put(MDCConstants.MDC_REQUEST_ID,"saveMaskForBrevdata");
 		assertMaskBrevDataForAttributes(mask);
 		mask.arrange();
 
@@ -156,11 +157,15 @@ public class AdminController {
 				.orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s", brevdataId)));
 
 		Dokumentmal censorDokumentmal = dokumentmalRepository.findDokumentmalByDokumentmalId(dokumentmalId);
+		mask.setDokumentmal(censorDokumentmal);
 		try {
 			maskRepository.save(mask);
+			log.info(String.format("%s har lagt mask til databasen med brevdataId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId));
 		} catch (Exception e) {
-			log.warn("Det oppstod en feil under forsøk på å lagre til databasen", e);
-			throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på å lagre til databasen. Se Kibana for mer informasjon", e);
+			log.warn(String.format("%s feilet å lagre maskering til databasen med brevdataId=%s og feilmelding=%s",
+					MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId, e.getMessage()));
+			throw new EzbrevTechnicalException(String.format("%s feilet å lagre maskering til databasen med brevdataId=%s og feilmelding=%s",
+					MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId, e.getMessage()), e);
 		}
 		return MaskReply.builder().png(bestillController.maskedPage(brevdataId, mask.getSidenr(), env)).build();
 	}

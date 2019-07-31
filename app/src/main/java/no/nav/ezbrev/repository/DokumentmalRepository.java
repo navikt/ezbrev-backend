@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface DokumentmalRepository extends CrudRepository<Dokumentmal, Long> {
-	Dokumentmal findDokumentmalByDokumenttypeIdAndBrevpakke(String dokumenttypeId, Brevpakke brevpakke);
+	Dokumentmal findFirstDokumentmalByDokumenttypeIdAndBrevpakke(String dokumenttypeId, Brevpakke brevpakke);
 
 	List<Dokumentmal> findAllByBrevpakke(Brevpakke brevpakke);
 

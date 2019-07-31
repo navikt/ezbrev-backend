@@ -130,7 +130,7 @@ public class XMLController {
 	private List<Dokumentmal> getDokumentmalsByBrevpakkelist(@PathVariable("mal") String mal, List<Brevpakke> brevpakker) {
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
 		brevpakker.stream().forEach(brevpakke -> {
-			Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumenttypeIdAndBrevpakke(mal, brevpakke);
+			Dokumentmal dokumentmal = dokumentmalRepository.findFirstDokumentmalByDokumenttypeIdAndBrevpakke(mal, brevpakke);
 			if (dokumentmal != null) {
 				dokumentmaler.add(dokumentmal);
 			}
@@ -171,7 +171,7 @@ public class XMLController {
 		}
 
 		String dokumenttypeId = lagreNyBrevdataFormat.getDokumentmal();
-		Dokumentmal dokumentmal = dokumentmalRepository.findDokumentmalByDokumenttypeIdAndBrevpakke(dokumenttypeId, brevpakke);
+		Dokumentmal dokumentmal = dokumentmalRepository.findFirstDokumentmalByDokumenttypeIdAndBrevpakke(dokumenttypeId, brevpakke);
 		if (dokumentmal == null) {
 			dokumentmal = createAndSaveNewDokumentmal(lagreNyBrevdataFormat, brevpakke);
 		}
