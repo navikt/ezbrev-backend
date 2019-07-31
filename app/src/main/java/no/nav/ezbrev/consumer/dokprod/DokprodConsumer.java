@@ -137,14 +137,13 @@ public class DokprodConsumer {
 		MDC.put(MDCConstants.MDC_REQUEST_ID,"bestillIkkeRedigertbart");
 
 		try {
-			log.info(String.format("%s oprettet Domelement og set til BrevData ",MDC.get(MDCConstants.MDC_REQUEST_ID),bestill.getJournalpostId()));
 			request.setBrevdata(createDomElement(bestill.getXml()));
 		} catch (IllegalStateException e) {
-			log.warn(String.format("%s ugyldig XML med feilmelding=%s", MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
+			log.warn(String.format("%s ugyldig XML med feilmelding=%s", MDC.get(MDCConstants.MDC_REQUEST_ID),e.getMessage()));
 			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
 		}
 		try {
-			log.info(String.format("%s har mottat kall til å hente ikke redigebart dokument med journalpostId=%s ",MDC.get(MDCConstants.MDC_CALL_ID),bestill.getJournalpostId()));
+			log.info(String.format("%s har mottat kall til å hente ikke redigebart dokument med journalpostId=%s ",MDC.get(MDCConstants.MDC_REQUEST_ID),bestill.getJournalpostId()));
 			return dokprodV3Client.getClient(env).produserIkkeredigerbartDokument(request);
 		} catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart e) {
 			log.warn(String.format("Brevmalen er ikke redigerbar og feiltet med journalpostId={} , feilmelding={}" , bestill.getJournalpostId(),e.getMessage()));
@@ -161,7 +160,7 @@ public class DokprodConsumer {
 			log.warn(String.format("%s SOAPFaultException ved kall til Dokprod. Feilmelding:%s",MDC.get(MDCConstants.MDC_CALL_ID), e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("%s SoapFaultException ved kall til Dokprod. Feilmelding: %s  Dersom feilmmeldingen lyder: Unmarshalling Error: unexpected element " +
 					"(uri:\"\", local:\"utledRegisterInfo\")..\" skyldes dette at en gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. " +
-					"Oppgrader Dokprod eller bytt miljø!", MDC.get(MDCConstants.MDC_CALL_ID),e.getMessage()));
+					"Oppgrader Dokprod eller bytt miljø!", MDC.get(MDCConstants.MDC_REQUEST_ID),e.getMessage()));
 		} catch (Exception e) {
 			log.warn(String.format("%s, Dokprod feilet med feilmelding:%s",MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("%s Dokprod feilet med feilmelding:%s",MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()), e,HttpStatus.INTERNAL_SERVER_ERROR);

@@ -19,6 +19,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -33,14 +34,16 @@ public class SammenlignService {
 	private final MaskRepository maskRepository;
 	private final PdfDokumentProdusertService pdfDokumentProdusertService;
 	private final TextComparer textComparer;
+	private final MaskPageService maskPageService;
 
-	public SammenlignService(HentDokumentConsumer hentDokumentConsumer, BrevdataRepository brevdataRepository, MaskRepository maskRepository,
-							 PdfDokumentProdusertService pdfDokumentProdusertService, TextComparer textComparer) {
+	public SammenlignService(HentDokumentConsumer hentDokumentConsumer, BrevdataRepository brevdataRepository, MaskRepository maskRepository, PdfDokumentProdusertService pdfDokumentProdusertService,
+							 TextComparer textComparer, MaskPageService maskPageService) {
 		this.hentDokumentConsumer = hentDokumentConsumer;
 		this.brevdataRepository = brevdataRepository;
 		this.maskRepository = maskRepository;
 		this.pdfDokumentProdusertService = pdfDokumentProdusertService;
 		this.textComparer = textComparer;
+		this.maskPageService = maskPageService;
 	}
 
 	private byte[] hentReferanseDokument(Long brevdataId) throws EzbrevTechnicalException, EzbrevFunctionalException {
@@ -65,26 +68,25 @@ public class SammenlignService {
 				.orElseThrow(() -> new EzbrevFunctionalException(String.
 						format("Fant ikke brev med brevdataId=%s", request.getBrevdataId())));
 
-		ComparePdfResult differncePDF = pdfDokumentProdusertService.comparePdf(referanseDokument, dokument, request.getBrevdataId());
+		ComparePdfResult pdfDiff = pdfDokumentProdusertService.comparePdf(referanseDokument, dokument);
+		List<byte[]> listProcessed = maskPageService.mask(pdfDiff.getPngDiffImages(),masks);
 		Diff textDiff = textComparer.diff(referanseDokument, dokument);
 
 		return SammenlignReply.builder()
-				.sider(differncePDF.getPngDiffImages())
+				.sider(listProcessed)
 				.textErrorCount(textDiff.getTextErrorCount())
-				.errors(differncePDF.getPdfErrorCount())
+				.errors(pdfDiff.getPdfErrorCount())
 				.unifiedDiff(textDiff.getUnifiedDiff())
 				.godkjentAv(godkjentPdf.getGodkjentAv())
 				.godkjentDato(godkjentPdf.getGodkjentDato())
 				.build();
 	}
 
-
 	public SammenlignReply sammenlignPercentage(byte[] dokument, Sammenlign request) throws EzbrevTechnicalException, IOException, EzbrevFunctionalException {
 
 		byte[] brevdataReferanse = hentReferanseDokument(request.getBrevdataId());
-		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
 
-		ComparePdfResult diffResutl = pdfDokumentProdusertService.comparePdf(dokument, brevdataReferanse, request.getBrevdataId());
+		ComparePdfResult diffResutl = pdfDokumentProdusertService.comparePdf(dokument, brevdataReferanse);
 
 		int pngSize = 0;
 		for (int i = 0; i < diffResutl.pngDiffImages.size(); i++) {
