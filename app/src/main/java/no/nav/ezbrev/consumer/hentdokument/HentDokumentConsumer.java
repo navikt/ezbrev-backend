@@ -65,10 +65,9 @@ public class HentDokumentConsumer {
 		request.setVariantformat(variantFormater);
 		HentDokumentResponse response;
 		try {
-			MDC.put(MDCConstants.MDC_REQUEST_ID,"getDokument");
-			log.info(String.format("%s har mottat kall om å hente dokument fra journalV2 med journalpostId=%s, dokumentId=%s og env=%s",
-					MDC.get(MDCConstants.MDC_CALL_ID),journalpostId,dokumentId,env));
+
 			response = journalV2.hentDokument(request);
+			log.info(String.format("Hentet dokument fra journalV2 med journalpostId=%s, dokumentId=%s og env=%s", journalpostId,dokumentId,env));
 
 		} catch (HentDokumentDokumentIkkeFunnet err) {
 
