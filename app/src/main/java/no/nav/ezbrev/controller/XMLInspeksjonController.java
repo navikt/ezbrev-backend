@@ -73,8 +73,7 @@ public class XMLInspeksjonController {
     @GetMapping(value = "/{env}/{brevsystem}/mottaker/{mottakerId}")
     public XmlResult xmlForMottakerId(@PathVariable("env") String env,
                                       @PathVariable("mottakerId") String mottakerId,
-                                      @PathVariable("brevsystem") Brevsystem brevsystem)
-            throws EzbrevTechnicalException{
+                                      @PathVariable("brevsystem") Brevsystem brevsystem) throws EzbrevTechnicalException{
         try{
             return getForSystem(brevsystem).getXmlForMottakerId(mottakerId, env);
         } catch (Exception e){

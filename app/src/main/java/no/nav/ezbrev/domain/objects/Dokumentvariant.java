@@ -74,4 +74,6 @@ public class Dokumentvariant extends AbstractDomainObject {
 	@Column(name = "godkjent_miljoe", nullable = false)
 	private String godkjentMiljoe;
 
+	@Column(name = "er_redigert", nullable = false)
+	private Boolean erRedigert = false;
 }

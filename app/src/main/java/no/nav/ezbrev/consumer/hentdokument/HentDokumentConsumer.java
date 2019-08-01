@@ -24,10 +24,12 @@ import no.nav.tjeneste.virksomhet.journal.v2.meldinger.HentDokumentResponse;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toList;
 
@@ -73,12 +75,11 @@ public class HentDokumentConsumer {
 
 			log.warn(String.format("Kunn ikke hente dokument med journalpostId=%s,dokumentId=%s og feilmelding=%s", journalpostId, dokumentId, err.getMessage()));
 			throw new EzbrevFunctionalIoException(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at " +
-					"brevet ikke er godkjent for redigering", journalpostId, dokumentId),
-					err, "Dokument ikke funnet", HttpStatus.BAD_REQUEST);
+					"brevet ikke er godkjent for redigering", journalpostId, dokumentId), err, HttpStatus.BAD_REQUEST);
 		} catch (HentDokumentSikkerhetsbegrensning err) {
 			log.warn(String.format("Fant ikke dokumentet med journalId=%s, dokumentId=%s og feilmelding=%s", journalpostId, dokumentId, err.getMessage()));
 			throw new EzbrevFunctionalIoException(String.format("Kunne ikke hente dokumenter med journalId=%s og dokumentId=%s " +
-					"på grunn av sikkerhetsbegrensning", journalpostId, dokumentId), err, "Dokument kan ikke hentes", HttpStatus.FORBIDDEN);
+					"på grunn av sikkerhetsbegrensning feilmelding=%s", err.getMessage(),journalpostId, dokumentId), err, HttpStatus.FORBIDDEN);
 		}
 
 		return BestillResponse.builder()
@@ -91,46 +92,6 @@ public class HentDokumentConsumer {
 	}
 
 
-	public List<byte[]> getPng(long brevdataId) {
-		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-		if (!brevdata.isPresent()) {
-			return null;
-		}
-		Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata.get());
-		if (dokumentvariant == null) {
-			return null;
-		}
-		List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
-		if (filInfos == null) {
-			return null;
-		}
-		return filInfos.stream()
-				.sorted(Comparator.comparing(FilInfo::getFilnavn))
-				.filter(f -> f.getFiltypeKode() == FiltypeKode.PNG)
-				.collect(toList())
-				.stream()
-				.map(FilInfo::getFil)
-				.collect(toList());
-	}
 
-	public GodkjentPdf getPdf(long brevdataId) throws EzbrevTechnicalException, EzbrevFunctionalException {
-		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-		Dokumentvariant dokumentvariant = brevdata.map(b->dokumentVariantRepository.findDokumentvariantByBrevdata(b))
-				.orElseThrow(()-> new EzbrevFunctionalException(String.format("Fant ikke brev med brevdataId=%s",brevdataId)));
-		List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
 
-		if (Optional.of(filInfos).isPresent()) {
-			return GodkjentPdf.builder()
-					.pdf(filInfos.stream()
-							.filter(f -> f.getFiltypeKode() == FiltypeKode.PDF)
-							.map(FilInfo::getFil)
-							.collect(toList()).get(0))
-					.godkjentAv(filinfoRepository.findOpprettetAv(filInfos.get(0).getFilInfoId()))
-					.godkjentDato(filinfoRepository.findOpprettetDato(filInfos.get(0).getFilInfoId()).toString())
-					.build();
-		} else {
-			throw new EzbrevTechnicalException(String.format("%s Finner ikke godkjent PDF med brevdataId=%s, dokumentvariantId=%s.",
-					MDC.get(MDCConstants.MDC_CALL_ID),brevdataId,dokumentvariant.getDokumentvariantId()));
-		}
-	}
 }

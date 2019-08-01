@@ -20,8 +20,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-@Transactional
+
 @Component
+@Transactional
 @Slf4j
 public class GodkjennService {
 
@@ -40,69 +41,44 @@ public class GodkjennService {
 
 	public void godkjennBrevdata(Godkjenn godkjenn) throws EzbrevFunctionalException {
 
-		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(godkjenn.getBrevdataId());
-		if (brevdata.isPresent()) {
-			Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata.get());
-			filinfoRepository.deleteAllByDokumentvariant(dokumentvariant);
-			opprettPngs(godkjenn, dokumentvariant);
-			log.info(String.format("%s har oppretet png-bilder fra ezbrev databasen. brevdataId=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID), godkjenn.getBrevdataId()));
-			opprettPdf(godkjenn, dokumentvariant);
-			log.info(String.format("%s har oppretet PDF dokument fra ezbrev databasen. brevdataId=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID), godkjenn.getBrevdataId()));
+		Optional<Brevdata> optionalBrevdata = brevdataRepository.findBrevdataByBrevdataId(godkjenn.getBrevdataId());
+		Dokumentvariant dokumentvariant = optionalBrevdata.map(brevdata -> {
+			Dokumentvariant dokumentvariantOld = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
+			Dokumentvariant dokumentvariantNew = createDokumentvariant(godkjenn, brevdata, dokumentvariantOld);
+			dokumentVariantRepository.delete(dokumentvariantOld);
+			dokumentVariantRepository.save(dokumentvariantNew);
+			return dokumentvariantNew;
+		}).orElseThrow(() ->
+				new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s", optionalBrevdata.get().getBrevdataId())));
 
-
-		} else {
-			throw new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s", brevdata.get().getBrevdataId()));
-		}
-
+		savePdf(godkjenn, dokumentvariant);
 	}
 
-	public Dokumentvariant createAndSaveDokumentvariant(Godkjenn godkjenn, Brevdata brevdata, Dokumentvariant dokumentvariant) {
 
+	private Dokumentvariant createDokumentvariant(Godkjenn godkjenn, Brevdata brevdata, Dokumentvariant dokumentvariant) {
 
-		if (dokumentvariant.getDokumentvariantId() == null) {
-
-
-			dokumentvariant.setDokumentmal(brevdata.getDokumentmal());
-			dokumentvariant.setBrevdata(brevdata);
-
-		}
-
-		dokumentvariant = Dokumentvariant.builder()
+		return Dokumentvariant.builder()
 				.dokumentvariantId(dokumentvariant.getDokumentvariantId())
-				.brevdata(brevdata)
-				.dokumentmal(brevdata.getDokumentmal())
 				.godkjentAv(MDC.get(MDCConstants.USER_ID))
 				.beskrivelse(godkjenn.getBeskrivelse())
 				.godkjentDato(LocalDateTime.now())
 				.godkjentMiljoe(godkjenn.getEnv())
+				.dokumentmal(brevdata.getDokumentmal())
+				.brevdata(brevdata)
+				.erRedigert(false)
 				.build();
 
-		dokumentVariantRepository.save(dokumentvariant);
-		log.info(String.format("%s har opprettet og lagret dokumentvariant i ezbrev databasen. dokumentvarinatId=%s brevdataId=%s ", MDC
-				.get(MDCConstants.MDC_REQUEST_ID), dokumentvariant.getDokumentvariantId(), brevdata.getBrevdataId()));
-		return dokumentvariant;
 	}
 
-	public void opprettPngs(Godkjenn godkjenn, Dokumentvariant dokumentvariant) {
-		List<byte[]> pages = godkjenn.getPngPages();
-		for (int i = 0; i < pages.size(); i++) {
-			byte[] bytes = pages.get(i);
 
-			filinfoRepository.save(FilInfo.builder()
-					.dokumentvariant(dokumentvariant)
-					.fil(bytes)
-					.filtypeKode(FiltypeKode.PNG)
-					.filnavn(String.format("page_%s", i + 1))
-					.build());
-		}
-	}
-
-	public void opprettPdf(Godkjenn godkjenn, Dokumentvariant dokumentvariant) {
+	private void savePdf(Godkjenn godkjenn, Dokumentvariant dokumentvariant) {
 		filinfoRepository.save(FilInfo.builder()
 				.dokumentvariant(dokumentvariant)
 				.fil(godkjenn.getPdf())
 				.filtypeKode(FiltypeKode.PDF)
-				.filnavn("page_" + "pdf")
+				.filnavn("page_pdf")
 				.build());
 	}
+
+
 }

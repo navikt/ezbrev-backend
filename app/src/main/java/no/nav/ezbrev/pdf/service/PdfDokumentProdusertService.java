@@ -19,6 +19,7 @@ import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.tools.imageio.ImageIOUtil;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -26,6 +27,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -44,15 +46,16 @@ public class PdfDokumentProdusertService {
 	private final MaskRepository maskRepository;
 	private final DokumentmalRepository dokumentmalRepository;
 	private final BrevdataRepository brevdataRepository;
+	private final MaskPageService maskPageService;
 
-	public PdfDokumentProdusertService(MaskRepository maskRepository, DokumentmalRepository dokumentmalRepository,
-									   BrevdataRepository brevdataRepository) {
+	public PdfDokumentProdusertService(MaskRepository maskRepository, DokumentmalRepository dokumentmalRepository, BrevdataRepository brevdataRepository, MaskPageService maskPageService) {
 		this.maskRepository = maskRepository;
 		this.dokumentmalRepository = dokumentmalRepository;
 		this.brevdataRepository = brevdataRepository;
+		this.maskPageService = maskPageService;
 	}
 
-	public ComparePdfResult comparePdf(byte[] expectedPdfDokument, byte[] actualPdfDokument, Long brevdataId) throws IOException {
+	public ComparePdfResult comparePdf(byte[] expectedPdfDokument, byte[] actualPdfDokument) throws IOException {
 
 
 		try {
@@ -64,14 +67,16 @@ public class PdfDokumentProdusertService {
 			FileOutputStream fileOutputStreamExpected = new FileOutputStream(expectedPdfFile);
 			fileOutputStreamExpected.write(expectedPdfDokument);
 
-			PdfComparator comparator = new PdfComparator(expectedPdfFile.getPath(), actulaPdfFile.getPath());
-			maskedPageArea(brevdataId).forEach(comparator::with);
+			PdfComparator comparator = new PdfComparator(expectedPdfFile.getPath(), actulaPdfFile.getPath())
+					.withIgnore("ingnore.conf");
 			CompareResult compareResult = comparator.compare();
 
 			try {
 				compareResult.writeTo("temp");
+				List<byte[]> pngBilder =konverterPdfToImage(Files.toByteArray(new File("temp.pdf")));
+
 				return ComparePdfResult.builder()
-						.pngDiffImages(konverterPdfToImage(Files.toByteArray(new File("temp.pdf"))))
+						.pngDiffImages(pngBilder)
 						.pdfErrorCount(compareResult.getDifferences().size())
 						.build();
 			} finally {
@@ -81,10 +86,7 @@ public class PdfDokumentProdusertService {
 		} catch (EzbrevFunctionalIoException e) {
 			log.warn(String.format("Fant ikke aktual dokument  med feilmelding=%s", e.getMessage()));
 			throw new EzbrevFunctionalIoException(String.format("Fant ikke dokument med feilmelding=%s", e.getMessage()), e);
-		} catch (EzbrevFunctionalException e) {
-			throw new EzbrevFunctionalIoException(String.format("Fant ikke dokument med feilmelding=%s", e.getMessage()), e);
 		}
-
 
 	}
 
@@ -114,7 +116,7 @@ public class PdfDokumentProdusertService {
 				.orElseThrow(() -> new EzbrevFunctionalException(String.
 						format("Fant ikke brev med brevdataId=%s", brevdataId)));
 		return masks.stream().map(mask ->
-				new PageArea(mask.getSidenr()+1, mask.getXStart()+660, mask.getYStart()+270, mask.getXSlutt()+660, mask.getYSlutt()+270))
+				new PageArea(mask.getSidenr()+1, mask.getXStart()+60, mask.getYStart()+200, mask.getXSlutt()+60, mask.getYSlutt()+200))
 				.collect(Collectors.toList());
 	}
 }

@@ -1,10 +1,12 @@
 package no.nav.ezbrev.consumer.metaforce;
 
+import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.exception.MetaforceException;
 import org.apache.cxf.interceptor.Fault;
 import org.apache.cxf.message.Message;
 import org.apache.cxf.phase.AbstractPhaseInterceptor;
 import org.apache.cxf.phase.Phase;
+import org.slf4j.MDC;
 import org.springframework.util.ReflectionUtils;
 import se.metaforce.services.MWGetInfoAndFontsResponse;
 
@@ -20,12 +22,15 @@ import java.util.List;
  * @author Andreas Skomedal, Visma Consulting.
  */
 public class MetaforceErrorInterceptor extends AbstractPhaseInterceptor<Message> {
+
+
     public MetaforceErrorInterceptor() {
         super(Phase.POST_LOGICAL);
     }
 
     @Override
     public void handleMessage(Message message) throws Fault {
+
         List content = message.getContent(List.class);
         Object response = content.get(0);
         try {
@@ -42,7 +47,7 @@ public class MetaforceErrorInterceptor extends AbstractPhaseInterceptor<Message>
             String service = ((QName) message.get(Message.WSDL_PORT)).getLocalPart();
             throw new MetaforceException(operation, "(" + service + "): " + error);
         } catch (IllegalAccessException | InvocationTargetException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException(String.format("Feilet med fielmelding:%s",e.getMessage()));
         }
     }
 }
