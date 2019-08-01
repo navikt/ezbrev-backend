@@ -58,7 +58,7 @@ public abstract class AbstractVersionedClient<T> extends AbstractWebserviceClien
 				return fasitConsumer.getDokprodWebservice(env, (DokprodVersion) version);
 			}
 		} catch (IllegalStateException e) {
-			log.info(String.format("%s Fant ingen webservise for env:%s, version= %s",
+			log.warn(String.format("%s Fant ingen webservise for env:%s, version= %s",
 					MDC.get(MDCConstants.CONSUMER_ID), env, version));
 			throw new IllegalStateException(String.format("%s Fant ingen webservise for env:%s, version= %s",
 					MDC.get(MDCConstants.CONSUMER_ID), env, version.toString()));

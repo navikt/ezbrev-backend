@@ -1,5 +1,6 @@
 package no.nav.ezbrev.consumer.metaforce;
 
+import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.exception.MetaforceException;
 import org.apache.cxf.interceptor.Fault;
@@ -21,6 +22,7 @@ import java.util.List;
  *
  * @author Andreas Skomedal, Visma Consulting.
  */
+@Slf4j
 public class MetaforceErrorInterceptor extends AbstractPhaseInterceptor<Message> {
 
 
@@ -47,6 +49,7 @@ public class MetaforceErrorInterceptor extends AbstractPhaseInterceptor<Message>
             String service = ((QName) message.get(Message.WSDL_PORT)).getLocalPart();
             throw new MetaforceException(operation, "(" + service + "): " + error);
         } catch (IllegalAccessException | InvocationTargetException e) {
+            log.warn(String.format("Feilet med fielmelding:%s",e.getMessage()));
             throw new RuntimeException(String.format("Feilet med fielmelding:%s",e.getMessage()));
         }
     }

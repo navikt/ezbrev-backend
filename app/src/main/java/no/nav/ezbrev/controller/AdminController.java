@@ -269,14 +269,10 @@ public class AdminController {
 		}
 	}
 
-	//Denne funksjonen finner den nyligste dokumentmalId-en basert på dokumenttypeId. Dette er nødvendig siden frontend kun har dokumenttypeId,
-	//noe som ikke er unik i Ezbrev databasen. Helst vil en at frontend sender brevdataId eller annet unike id-er.
 	private Long getDokumentIdfromDokumenttypeId(String dokumenttypeId) {
 		List<Long> dokumentmalIdList = dokumentmalRepository.findDokumentmalIdBydokumenttypeId(dokumenttypeId);
-
-
-		return dokumentmalIdList.size() == 1 ? dokumentmalIdList.get(0) : dokumentmalRepository.findOpprettetDatoBydokumenttypeId(dokumenttypeId);
-
+		return dokumentmalIdList.size() == 1 ? dokumentmalIdList.get(0) :
+				dokumentmalRepository.findOpprettetDatoBydokumenttypeId(dokumenttypeId);
 	}
 
 	private void assertMaskBrevDataForAttributes(Mask mask) throws EzbrevFunctionalException {

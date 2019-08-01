@@ -3,7 +3,6 @@ package no.nav.ezbrev.controller;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
-import io.swagger.models.auth.In;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.dokkat.DokumentkatalogAdminRestConsumer;
@@ -35,7 +34,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
@@ -87,18 +85,15 @@ public class EnvController {
 	@ResponseBody
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getEnvs"}, percentiles = {0.5, 0.95})
 	public List<String> getEnvs() throws EzbrevTechnicalException {
-
+		MDC.put(MDCConstants.MDC_REQUEST_ID, "getEnvs");
 		try {
-			MDC.put(MDCConstants.MDC_REQUEST_ID, "getEnvs");
-
 			log.info(String.format("%s har motta kall om å hente applikasjon miljø list ", MDC.get(MDCConstants.MDC_REQUEST_ID)));
 			List<AppInfo> appInfoList = Arrays.asList(restTemplateMap.get("restTemplate_q").getForObject(GET_ENVS_URL, AppInfo[].class));
-
-			log.info(String.format("%s har hentet applikasjon milljø list env=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID),appInfoList));
-
+			log.info(String.format("%s har hentet applikasjon milljø list env=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID), appInfoList));
 			return appInfoList.stream().map(appInfo -> appInfo.toString()).collect(Collectors.toList());
 		} catch (RestClientException e) {
-			log.warn(String.format("%s Reast Client Exception med feilmelding=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
+			log.warn(String.format("%s Reast Client Exception med feilmelding=%s",
+					MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("{} feilet med feilmeldinng={}", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()), e);
 		}
 	}
@@ -114,19 +109,17 @@ public class EnvController {
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevmaler"}, percentiles = {0.5, 0.95})
 	public List<InfoFrontend> getBrevmaler(@PathVariable("env") String env) throws EzbrevTechnicalException {
 
+		MDC.put(MDCConstants.MDC_REQUEST_ID, "getBrevmaler");
 		try {
-			MDC.put(MDCConstants.MDC_REQUEST_ID, "getBrevmaler");
 			log.info(String.format("%s har mottat kall til å hente brevmaler FrontEnd info med env=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env));
 			List<DokkatTo> dokumentTypeInfo = Arrays.asList(restTemplateMap.get("restTemplate_" + env.charAt(0))
 					.getForObject(fasitConsumer.getDokkatRest(env, DokkatVersion.V4), DokkatTo[].class));
-
-
 			ArrayList<InfoFrontend> brevmaler = new ArrayList<>();
-					dokumentTypeInfo.stream()
+			dokumentTypeInfo.stream()
 					.filter(x -> x.getDokumentProduksjonsInfo() != null)
 					.filter(x -> StringUtils.isNumeric(x.getDokumenttypeId()) || x.getDokumenttypeId().substring(0, 1).equalsIgnoreCase("v"))
-					.forEach(x ->  {
-							InfoFrontend frontend = InfoFrontend.builder()
+					.forEach(x -> {
+						InfoFrontend frontend = InfoFrontend.builder()
 								.malID(x.getDokumenttypeId())
 								.dokumentTittel(x.getDokumentTittel())
 								.isRedigerbar(x.getDokumentProduksjonsInfo().isRedigerbar())
@@ -135,13 +128,12 @@ public class EnvController {
 								.brevPakke(x.getDokumentProduksjonsInfo().getMalLogikkFil())
 								.brevpakkenavn(getLeadingPart((x.getDokumentProduksjonsInfo().getMalXsdReferanse())))
 								.build();
-					brevmaler.add(frontend);
+						brevmaler.add(frontend);
 					});
 
 			log.info(String.format("%s har hentet brevmaler på env=%s med brevmalId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env,
-					brevmaler.stream().map(brevmal-> brevmal.getMalID()).collect(Collectors.toList())));
+					brevmaler.stream().map(brevmal -> brevmal.getMalID()).collect(Collectors.toList())));
 			return brevmaler;
-
 
 		} catch (RestClientException e) {
 			log.warn(String.format("%s Rest client exception", MDC.get(MDCConstants.MDC_REQUEST_ID)), e);
@@ -174,16 +166,16 @@ public class EnvController {
 
 	private String getBrevpakkeNavn(String brevpakke, String env) throws EzbrevTechnicalException {
 
-			for (InfoFrontend brevmal : getBrevmaler(env)) {
-				if (brevmal.getBrevPakke().equals(brevpakke)) {
-					return brevmal.getBrevpakkenavn();
-				}
+		for (InfoFrontend brevmal : getBrevmaler(env)) {
+			if (brevmal.getBrevPakke().equals(brevpakke)) {
+				return brevmal.getBrevpakkenavn();
 			}
-			return null;
 		}
+		return null;
+	}
 
 	private String getLeadingPart(String text) {
-		if(!text.contains("/"))
+		if (!text.contains("/"))
 			return text;
 		return text.substring(0, text.indexOf('/') > -1 ? text.indexOf('/') : 0);
 	}

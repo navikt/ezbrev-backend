@@ -60,10 +60,10 @@ public class SammenlignController {
 	@PostMapping(value = "/sammenlign")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "sammenlign"}, percentiles = {0.5, 0.95})
 	public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
+		MDC.put(MDCConstants.MDC_REQUEST_ID,"sammenlign");
 		String env = sammenlign.getEnv();
 		EzbrevAssert.hasText(env, "Miljø ikke spesifisert.");
 		BestillResponse response;
-		log.info("pdfComparator");
 		if (sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null) {
 
 			String xml = sammenlign.getXml() != null ? sammenlign.getXml() :
@@ -78,6 +78,8 @@ public class SammenlignController {
 
 			response = hentDokumentConsumer.getDokument(sammenlign.getJournalpostId(), sammenlign.getDokumentInfoId(), env);
 		}
+		log.info(String.format("%s har sammelignet to pdf med journalpostId=%s, brevdataId=%s og dokumentInfoId=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID),
+				 sammenlign.getJournalpostId(), sammenlign.getBrevdataId(),sammenlign.getDokumentInfoId()));
 		return sammenlignService.pdfComparator(response.getDocument(), sammenlign);
 	}
 	@ApiOperation(value = "Sammenlignprosent", notes = "Dette kallet tar inn en request som spesifiserer hvilket brev som skal sammenlignes med det " +
@@ -90,8 +92,9 @@ public class SammenlignController {
 	@PostMapping(value = "/sammenlignprosent/{env}")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "sammenlignPercentage"}, percentiles = {0.5, 0.95})
 	public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+		MDC.put(MDCConstants.MDC_REQUEST_ID,"sammenlignPercentage");
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
-		BestillResponse response = BestillResponse.builder().build();
+		BestillResponse response ;
 		if (brevdata.isPresent()) {
 			log.info(String.format("%s har mottat a kall til å sammenlign brev dokument med brevdataId=%s",
 					MDC.get(MDCConstants.MDC_REQUEST_ID), brevdata.get().getBrevdataId()));
