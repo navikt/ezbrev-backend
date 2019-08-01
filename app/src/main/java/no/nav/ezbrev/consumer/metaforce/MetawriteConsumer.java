@@ -1,12 +1,14 @@
 package no.nav.ezbrev.consumer.metaforce;
 
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.config.mdc.MDCConstants;
 import org.datacontract.schemas._2004._07.metaforce_common.InitInstanceReturn;
 import org.datacontract.schemas._2004._07.metaforce_common.InstanceReturn;
 import org.datacontract.schemas._2004._07.metaforce_common.InstanceStatus;
 import org.datacontract.schemas._2004._07.metaforce_common.UpdateDocReturn;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 import se.metaforce.services.MWLoadInArchive;
 
@@ -36,10 +38,9 @@ public class MetawriteConsumer {
 	}
 
 	public void finalizeMetaforceDocument(String env, String url) {
+		MDC.put(MDCConstants.CONSUMER_ID, "finalizeMetaforceDocument");
 		String leaseId = mapLeaseUrlToId(url);
-
-		log.info(String.format("Finalize document with id %s", leaseId));
-
+		log.info(String.format("%s : Finalize document i env=%s med leaseId=%s og url=%s",MDC.get(MDCConstants.CONSUMER_ID),env,leaseId,url));
 		InitInstanceReturn leasedInstanceInfo = client.getClient(env).mwGetLeasedInstanceInfo(leaseId);
 		Integer instanceId = leasedInstanceInfo.getInstanceId();
 
@@ -48,7 +49,7 @@ public class MetawriteConsumer {
 		String malfil = instance.getInstance().getMetaLogic();
 		Object data = instance.getInstance().getData().getAny();
 
-		log.info(String.format("brevmal:%s, malfil:%s", brevmal,malfil));
+		log.info(String.format("%s brevmal:%s, malfil:%s", MDC.get(MDCConstants.CONSUMER_ID), brevmal,malfil));
 
 		UpdateDocReturn loadInArchive = client.getClient(env).mwLoadInArchive(malfil, brevmal, EMPTY_STRING, new MWLoadInArchive.Data().withAny(data), null, instanceId, leaseId);
 		Integer jobID = loadInArchive.getJobID();
@@ -60,7 +61,7 @@ public class MetawriteConsumer {
 	String mapLeaseUrlToId(String url) {
 		Matcher matcher = PATTERN.matcher(url);
 		if (!matcher.find()) {
-			throw new RuntimeException("cannot parse metaforce url");
+			throw new RuntimeException(String.format("cannot parse metaforce url. url=%s",url));
 		}
 		return matcher.group(1);
 	}
