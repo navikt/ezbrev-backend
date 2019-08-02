@@ -103,7 +103,6 @@ public class SammenlignController {
 					.brevmal(sammenlign.getBrevmal())
 					.rediger(false)
 					.build());
-
 		} else {
 			throw new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%", brevdata.get().getBrevdataId()));
 		}
@@ -113,7 +112,6 @@ public class SammenlignController {
 				.journalpostId(response.getJournalpostId())
 				.env(env)
 				.build();
-
 		SammenlignReply sp = sammenlignService.sammenlignPercentage(response.getDocument(), sammenlign);
 		return RegtestTo.builder()
 				.brevdataId(sammenlign.getBrevdataId())

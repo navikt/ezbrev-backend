@@ -37,7 +37,7 @@ public abstract class AbstractWebserviceClient<T> {
 	 * @return the client for given environment
 	 * @throws Exception to avoid ugly code
 	 */
-	protected abstract  T createClient(String env) throws Exception;
+	abstract protected T createClient(String env) throws Exception;
 
 	public T getClient(String env) {
 		return clients.getUnchecked(env);
