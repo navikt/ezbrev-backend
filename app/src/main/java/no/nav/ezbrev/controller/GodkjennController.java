@@ -78,12 +78,16 @@ public class GodkjennController {
 		BestillResponse response = hentDokumentConsumer.getDokument(godkjenn.getJournalpostId(),
 				godkjenn.getDokumentInfoId(), godkjenn.getEnv());
 		try {
-			log.info(String.format("%s har mottat kall til å hente godkjenn brevdata med journalpostId=%s, dokumentinfoId=%s og env=%s ", MDC
+			log.info(String.format("%s har mottat kall til å godkjenne brevdata med journalpostId=%s, dokumentinfoId=%s og env=%s ", MDC
 					.get(MDCConstants.MDC_REQUEST_ID),godkjenn.getJournalpostId(),godkjenn.getDokumentInfoId(),godkjenn.getEnv()));
 			List<byte[]> pages = pdfDokumentProdusertService.konverterPdfToImage(response.getDocument());
 			godkjenn.setPngPages(pages);
 			godkjenn.setPdf(response.getDocument());
 			godkjennService.godkjennBrevdata(godkjenn);
+			log.info(String.format("%s har godkjent brevdata med journalpostId=%s, dokumentinfoId=%s og env=%s ", MDC
+					.get(MDCConstants.MDC_REQUEST_ID),godkjenn.getJournalpostId(),godkjenn.getDokumentInfoId(),godkjenn.getEnv()));
+
+
 		} catch (EzbrevFunctionalIoException e) {
 			log.warn(String.format("%s Kann ikke godkjenn brevdata med feilmelding=%s", MDC
 					.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
@@ -91,6 +95,7 @@ public class GodkjennController {
 					.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()), HttpStatus.BAD_REQUEST);
 		}
 		return GodkjennResponse.builder().message("Brevdata godkjent").build();
+
 	}
 
 	@ApiOperation(value = "Hent godkjent", notes = "Dette kallet tar inn brevdataiden for å finne tilhørende godkjente pdf.")

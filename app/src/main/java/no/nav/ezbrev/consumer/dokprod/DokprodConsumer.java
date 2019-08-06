@@ -76,10 +76,11 @@ public class DokprodConsumer {
 
 
 	public BestillResponse bestill(String env, Bestill bestill) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
+		MDC.put(MDCConstants.CONSUMER_ID,"bestill");
 		if (bestill.isRediger()) {
 			if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
 				ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env, bestill);
-				log.info(String.format("Redigerbart dokument med dokumenttypeId=%s bestilt. journalpostId=%s, dokumentInfoId=%s", bestill
+				log.info(String.format("%s, Redigerbart dokument med dokumenttypeId=%s bestilt. journalpostId=%s, dokumentInfoId=%s", MDC.get(MDCConstants.CONSUMER_ID),bestill
 						.getBrevmal(), redigerbartDokumentResponse.getJournalpostId(), redigerbartDokumentResponse.getDokumentId()));
 				return BestillResponse.builder()
 						.journalpostId(redigerbartDokumentResponse.getJournalpostId())
@@ -87,13 +88,13 @@ public class DokprodConsumer {
 						.metawriteUri(fixURI(redigerbartDokumentResponse.getMetaforceURI(), env))
 						.build();
 			} else {
-				log.warn(String.format("Brevmalen er ikke redigerbar"));
-				throw new EzbrevFunctionalException("Brevmalen er ikke redigerbar", new Exception(), "Kan ikke produsere brev", HttpStatus.FORBIDDEN);
+				log.warn(String.format("%s feilet, Brevmalen er ikke redigerbar", MDC.get(MDCConstants.CONSUMER_ID)));
+				throw new EzbrevFunctionalException(String.format("%s feilet, Brevmalen er ikke redigerbar  %s Kan ikke produsere brev",MDC.get(MDCConstants.CONSUMER_ID),new Exception()), HttpStatus.FORBIDDEN);
 			}
 		} else {
 			JournalPostDokumentInfo journalPostDokumentInfo = produserBrev(bestill, env);
 			BestillResponse response = hentConsumerUtil.hentRedigerbartDokument(journalPostDokumentInfo, env);
-			log.info(String.format("IkkeRedigerbart dokument bestilt med dokumenttypeId=%s, journalpostId=%s og dokumentInfoId=%s", bestill
+			log.info(String.format("%s, IkkeRedigerbart dokument bestilt med dokumenttypeId=%s, journalpostId=%s og dokumentInfoId=%s", MDC.get(MDCConstants.CONSUMER_ID),bestill
 					.getBrevmal(), response.getJournalpostId(), response.getDokumentInfoId()));
 			return response;
 		}
@@ -148,17 +149,17 @@ public class DokprodConsumer {
 			log.info(String.format("%s har mottat kall til å hente ikke redigebart dokument med journalpostId=%s ",MDC.get(MDCConstants.CONSUMER_ID),bestill.getJournalpostId()));
 			return dokprodV3Client.getClient(env).produserIkkeredigerbartDokument(request);
 		} catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart e) {
-			log.warn(String.format("Brevmalen er ikke redigerbar og feiltet med journalpostId={} , feilmelding={}" , bestill.getJournalpostId(),e.getMessage()));
-			throw new EzbrevFunctionalException(String.format("Brevmalen er ikke redigerbar og kan ikke produsere brev. Feilet med feilmelding=%s",e.getMessage()), HttpStatus.FORBIDDEN);
+			log.warn(String.format("%s,Brevmalen er ikke redigerbar og feiltet med journalpostId={} , feilmelding={}" ,MDC.get(MDCConstants.CONSUMER_ID), bestill.getJournalpostId(),e.getMessage()));
+			throw new EzbrevFunctionalException(String.format("%s, Brevmalen er ikke redigerbar og kan ikke produsere brev. Feilet med feilmelding=%s",MDC.get(MDCConstants.CONSUMER_ID), e.getMessage()), HttpStatus.FORBIDDEN);
 		} catch (ProduserIkkeredigerbartDokumentDokumentErVedlegg e) {
-			log.warn(String.format("Brevmalen er et vedlegg med feilmelding=%s", e.getMessage()));
-			throw new EzbrevTechnicalException("Brevmalen er et vedlegg");
+			log.warn(String.format("%s, Brevmalen er et vedlegg med feilmelding=%s",MDC.get(MDCConstants.CONSUMER_ID),  e.getMessage()));
+			throw new EzbrevTechnicalException(String.format("%s, Brevmalen er et vedlegg med feilmelding=%s",MDC.get(MDCConstants.CONSUMER_ID), e.getMessage()));
 		} catch (ProduserIkkeredigerbartDokumentBrevdataValideringFeilet e) {
-			log.warn(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e.getMessage()));
+			log.warn(String.format("%s, Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s",MDC.get(MDCConstants.CONSUMER_ID), e.getMessage()));
 			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
 					.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {
-			log.warn(String.format("%s SOAPFaultException ved kall til Dokprod. Feilmelding:%s",MDC.get(MDCConstants.MDC_CALL_ID), e.getMessage()));
+			log.warn(String.format("%s SOAPFaultException ved kall til Dokprod. Feilmelding:%s",MDC.get(MDCConstants.CONSUMER_ID), e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("%s SoapFaultException ved kall til Dokprod. Feilmelding: %s  Dersom feilmmeldingen lyder: Unmarshalling Error: unexpected element " +
 					"(uri:\"\", local:\"utledRegisterInfo\")..\" skyldes dette at en gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. " +
 					"Oppgrader Dokprod eller bytt miljø!", MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
@@ -172,35 +173,36 @@ public class DokprodConsumer {
 		ProduserRedigerbartDokumentRequest request = new ProduserRedigerbartDokumentRequest();
 		request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser()
 				.getDisplayName()), bestill.getBrevmal(), true));
+		MDC.put(MDCConstants.CONSUMER_ID,"bestillRedigertbart");
 		try {
 			request.setBrevdata(createDomElement(bestill.getXml()));
 		} catch (IllegalStateException e) {
-			log.warn(String.format("Feilet med feilmelding=%s",e.getMessage()));
-			throw new EzbrevFunctionalException(String.format("Feilet med feilmelding=%s",e.getMessage()), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
+			log.warn(String.format("%, feilet med feilmelding=%s",MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
+			throw new EzbrevFunctionalException(String.format("%s: Ugyldig XML og feilet med feilmelding=%s",MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()), e, HttpStatus.BAD_REQUEST);
 		}
 		try {
 
-			log.info(String.format("%s producert redigerbart dokument fra env:%s med request=%s", MDC.get(MDCConstants.MDC_CALL_ID),env,request));
+			log.info(String.format("%s producert redigerbart dokument fra env:%s med request=%s", MDC.get(MDCConstants.CONSUMER_ID),env,request));
 			return dokprodV3Client.getClient(env).produserRedigerbartDokument(request);
 		} catch (ProduserRedigerbartDokumentDokumentIkkeRedigerbart e) {
-			log.warn(String.format("Malen er ikke redigerbar, kan ikke produsere et redigerbart brev med feilmedling=%s",e.getMessage()));
-			throw new EzbrevTechnicalException(String.format("Malen er ikke redigerbar, kan ikke produsere et redigerbart brev med feilmedling=%s",e.getMessage()));
+			log.warn(String.format("%s, malen er ikke redigerbar, kan ikke produsere et redigerbart brev med feilmedling=%s",MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
+			throw new EzbrevTechnicalException(String.format("%s, malen er ikke redigerbar, kan ikke produsere et redigerbart brev med feilmedling=%s",MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
 		} catch (ProduserRedigerbartDokumentDokumentErVedlegg vedleggDok) {
-			log.warn(String.format("Dokumentet er et vedlegg feilmelding= %s. Kan ikke produsere redigerbart brev", vedleggDok.getMessage()));
-			throw new EzbrevTechnicalException(String.format("Dokumentet er et vedlegg feilmelding= %s. Kan ikke produsere redigerbart brev", vedleggDok.getMessage()));
+			log.warn(String.format("%s, Dokumentet er et vedlegg feilmelding= %s. Kan ikke produsere redigerbart brev",MDC.get(MDCConstants.CONSUMER_ID), vedleggDok.getMessage()));
+			throw new EzbrevTechnicalException(String.format("%s, Dokumentet er et vedlegg feilmelding= %s. Kan ikke produsere redigerbart brev",MDC.get(MDCConstants.CONSUMER_ID), vedleggDok.getMessage()));
 		} catch (ProduserRedigerbartDokumentBrevdataValideringFeilet e) {
-			log.warn(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
+			log.warn(String.format("%s, Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s",MDC.get(MDCConstants.CONSUMER_ID), e
 					.getMessage()));
-			throw new EzbrevFunctionalException(String.format("Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s", e
-					.getMessage()), e, HttpStatus.BAD_REQUEST);
+			throw new EzbrevFunctionalException(String.format("%s, Validering av brevdata feilet. Sørg for at alle påkrevde attributter er satt. Feilmelding: %s",
+					MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {
-			log.warn(String.format("SOAPFaultException ved kall til Dokprod. Feilmelding: %s", e.getMessage()));
-			throw new EzbrevTechnicalException(String.format("SoapFaultException ved kall til Dokprod. Feilmelding: %s " +
+			log.warn(String.format("%s, SOAPFaultException ved kall til Dokprod. Feilmelding: %s", MDC.get(MDCConstants.CONSUMER_ID), e.getMessage()));
+			throw new EzbrevTechnicalException(String.format("%s SoapFaultException ved kall til Dokprod. Feilmelding: %s " +
 					"Dersom feilmmeldingen lyder: Unmarshalling Error: unexpected element (uri:\"\", local:\"utledRegisterInfo\")..\" skyldes dette at en " +
-					"gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. Oppgrader Dokprod eller bytt miljø!", e.getMessage()));
+					"gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. Oppgrader Dokprod eller bytt miljø!", MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
 		} catch (Exception e) {
-			log.warn(String.format("Dokprod feilet med feilmelding:%s",e.getMessage()));
-			throw new EzbrevTechnicalException(String.format("Dokprod feilet med feilmelding:%s",e.getMessage()), e, HttpStatus.INTERNAL_SERVER_ERROR);
+			log.warn(String.format("%s, Dokprod feilet med feilmelding:%s",MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
+			throw new EzbrevTechnicalException(String.format("%s, Dokprod feilet med feilmelding:%s",MDC.get(MDCConstants.CONSUMER_ID), e.getMessage()), e, HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}
 
@@ -209,11 +211,12 @@ public class DokprodConsumer {
 		request.setDokumentTypeId(bestill.getBrevmal());
 		request.setJournalpostId(bestill.getJournalpostId());
 		request.setSaksbehandlernavn("Ezbrev Saksbehandler");
+		MDC.put(MDCConstants.CONSUMER_ID,"prodIkkeRedVedlegg");
 		try {
 			request.setBrevdata(createDomElement(bestill.getXml()));
 		} catch (IllegalStateException e) {
-			log.warn(e.getMessage(), e);
-			throw new EzbrevFunctionalException(e.getMessage(), e, "Ugyldig XML", HttpStatus.BAD_REQUEST);
+			log.warn(String.format("%s, Ugyldig XML og feilet med feilmelding=%s",MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
+			throw new EzbrevFunctionalException(String.format("%s, Ugyldig XML og feilet med feilmelding=%s",MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()), e,  HttpStatus.BAD_REQUEST);
 		}
 		ProduserIkkeredigerbartVedleggResponse ikkeredigerbartVedlegg;
 		try {
@@ -251,7 +254,7 @@ public class DokprodConsumer {
 		if (parse != null) {
 			return parse.getDocumentElement();
 		} else {
-			throw new IllegalStateException("Kunne ikke parse XML");
+			throw new IllegalStateException(String.format("%s, Kunne ikke parse XML",MDC.get(MDCConstants.CONSUMER_ID)));
 		}
 	}
 

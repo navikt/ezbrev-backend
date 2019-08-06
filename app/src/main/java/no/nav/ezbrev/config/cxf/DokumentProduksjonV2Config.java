@@ -2,11 +2,8 @@ package no.nav.ezbrev.config.cxf;
 
 import no.nav.ezbrev.config.alias.DokprodV2Alias;
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
-import no.nav.modig.security.ws.SystemSAMLOutInterceptor;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.DokumentproduksjonV2;
 import org.apache.cxf.ws.addressing.WSAddressingFeature;
-import org.springframework.boot.autoconfigure.AutoConfigurationPackage;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

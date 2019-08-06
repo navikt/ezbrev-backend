@@ -128,9 +128,8 @@ public class XMLController {
 			brevdata.forEach(x -> x.setXmlInnhold(null));
 
 		} catch (RuntimeException e) {
+			log.info(String.format("%s Feile med feilmelding=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
 			throw new RuntimeException(String.format("%s Feile med feilmelding=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
-
-
 		}
 		log.info(String.format("%s har hentet brevdata list med mal=%s, brevpakkeNaven=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), mal, brevpakkeNavn));
 		return brevdata;
@@ -138,13 +137,18 @@ public class XMLController {
 
 	private List<Dokumentmal> getDokumentmalsByBrevpakkelist(@PathVariable("mal") String mal, List<Brevpakke> brevpakker) {
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
-		brevpakker.stream().forEach(brevpakke -> {
-			Dokumentmal dokumentmal = dokumentmalRepository.findFirstDokumentmalByDokumenttypeIdAndBrevpakke(mal, brevpakke);
-			if (dokumentmal != null) {
-				dokumentmaler.add(dokumentmal);
-			}
-		});
-		return dokumentmaler;
+		try {
+			brevpakker.forEach(brevpakke -> {
+				Dokumentmal dokumentmal = dokumentmalRepository.findFirstDokumentmalByDokumenttypeIdAndBrevpakke(mal, brevpakke);
+				if (dokumentmal != null) {
+					dokumentmaler.add(dokumentmal);
+				}
+			});
+			return dokumentmaler;
+		} catch (RuntimeException e){
+			throw new RuntimeException(String.format("Fant ikke brevpakke med mal"));
+
+		}
 	}
 
 	@PostMapping(value = "/postbrevdata")
