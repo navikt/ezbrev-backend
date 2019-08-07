@@ -37,6 +37,7 @@ public class TestEzBrevDataUtil {
 	private static final Integer ERRORS = 234;
 	private static final Integer TEXT_ERROR_COUNT = 222;
 	private static final double PERCENTAGE = 99.2;
+	private static final String XML_INNHOLD="xmlInnHold";
 
 	public static Bestill createBestill() {
 		return Bestill.builder()
@@ -139,73 +140,4 @@ public class TestEzBrevDataUtil {
 	}
 
 
-	public static final String XML_INNHOLD = "<?xmlData version=\"1.0\" encoding=\"UTF-8\"?>\n" +
-			"<brevdata>\n" +
-			"\t<felles>\n" +
-			"\t\t<spraakkode>NB</spraakkode>\n" +
-			"\t\t<fagsaksnummer>1911111142</fagsaksnummer>\n" +
-			"\t\t<signerendeSaksbehandler>\n" +
-			"\t\t\t<signerendeSaksbehandlerNavn>Liam Samuelsen</signerendeSaksbehandlerNavn>\n" +
-			"\t\t</signerendeSaksbehandler>\n" +
-			"\t\t<automatiskBehandlet>false</automatiskBehandlet>\n" +
-			"\t\t<sakspart>\n" +
-			"\t\t\t<sakspartId>***gammelt_fnr***</sakspartId>\n" +
-			"\t\t\t<sakspartTypeKode>PERSON</sakspartTypeKode>\n" +
-			"\t\t\t<sakspartNavn>Diana Prince</sakspartNavn>\n" +
-			"\t\t</sakspart>\n" +
-			"\t\t<signerendeBeslutter>\n" +
-			"\t\t\t<signerendeBeslutterNavn>Clark Kent</signerendeBeslutterNavn>\n" +
-			"\t\t\t<geografiskEnhet>NAV Sentrum i bygda</geografiskEnhet>\n" +
-			"\t\t</signerendeBeslutter>\n" +
-			"\t\t<mottaker>\n" +
-			"\t\t\t<mottakerId>***gammelt_fnr***</mottakerId>\n" +
-			"\t\t\t<mottakerTypeKode>PERSON</mottakerTypeKode>\n" +
-			"\t\t\t<mottakerNavn>Lois Lane</mottakerNavn>\n" +
-			"\t\t\t<mottakerAdresse>\n" +
-			"\t\t\t\t<adresselinje1>Testveien 42</adresselinje1>\n" +
-			"\t\t\t\t<adresselinje2>Oslo</adresselinje2>\n" +
-			"\t\t\t\t<adresselinje3></adresselinje3>\n" +
-			"\t\t\t\t<postNr>1337</postNr>\n" +
-			"\t\t\t\t<poststed>SANDVIKA</poststed>\n" +
-			"\t\t\t\t<land>Norge</land>\n" +
-			"\t\t\t</mottakerAdresse>\n" +
-			"\t\t</mottaker>\n" +
-			"\t\t<navnAvsenderEnhet>Foreldrepenger Inc</navnAvsenderEnhet>\n" +
-			"\t\t<nummerAvsenderEnhet>26</nummerAvsenderEnhet>\n" +
-			"\t\t<kontaktInformasjon>\n" +
-			"\t\t\t<kontaktTelefonnummer>55 55 33 33</kontaktTelefonnummer>\n" +
-			"\t\t\t<returadresse>\n" +
-			"\t\t\t\t<navEnhetsNavn>Foreldrepenger Inc</navEnhetsNavn>\n" +
-			"\t\t\t\t<adresselinje>Postboks 6944 St.Olavs plass</adresselinje>\n" +
-			"\t\t\t\t<postNr>0130</postNr>\n" +
-			"\t\t\t\t<poststed>OSLO</poststed>\n" +
-			"\t\t\t</returadresse>\n" +
-			"\t\t\t<postadresse>\n" +
-			"\t\t\t\t<navEnhetsNavn>Foreldrepenger Inc</navEnhetsNavn>\n" +
-			"\t\t\t\t<adresselinje>Postboks 6944 St.Olavs plass</adresselinje>\n" +
-			"\t\t\t\t<postNr>0130</postNr>\n" +
-			"\t\t\t\t<poststed>OSLO</poststed>\n" +
-			"\t\t\t</postadresse>\n" +
-			"\t\t</kontaktInformasjon>\n" +
-			"\t\t<dokumentDato>2017-03-20</dokumentDato>\n" +
-			"\t</felles>\n" +
-			"\t<fag>\n" +
-			"\t\t<behandlingsType>SØKNAD</behandlingsType>\n" +
-			"\t\t<sokersNavn>Eilert Eilertsen</sokersNavn>\n" +
-			"\t\t<personstatus>ANNET</personstatus>\n" +
-			"\t\t<relasjonskode>MEDMOR</relasjonskode>\n" +
-			"\t\t<opphorDato>2018-03-20</opphorDato>\n" +
-			"\t\t<gjelderFoedsel>true</gjelderFoedsel>\n" +
-			"\t\t<antallBarn>12</antallBarn>\n" +
-			"\t\t<halvG>54134</halvG>\n" +
-			"\t\t<antallAarsaker>2</antallAarsaker>\n" +
-			"\t\t<aarsakListe>\n" +
-			"\t\t\t<avslagsAarsak>\n" +
-			"\t\t\t\t<avslagsAarsakKode>4051</avslagsAarsakKode>\n" +
-			"\t\t\t</avslagsAarsak>\n" +
-			"\t\t</aarsakListe>\n" +
-			"\t\t<klageFristUker>12</klageFristUker>\n" +
-			"\t\t<lovhjemmelForAvslag>14-2</lovhjemmelForAvslag>\n" +
-			"\t</fag>\n" +
-			"</brevdata>";
 }

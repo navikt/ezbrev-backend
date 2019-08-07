@@ -44,7 +44,7 @@ public class XMLTransformerService {
 			writer.flush();
 			return stringWriter.toString();
 		} catch (Exception e) {
-			throw new IllegalArgumentException("Could not convert xmlData", e);
+			throw new IllegalArgumentException("Could not convert xml", e);
 		}
 	}
 

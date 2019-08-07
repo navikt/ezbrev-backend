@@ -26,7 +26,7 @@ import javax.servlet.http.HttpServletResponse;
 /**
  * Bootstrap for Servlet 3.0+ configuration
  * <p>
- * Main webapp entry point. Replaces web.xmlData
+ * Main webapp entry point. Replaces web.xml
  *
  * @author Andreas Skomedal, Visma Consulting
  */

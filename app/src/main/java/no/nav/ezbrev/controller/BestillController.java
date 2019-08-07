@@ -94,7 +94,7 @@ public class BestillController {
 	BestillResponse bestill(@PathVariable("env") String env, @RequestBody Bestill bestill) throws Exception {
 
 		EzbrevAssert.hasText(bestill.getBrevmal(), "mangler brevmal");
-		EzbrevAssert.hasText(bestill.getXml(), "mangler xmlData");
+		EzbrevAssert.hasText(bestill.getXml(), "mangler xml");
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "bestill");
 		try {
 			log.info(String.format("%s har mottat kall til å bestille dokument på env=%s med journalpostId=%s, brevmal=%s",
