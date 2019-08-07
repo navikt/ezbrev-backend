@@ -18,7 +18,6 @@ import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.service.fasit.DokkatVersion;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.MDC;
-import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -52,17 +51,13 @@ public class EnvController {
 	private static final String VERA_VERSION_URL = "https://vera.adeo.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=%s&environment=%s";
 	private final DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
 	private final FasitConsumer fasitConsumer;
-	private final CacheManager cacheManager;
 	private final Map<String, RestTemplate> restTemplateMap;
 
 
-	public EnvController(DokumentkatalogAdminRestConsumer dokumentkatalogAdmin, FasitConsumer fasitConsumer, CacheManager cacheManager, Map<String, RestTemplate> restTemplateMap) {
+	public EnvController(DokumentkatalogAdminRestConsumer dokumentkatalogAdmin, FasitConsumer fasitConsumer, Map<String, RestTemplate> restTemplateMap) {
 		this.dokumentkatalogAdmin = dokumentkatalogAdmin;
 		this.fasitConsumer = fasitConsumer;
-		this.cacheManager = cacheManager;
 		this.restTemplateMap = restTemplateMap;
-
-
 	}
 
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}/{env}")

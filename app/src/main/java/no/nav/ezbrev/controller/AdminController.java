@@ -73,8 +73,8 @@ public class AdminController {
 
 	@GetMapping(value = "/isAdmin")
 	public Boolean isUserAdmin() {
-		MDC.put(MDCConstants.USER_ID,"isUserAdmin");
-		log.info(String.format("%s har mottat kall til bekrefte at brukeren er Admin",MDCConstants.USER_ID));
+		MDC.put(MDCConstants.USER_ID, "isUserAdmin");
+		log.info(String.format("%s har mottat kall til bekrefte at brukeren er Admin", MDCConstants.USER_ID));
 		return User.getUser().getRoles().contains(ApplicationRole.ROLE_ADMIN.name());
 	}
 
@@ -148,7 +148,7 @@ public class AdminController {
 										 @PathVariable("brevdataId") Long brevdataId,
 										 @PathVariable("env") String env) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
 
-		MDC.put(MDCConstants.MDC_REQUEST_ID,"saveMaskForBrevdata");
+		MDC.put(MDCConstants.MDC_REQUEST_ID, "saveMaskForBrevdata");
 		assertMaskBrevDataForAttributes(mask);
 		mask.arrange();
 
@@ -160,12 +160,12 @@ public class AdminController {
 		mask.setDokumentmal(censorDokumentmal);
 		try {
 			maskRepository.save(mask);
-			log.info(String.format("%s har lagt mask til databasen med brevdataId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId));
+			log.info(String.format("%s har lagt mask til databasen med brevdataId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), brevdataId));
 		} catch (Exception e) {
 			log.warn(String.format("%s feilet å lagre maskering til databasen med brevdataId=%s og feilmelding=%s",
-					MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId, e.getMessage()));
+					MDC.get(MDCConstants.MDC_REQUEST_ID), brevdataId, e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("%s feilet å lagre maskering til databasen med brevdataId=%s og feilmelding=%s",
-					MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId, e.getMessage()), e);
+					MDC.get(MDCConstants.MDC_REQUEST_ID), brevdataId, e.getMessage()), e);
 		}
 		return MaskReply.builder().png(bestillController.maskedPage(brevdataId, mask.getSidenr(), env)).build();
 	}
@@ -236,7 +236,7 @@ public class AdminController {
 			}
 			log.info(String.format("%s har mottat kall til å slette mask med maskId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), maskId));
 			maskRepository.deleteMaskByMaskId(maskId);
-			log.info(String.format("%s har slettet ezbrev masking med maskId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID),maskId));
+			log.info(String.format("%s har slettet ezbrev masking med maskId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), maskId));
 		} catch (Exception e) {
 			log.warn(String.format(" %s oppstod en feil under forsøk på sletting av maskering i databasen med maskId=%s,  feilmelding=%s", MDC.get(MDCConstants.MDC_CALL_ID), maskId, e.getMessage()));
 			throw new EzbrevTechnicalException(String.format(" %s oppstod en feil under forsøk på sletting av maskering i databasen med maskId=%s,  feilmelding=%s",
@@ -249,19 +249,19 @@ public class AdminController {
 	@ResponseStatus(HttpStatus.OK)
 	@DeleteMapping(value = "/brevdata/{brevdataId}/masks/{env}")
 	@ResponseBody
-	@Monitor(value = "ezbrev_request",extraTags = {"process_code","deleteMasksForBrevdata"},percentiles = {0.5,0.95})
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "deleteMasksForBrevdata"}, percentiles = {0.5, 0.95})
 	public List<byte[]> deleteMasksForBrevdata(@PathVariable("brevdataId") Long brevdataId,
-										@PathVariable("env") String env) throws EzbrevFunctionalException, EzbrevTechnicalException {
+											   @PathVariable("env") String env) throws EzbrevFunctionalException, EzbrevTechnicalException {
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		Dokumentmal dokumentmal = brevdata.map(brev -> brev.getDokumentmal())
 				.orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brev med brevdataId=%s", brevdataId)));
 		try {
-			MDC.put(MDCConstants.MDC_REQUEST_ID,"deleteMasksForBrevdata");
-			log.info(String.format("%s har mottat kall til å slette masks for brecdata med env=%s, brevdataId=%s og dokumentmalId=%s",MDC
-					.get(MDCConstants.MDC_REQUEST_ID),env,brevdataId,dokumentmal.getDokumentmalId()));
+			MDC.put(MDCConstants.MDC_REQUEST_ID, "deleteMasksForBrevdata");
+			log.info(String.format("%s har mottat kall til å slette masks for brecdata med env=%s, brevdataId=%s og dokumentmalId=%s", MDC
+					.get(MDCConstants.MDC_REQUEST_ID), env, brevdataId, dokumentmal.getDokumentmalId()));
 			maskRepository.deleteMasksByDokumentmal(dokumentmal);
-			log.info(String.format("%s har slettet masks for brevdata med env=%s, brevdataId=%s og dokumentmalId=%s",MDC
-					.get(MDCConstants.MDC_REQUEST_ID),env,brevdataId,dokumentmal.getDokumentmalId()));
+			log.info(String.format("%s har slettet masks for brevdata med env=%s, brevdataId=%s og dokumentmalId=%s", MDC
+					.get(MDCConstants.MDC_REQUEST_ID), env, brevdataId, dokumentmal.getDokumentmalId()));
 			return bestillController.pngPages(env, brevdataId);
 		} catch (Exception e) {
 			log.warn("Det oppstod en feil under forsøk på sletting av maskeringer i databasen", e);

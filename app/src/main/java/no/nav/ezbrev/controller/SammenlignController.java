@@ -82,6 +82,7 @@ public class SammenlignController {
 				sammenlign.getJournalpostId(), sammenlign.getBrevdataId(), sammenlign.getDokumentInfoId()));
 		return sammenlignService.pdfComparator(response.getDocument(), sammenlign);
 	}
+
 	@ApiOperation(value = "Sammenlignprosent", notes = "Dette kallet tar inn en request som spesifiserer hvilket brev som skal sammenlignes med det " +
 			"brevet som liger som godkjent i databasen og returnerer prosentvis likhet mellom de to brevene.")
 	@ApiResponses(value = {

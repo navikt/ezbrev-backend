@@ -1,7 +1,6 @@
 package no.nav.ezbrev.controller;
 
 
-import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
@@ -122,25 +121,21 @@ public class XMLController {
 															   @PathVariable("brevpakke") String brevpakkeNavn) throws EzbrevFunctionalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "getBrevdataByBrevpakkeAndDokumentmal");
 		List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
-		EzbrevAssert.notNull(brevpakker,String.format("%s , Fant ikke brevpakker med mal=%s og brevpakkeNavn=%s",MDC.get(MDCConstants.MDC_REQUEST_ID),mal,brevpakkeNavn));
+		EzbrevAssert.notNull(brevpakker, String.format("%s , Fant ikke brevpakker med mal=%s og brevpakkeNavn=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), mal, brevpakkeNavn));
 		List<Dokumentmal> dokumentmaler = getDokumentmalsByBrevpakkelist(mal, brevpakker);
 		List<Brevdata> brevdatas = new ArrayList<>();
-		if(dokumentmaler.size()!=0){
+		if (dokumentmaler.size() != 0) {
 			dokumentmaler.stream().forEach(dokumentmal ->
 					brevdatas.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
 			brevdatas.stream().forEach(brevdata -> brevdata.setXmlInnhold(null));
 			log.info(String.format("%s har hentet brevdata list med mal=%s og brevpakkeNaven={%s}",
 					MDC.get(MDCConstants.MDC_REQUEST_ID), mal, brevpakkeNavn));
 			return brevdatas;
-
 		} else {
-			log.info(String.format("%s har fant ikke dokumentmaler for brevdata med  mal=%s og brevpakkeNavn=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), mal,brevpakkeNavn));
+			log.info(String.format("%s har fant ikke dokumentmaler for brevdata med  mal=%s og brevpakkeNavn=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), mal, brevpakkeNavn));
 			throw new EzbrevFunctionalException(String.format("%s har fant ikke dokumentmaler for brevdata med mal=%s og brevpakkeNavn=%s",
-					MDC.get(MDCConstants.MDC_REQUEST_ID), mal,brevpakkeNavn));
+					MDC.get(MDCConstants.MDC_REQUEST_ID), mal, brevpakkeNavn));
 		}
-
-
-
 	}
 
 	private List<Dokumentmal> getDokumentmalsByBrevpakkelist(@PathVariable("mal") String mal, List<Brevpakke> brevpakker) {
@@ -153,8 +148,8 @@ public class XMLController {
 				}
 			});
 			return dokumentmaler;
-		} catch (RuntimeException e){
-			throw new RuntimeException(String.format("Fant ikke brevpakke med dokument mal=%s og brevpakke=%s",mal));
+		} catch (RuntimeException e) {
+			throw new RuntimeException(String.format("Fant ikke brevpakke med dokument mal=%s og brevpakke=%s", mal));
 
 		}
 	}
@@ -257,7 +252,6 @@ public class XMLController {
 	}
 
 	private Dokumentmal createAndSaveNewDokumentmal(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat, Brevpakke brevpakke) {
-
 		return dokumentmalRepository.save(Dokumentmal.builder()
 				.tittel(lagreNyBrevdataFormat.tittel)
 				.redigerbar(lagreNyBrevdataFormat.isRedigerbar())

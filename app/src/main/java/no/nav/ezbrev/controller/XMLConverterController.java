@@ -12,9 +12,11 @@ import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.service.XMLTransformerService;
 import org.slf4j.MDC;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.*;
-
-import javax.inject.Inject;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
 @RestController
@@ -32,13 +34,13 @@ public class XMLConverterController {
 	@RequestMapping(value = "/convert", method = RequestMethod.POST)
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "convertXML"}, percentiles = {0.5, 0.95})
 	public Xml convertXML(@RequestBody Xml brevdata) throws EzbrevFunctionalException, EzbrevTechnicalException {
-		MDC.put(MDCConstants.MDC_REQUEST_ID,"convertXML");
+		MDC.put(MDCConstants.MDC_REQUEST_ID, "convertXML");
 		EzbrevAssert.notNull(brevdata, "XML cannot be empty.");
-		try{
-			log.info(String.format("%s, Konvertet brevdata til XML med brevedata=%s",MDC.get(MDCConstants.MDC_REQUEST_ID),brevdata));
+		try {
+			log.info(String.format("%s, Konvertet brevdata til XML med brevedata=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), brevdata));
 			return new Xml(xmlTransformerService.transformXML(brevdata.getXml()));
-		}catch (Exception e){
-			log.warn(String.format("%s , Det oppstod en feil under forsøk på å konvertere XML. feilmedling=%s", MDC.get(MDCConstants.MDC_REQUEST_ID),e.getMessage()));
+		} catch (Exception e) {
+			log.warn(String.format("%s , Det oppstod en feil under forsøk på å konvertere XML. feilmedling=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("%s, Det oppstod en feil under forsøk på å konvertere XML. Se Kibana for mer informasjon",
 					MDC.get(MDCConstants.MDC_REQUEST_ID), e));
 		}

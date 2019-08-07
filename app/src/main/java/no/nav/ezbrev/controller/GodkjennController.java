@@ -87,7 +87,6 @@ public class GodkjennController {
 			log.info(String.format("%s har godkjent brevdata med journalpostId=%s, dokumentinfoId=%s og env=%s ", MDC
 					.get(MDCConstants.MDC_REQUEST_ID),godkjenn.getJournalpostId(),godkjenn.getDokumentInfoId(),godkjenn.getEnv()));
 
-
 		} catch (EzbrevFunctionalIoException e) {
 			log.warn(String.format("%s Kann ikke godkjenn brevdata med feilmelding=%s", MDC
 					.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
