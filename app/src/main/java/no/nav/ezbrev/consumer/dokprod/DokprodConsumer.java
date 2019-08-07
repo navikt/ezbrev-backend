@@ -47,6 +47,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.ws.soap.SOAPFaultException;
 import java.io.IOException;
 import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
 
 @Slf4j
 @Component
@@ -161,8 +162,7 @@ public class DokprodConsumer {
 		} catch (SOAPFaultException e) {
 			log.warn(String.format("%s SOAPFaultException ved kall til Dokprod. Feilmelding:%s",MDC.get(MDCConstants.CONSUMER_ID), e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("%s SoapFaultException ved kall til Dokprod. Feilmelding: %s  Dersom feilmmeldingen lyder: Unmarshalling Error: unexpected element " +
-					"(uri:\"\", local:\"utledRegisterInfo\")..\" skyldes dette at en gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. " +
-					"Oppgrader Dokprod eller bytt miljø!", MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
+					"(uri:\"\", local:\"utledRegisterInfo\")..\"", MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
 		} catch (Exception e) {
 			log.warn(String.format("%s, Dokprod feilet med feilmelding:%s",MDC.get(MDCConstants.CONSUMER_ID), e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("%s Dokprod feilet med feilmelding:%s",MDC.get(MDCConstants.CONSUMER_ID), e.getMessage()), e,HttpStatus.INTERNAL_SERVER_ERROR);
@@ -197,9 +197,7 @@ public class DokprodConsumer {
 					MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()), e, HttpStatus.BAD_REQUEST);
 		} catch (SOAPFaultException e) {
 			log.warn(String.format("%s, SOAPFaultException ved kall til Dokprod. Feilmelding: %s", MDC.get(MDCConstants.CONSUMER_ID), e.getMessage()));
-			throw new EzbrevTechnicalException(String.format("%s SoapFaultException ved kall til Dokprod. Feilmelding: %s " +
-					"Dersom feilmmeldingen lyder: Unmarshalling Error: unexpected element (uri:\"\", local:\"utledRegisterInfo\")..\" skyldes dette at en " +
-					"gammel versjon av Dokprod som ikke støtter registeroppslag ligger i miljøet du ønsker å teste i. Oppgrader Dokprod eller bytt miljø!", MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
+			throw new EzbrevTechnicalException(String.format("%s SoapFaultException ved kall til Dokprod. Feilmelding: %s ", MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
 		} catch (Exception e) {
 			log.warn(String.format("%s, Dokprod feilet med feilmelding:%s",MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("%s, Dokprod feilet med feilmelding:%s",MDC.get(MDCConstants.CONSUMER_ID), e.getMessage()), e, HttpStatus.INTERNAL_SERVER_ERROR);

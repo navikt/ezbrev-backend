@@ -67,10 +67,8 @@ public class HentDokumentConsumer {
 		request.setVariantformat(variantFormater);
 		HentDokumentResponse response;
 		try {
-
 			response = journalV2.hentDokument(request);
 			log.info(String.format("Hentet dokument fra journalV2 med journalpostId=%s, dokumentId=%s og env=%s", journalpostId,dokumentId,env));
-
 		} catch (HentDokumentDokumentIkkeFunnet err) {
 
 			log.warn(String.format("Kunn ikke hente dokument med journalpostId=%s,dokumentId=%s og feilmelding=%s", journalpostId, dokumentId, err.getMessage()));

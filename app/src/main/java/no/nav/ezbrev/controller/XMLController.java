@@ -1,6 +1,8 @@
 package no.nav.ezbrev.controller;
 
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
@@ -50,12 +52,17 @@ public class XMLController {
 	private final DokumentmalRepository dokumentmalRepository;
 	private final BrevpakkeRepository brevpakkeRepository;
 	private final DokprodConsumer dokprodConsumer;
+	private final MeterRegistry meterRegistry;
 
-	public XMLController(BrevdataRepository brevdataRepository, DokumentmalRepository dokumentmalRepository, BrevpakkeRepository brevpakkeRepository, DokprodConsumer dokprodConsumer) {
+	public XMLController(BrevdataRepository brevdataRepository, DokumentmalRepository dokumentmalRepository,
+						 BrevpakkeRepository brevpakkeRepository, DokprodConsumer dokprodConsumer, MeterRegistry meterRegistry) {
 		this.brevdataRepository = brevdataRepository;
 		this.dokumentmalRepository = dokumentmalRepository;
 		this.brevpakkeRepository = brevpakkeRepository;
 		this.dokprodConsumer = dokprodConsumer;
+		this.meterRegistry = meterRegistry;
+
+
 	}
 
 	@ApiOperation(value = "Brevdata", notes = "Dette kallet tar inn brevdataiden for å finne tilhørende png-sider.")
@@ -71,7 +78,6 @@ public class XMLController {
 			throws EzbrevFunctionalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "getBrevdataByBrevdataId");
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-
 
 		if (brevdata.isPresent()) {
 			log.info(String.format("%s har hentet brevdata fra databasen med brevdataId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), brevdataId));
@@ -113,26 +119,28 @@ public class XMLController {
 	@ResponseBody
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevdataByBrevpakkeAndDokumentmal"}, percentiles = {0.5, 0.95})
 	public List<Brevdata> getBrevdataByBrevpakkeAndDokumentmal(@PathVariable("mal") String mal,
-															   @PathVariable("brevpakke") String brevpakkeNavn) {
+															   @PathVariable("brevpakke") String brevpakkeNavn) throws EzbrevFunctionalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "getBrevdataByBrevpakkeAndDokumentmal");
 		List<Brevpakke> brevpakker = brevpakkeRepository.findAllByNavn(brevpakkeNavn);
+		EzbrevAssert.notNull(brevpakker,String.format("%s , Fant ikke brevpakker med mal=%s og brevpakkeNavn=%s",MDC.get(MDCConstants.MDC_REQUEST_ID),mal,brevpakkeNavn));
 		List<Dokumentmal> dokumentmaler = getDokumentmalsByBrevpakkelist(mal, brevpakker);
-		List<Brevdata> brevdata = new ArrayList<>();
+		List<Brevdata> brevdatas = new ArrayList<>();
+		if(dokumentmaler.size()!=0){
+			dokumentmaler.stream().forEach(dokumentmal ->
+					brevdatas.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
+			brevdatas.stream().forEach(brevdata -> brevdata.setXmlInnhold(null));
+			log.info(String.format("%s har hentet brevdata list med mal=%s og brevpakkeNaven={%s}",
+					MDC.get(MDCConstants.MDC_REQUEST_ID), mal, brevpakkeNavn));
+			return brevdatas;
 
-		try {
-			dokumentmaler.stream().forEach(
-					dokumentmal ->
-						brevdata.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal))
-
-					);
-			brevdata.forEach(x -> x.setXmlInnhold(null));
-
-		} catch (RuntimeException e) {
-			log.info(String.format("%s Feile med feilmelding=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
-			throw new RuntimeException(String.format("%s Feile med feilmelding=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
+		} else {
+			log.info(String.format("%s har fant ikke dokumentmaler for brevdata med  mal=%s og brevpakkeNavn=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), mal,brevpakkeNavn));
+			throw new EzbrevFunctionalException(String.format("%s har fant ikke dokumentmaler for brevdata med mal=%s og brevpakkeNavn=%s",
+					MDC.get(MDCConstants.MDC_REQUEST_ID), mal,brevpakkeNavn));
 		}
-		log.info(String.format("%s har hentet brevdata list med mal=%s, brevpakkeNaven=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), mal, brevpakkeNavn));
-		return brevdata;
+
+
+
 	}
 
 	private List<Dokumentmal> getDokumentmalsByBrevpakkelist(@PathVariable("mal") String mal, List<Brevpakke> brevpakker) {
@@ -146,7 +154,7 @@ public class XMLController {
 			});
 			return dokumentmaler;
 		} catch (RuntimeException e){
-			throw new RuntimeException(String.format("Fant ikke brevpakke med mal"));
+			throw new RuntimeException(String.format("Fant ikke brevpakke med dokument mal=%s og brevpakke=%s",mal));
 
 		}
 	}
