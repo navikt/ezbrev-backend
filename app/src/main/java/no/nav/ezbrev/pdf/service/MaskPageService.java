@@ -2,6 +2,7 @@ package no.nav.ezbrev.pdf.service;
 
 import com.google.common.collect.Lists;
 import no.nav.ezbrev.domain.objects.Mask;
+import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
@@ -21,7 +22,7 @@ public class MaskPageService {
 
 	private static final String PNG = "png";
 
-	public List<byte[]> mask(List<byte[]> inPages, Collection<Mask> censors) throws IOException {
+	public List<byte[]> mask(List<byte[]> inPages, Collection<Mask> censors) throws Exception {
 		List<byte[]> processedPages = Lists.newArrayList();
 		for (int i = 0; i < inPages.size(); i++) {
 			final int finalI = i;
@@ -37,7 +38,7 @@ public class MaskPageService {
 		return processedPages;
 	}
 
-	public byte[] maskPage(byte[] page, Collection<Mask> censors, MaskColor maskColor) throws IOException {
+	public byte[] maskPage(byte[] page, Collection<Mask> censors, MaskColor maskColor) throws Exception {
 		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
 		Graphics2D g = imagePage.createGraphics();
 

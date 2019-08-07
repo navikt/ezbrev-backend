@@ -3,16 +3,13 @@ package no.nav.ezbrev.config.cxf;
 import no.nav.ezbrev.config.sts.STSConfig;
 import org.apache.cxf.Bus;
 import org.apache.cxf.feature.Feature;
-import org.apache.cxf.interceptor.Interceptor;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
-import org.apache.cxf.message.Message;
 import org.springframework.context.annotation.Configuration;
 
 import javax.inject.Inject;
 import javax.xml.namespace.QName;
 import java.net.URL;
 import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Abstract helper class for Cxf Endpoints
@@ -54,25 +51,11 @@ public abstract class AbstractCxfEndpointConfig {
 		factoryBean.setServiceName(serviceName);
 	}
 
-	protected void addProperties(Map<String, Object> properties) {
-		factoryBean.getProperties().putAll(properties);
-	}
 
 	protected void addFeature(Feature feature) {
 		factoryBean.getFeatures().add(feature);
 	}
 
-	protected void addOutInterceptor(Interceptor<? extends Message> interceptor) {
-		factoryBean.getOutInterceptors().add(interceptor);
-	}
-
-	protected void addInInterceptor(Interceptor<? extends Message> interceptor) {
-		factoryBean.getInInterceptors().add(interceptor);
-	}
-
-	protected void addHandler(javax.xml.ws.handler.Handler handler) {
-		factoryBean.getHandlers().add(handler);
-	}
 
 	protected <T> T createPort(Class<T> portType) {
 		factoryBean.getFeatures().add(new TimeoutFeature(receiveTimeout, connectTimeout));
@@ -87,9 +70,6 @@ public abstract class AbstractCxfEndpointConfig {
 		throw new IllegalStateException("Failed to find resource: " + classpathResource);
 	}
 
-	protected void enableMtom() {
-		factoryBean.getProperties().put("mtom-enabled", true);
-	}
 
 	protected void setReceiveTimeout(int receiveTimeout) {
 		this.receiveTimeout = receiveTimeout;

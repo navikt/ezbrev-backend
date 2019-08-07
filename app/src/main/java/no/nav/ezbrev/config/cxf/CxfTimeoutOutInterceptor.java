@@ -24,10 +24,6 @@ public class CxfTimeoutOutInterceptor extends AbstractPhaseInterceptor<Message> 
      */
     private Map<QName, Long> receiveTimeoutByOperationName;
 
-    public CxfTimeoutOutInterceptor(Map<QName, Long> receiveTimeoutByOperationName) {
-        this(DEFAULT_RECEIVE_TIMEOUT_MS, receiveTimeoutByOperationName);
-    }
-
     public CxfTimeoutOutInterceptor(Long defaultReceiveTimeoutForService, Map<QName, Long> receiveTimeoutByOperationName) {
         super(Phase.PREPARE_SEND);
         addBefore(MessageSenderInterceptor.class.getName());

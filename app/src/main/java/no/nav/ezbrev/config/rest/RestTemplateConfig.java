@@ -2,7 +2,6 @@ package no.nav.ezbrev.config.rest;
 
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.config.alias.ServiceuserTAlias;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,7 +23,7 @@ public class RestTemplateConfig {
 				.interceptors(new CallIdInterceptor())
 				.setReadTimeout(DURATION)
 				.setConnectTimeout(DURATION)
-				.basicAuthentication(serviceuserAlias.getUsername(),serviceuserAlias.getPassword())
+				.basicAuthentication(serviceuserAlias.getUsername(), serviceuserAlias.getPassword())
 				.build();
 	}
 
@@ -34,18 +33,17 @@ public class RestTemplateConfig {
 				.interceptors(new CallIdInterceptor())
 				.setReadTimeout(DURATION)
 				.setConnectTimeout(DURATION)
-				.basicAuthentication(serviceuserTAlias.getUsername(),serviceuserTAlias.getPassword())
+				.basicAuthentication(serviceuserTAlias.getUsername(), serviceuserTAlias.getPassword())
 				.build();
 	}
 
 	@Bean
-	public Map<String, RestTemplate> restTemplateMap(RestTemplate restTemplate_t, RestTemplate restTemplate_q){
+	public Map<String, RestTemplate> restTemplateMap(RestTemplate restTemplate_t, RestTemplate restTemplate_q) {
 		Map<String, RestTemplate> map = new HashMap<>();
 		map.put("t", restTemplate_t);
 		map.put("q", restTemplate_q);
 		return map;
 	}
-
 
 
 }

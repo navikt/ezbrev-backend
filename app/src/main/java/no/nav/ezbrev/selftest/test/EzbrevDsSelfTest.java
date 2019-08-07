@@ -2,7 +2,6 @@ package no.nav.ezbrev.selftest.test;
 
 import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.selftest.support.AbstractSelftest;
-import org.springframework.stereotype.Service;
 
 import javax.inject.Inject;
 import javax.transaction.Transactional;

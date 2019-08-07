@@ -39,14 +39,10 @@ public class DokumentkatalogAdminRestConsumer {
 
 
 	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
-	private static final AtomicInteger dokumentKatalogGetDokumenttypeInfoGauge = new AtomicInteger(0);
-	private static final AtomicInteger dokumentKatalogGetDokumenttypeInfoExceptionGauge = new AtomicInteger(0);
 
-	public DokumentkatalogAdminRestConsumer(Map<String, RestTemplate> restTemplateMap,
-											@Value("${dokumenttypeinfov4.url}") String dokumenttypeInfoV4Url,
-											FasitConsumer fasitConsumer) {
+	public DokumentkatalogAdminRestConsumer(Map<String, RestTemplate> restTemplateMap, FasitConsumer fasitConsumer) {
 		this.restTemplateMap = restTemplateMap;
-		this.fasitConsumer=fasitConsumer;
+		this.fasitConsumer = fasitConsumer;
 
 	}
 
@@ -59,12 +55,12 @@ public class DokumentkatalogAdminRestConsumer {
 	 */
 	@Cacheable(value = TKAT020_CACHE)
 	@Retryable(include = EzbrevTechnicalException.class, maxAttempts = 3, backoff = @Backoff(delay = 200, multiplier = 2), exceptionExpression = EXCEPTION_EXPRESSION_STRING)
-	@Monitor(value="ezbrev_request",extraTags = {"process_code","getDokumenttypeInfo"},percentiles = {0.5,0.95})
+	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getDokumenttypeInfo"}, percentiles = {0.5, 0.95})
 	public DokumenttypeInfoTo getDokumenttypeInfo(final String dokumenttypeId, String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 
 		try {
 			String dokumenttypeInfoUrl = fasitConsumer.getDokkatRest(env, DokkatVersion.V4);
-			DokumentTypeInfoToV4 response = restTemplateMap.get("restTemplate_"+env.charAt(0)).getForObject(dokumenttypeInfoUrl + "/" + dokumenttypeId, DokumentTypeInfoToV4.class);
+			DokumentTypeInfoToV4 response = restTemplateMap.get("restTemplate_" + env.charAt(0)).getForObject(dokumenttypeInfoUrl + "/" + dokumenttypeId, DokumentTypeInfoToV4.class);
 			return mapResponse(response);
 		} catch (HttpClientErrorException e) {
 			throw new EzbrevFunctionalException(String.format("TKAT020 feilet med statusKode=%s. Fant ingen dokumenttypeInfo med dokumenttypeId=%s. FeilMelding=%s", e

@@ -69,9 +69,9 @@ public class RepositoryConfig {
 	@Bean(initMethod = "migrate")
 	public Flyway flyway(DataSource dataSource) {
 		Flyway flyway = new Flyway();
-		flyway.setBaselineOnMigrate(false);
+		flyway.setBaselineOnMigrate(true);
 		flyway.setTable("schema_version");
-		flyway.setOutOfOrder(false);
+		flyway.setOutOfOrder(true);
 		flyway.setDataSource(dataSource);
 		return flyway;
 	}

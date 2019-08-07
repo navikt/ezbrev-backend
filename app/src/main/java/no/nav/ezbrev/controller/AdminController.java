@@ -60,7 +60,8 @@ public class AdminController {
 	private final FilinfoRepository filinfoRepository;
 	private final BestillController bestillController;
 
-	public AdminController(BrevdataRepository brevdataRepository, BrevpakkeRepository brevpakkeRepository, MaskRepository maskRepository, DokumentVariantRepository dokumentVariantRepository, DokumentmalRepository dokumentmalRepository,
+	public AdminController(BrevdataRepository brevdataRepository, BrevpakkeRepository brevpakkeRepository, MaskRepository maskRepository,
+						   DokumentVariantRepository dokumentVariantRepository, DokumentmalRepository dokumentmalRepository,
 						   FilinfoRepository filinfoRepository, BestillController bestillController) {
 		this.brevdataRepository = brevdataRepository;
 		this.brevpakkeRepository = brevpakkeRepository;
@@ -146,7 +147,7 @@ public class AdminController {
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "saveMaskForBrevData"}, percentiles = {0.5, 0.95})
 	public MaskReply saveMaskForBrevdata(@RequestBody @Validated Mask mask,
 										 @PathVariable("brevdataId") Long brevdataId,
-										 @PathVariable("env") String env) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
+										 @PathVariable("env") String env) throws Exception, EzbrevTechnicalException {
 
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "saveMaskForBrevdata");
 		assertMaskBrevDataForAttributes(mask);

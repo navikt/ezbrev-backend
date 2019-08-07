@@ -76,7 +76,7 @@ public class DokprodConsumer {
 	}
 
 
-	public BestillResponse bestill(String env, Bestill bestill) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
+	public BestillResponse bestill(String env, Bestill bestill) throws Exception, EzbrevTechnicalException {
 		MDC.put(MDCConstants.CONSUMER_ID,"bestill");
 		if (bestill.isRediger()) {
 			if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
@@ -90,7 +90,8 @@ public class DokprodConsumer {
 						.build();
 			} else {
 				log.warn(String.format("%s feilet, Brevmalen er ikke redigerbar", MDC.get(MDCConstants.CONSUMER_ID)));
-				throw new EzbrevFunctionalException(String.format("%s feilet, Brevmalen er ikke redigerbar  %s Kan ikke produsere brev",MDC.get(MDCConstants.CONSUMER_ID),new Exception()), HttpStatus.FORBIDDEN);
+				throw new EzbrevFunctionalException(String.format("%s feilet, Brevmalen er ikke redigerbar og Kan ikke produsere brev , med feilstatus =%s",
+						MDC.get(MDCConstants.CONSUMER_ID), HttpStatus.FORBIDDEN));
 			}
 		} else {
 			JournalPostDokumentInfo journalPostDokumentInfo = produserBrev(bestill, env);
@@ -109,7 +110,7 @@ public class DokprodConsumer {
 		return dokumentkatalogAdmin.getDokumenttypeInfo(brevmal, env).isVedlegg();
 	}
 
-	public JournalPostDokumentInfo produserBrev(Bestill bestill, String env) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+	public JournalPostDokumentInfo produserBrev(Bestill bestill, String env) throws  Exception {
 
 		MDC.put(MDCConstants.CONSUMER_ID,"produserBrev");
 		if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
@@ -134,7 +135,8 @@ public class DokprodConsumer {
 	}
 
 
-	private ProduserIkkeredigerbartDokumentResponse bestillIkkeRedigertbart(String env, Bestill bestill, boolean ferdigstillForsendelse) throws EzbrevFunctionalException, EzbrevTechnicalException {
+	private ProduserIkkeredigerbartDokumentResponse bestillIkkeRedigertbart(String env, Bestill bestill, boolean ferdigstillForsendelse)
+			throws Exception, EzbrevTechnicalException {
 		ProduserIkkeredigerbartDokumentRequest request = new ProduserIkkeredigerbartDokumentRequest();
 		request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser()
 				.getDisplayName()), bestill.getBrevmal(), ferdigstillForsendelse));
@@ -150,7 +152,7 @@ public class DokprodConsumer {
 			log.info(String.format("%s har mottat kall til å hente ikke redigebart dokument med journalpostId=%s ",MDC.get(MDCConstants.CONSUMER_ID),bestill.getJournalpostId()));
 			return dokprodV3Client.getClient(env).produserIkkeredigerbartDokument(request);
 		} catch (ProduserIkkeredigerbartDokumentDokumentErRedigerbart e) {
-			log.warn(String.format("%s,Brevmalen er ikke redigerbar og feiltet med journalpostId={} , feilmelding={}" ,MDC.get(MDCConstants.CONSUMER_ID), bestill.getJournalpostId(),e.getMessage()));
+			log.warn(String.format("%s,Brevmalen er ikke redigerbar og feiltet med journalpostId=%s , feilmelding=%s" ,MDC.get(MDCConstants.CONSUMER_ID), bestill.getJournalpostId(),e.getMessage()));
 			throw new EzbrevFunctionalException(String.format("%s, Brevmalen er ikke redigerbar og kan ikke produsere brev. Feilet med feilmelding=%s",MDC.get(MDCConstants.CONSUMER_ID), e.getMessage()), HttpStatus.FORBIDDEN);
 		} catch (ProduserIkkeredigerbartDokumentDokumentErVedlegg e) {
 			log.warn(String.format("%s, Brevmalen er et vedlegg med feilmelding=%s",MDC.get(MDCConstants.CONSUMER_ID),  e.getMessage()));
@@ -169,7 +171,7 @@ public class DokprodConsumer {
 		}
 	}
 
-	private ProduserRedigerbartDokumentResponse bestillRedigertbart(String env, Bestill bestill) throws EzbrevFunctionalException, EzbrevTechnicalException {
+	private ProduserRedigerbartDokumentResponse bestillRedigertbart(String env, Bestill bestill) throws Exception, EzbrevTechnicalException {
 		ProduserRedigerbartDokumentRequest request = new ProduserRedigerbartDokumentRequest();
 		request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser()
 				.getDisplayName()), bestill.getBrevmal(), true));
@@ -204,7 +206,7 @@ public class DokprodConsumer {
 		}
 	}
 
-	private JournalPostDokumentInfo prodIkkeRedVedlegg(String env, Bestill bestill) throws EzbrevTechnicalException, EzbrevFunctionalException {
+	private JournalPostDokumentInfo prodIkkeRedVedlegg(String env, Bestill bestill) throws EzbrevTechnicalException, Exception {
 		ProduserIkkeredigerbartVedleggRequest request = new ProduserIkkeredigerbartVedleggRequest();
 		request.setDokumentTypeId(bestill.getBrevmal());
 		request.setJournalpostId(bestill.getJournalpostId());
@@ -230,7 +232,7 @@ public class DokprodConsumer {
 				.build();
 	}
 
-	public Element createDomElement(String fletteDataXml) {
+	public Element createDomElement(String fletteDataXml) throws Exception{
 		DocumentBuilder documentBuilder;
 		Document parse;
 		MDC.put(MDCConstants.CONSUMER_ID,"createDomElement");
@@ -244,7 +246,7 @@ public class DokprodConsumer {
 					.getLineNumber(), e.getColumnNumber(), e.getMessage()));
 			throw new IllegalStateException(String.format("Kunne ikke parse XML. Feil i linje %s, kolonne %s. Feilmelding: %s", e
 					.getLineNumber(), e.getColumnNumber(), e.getMessage()));
-		} catch (SAXException | ParserConfigurationException | IOException e) {
+		} catch (SAXException | ParserConfigurationException  e) {
 			log.warn(String.format("%s Kunne ikke parse XML. Feilmelding: %s.", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
 			throw new IllegalStateException(String.format("%s Kunne ikke parse XML. Feilmelding: %s.", MDC.get(MDCConstants.CONSUMER_ID),e.getMessage()), e);
 		}
@@ -256,7 +258,7 @@ public class DokprodConsumer {
 		}
 	}
 
-	protected String stringFromClasspath(String resourcename) throws IOException {
+	protected String stringFromClasspath(String resourcename) throws Exception {
 		return IOUtils.toString(this.getClass().getClassLoader().getResourceAsStream(resourcename));
 
 	}

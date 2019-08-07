@@ -2,16 +2,8 @@ package no.nav.ezbrev.consumer.hentdokument;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.cxf.JournalV2Config;
-import no.nav.ezbrev.config.mdc.MDCConstants;
-import no.nav.ezbrev.domain.kode.FiltypeKode;
-import no.nav.ezbrev.domain.objects.Brevdata;
-import no.nav.ezbrev.domain.objects.Dokumentvariant;
-import no.nav.ezbrev.domain.objects.FilInfo;
 import no.nav.ezbrev.domain.to.BestillResponse;
-import no.nav.ezbrev.domain.to.GodkjentPdf;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
-import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
-import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
@@ -21,17 +13,8 @@ import no.nav.tjeneste.virksomhet.journal.v2.binding.JournalV2;
 import no.nav.tjeneste.virksomhet.journal.v2.informasjon.Variantformater;
 import no.nav.tjeneste.virksomhet.journal.v2.meldinger.HentDokumentRequest;
 import no.nav.tjeneste.virksomhet.journal.v2.meldinger.HentDokumentResponse;
-import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
-import static java.util.stream.Collectors.toList;
 
 
 @Slf4j
@@ -55,7 +38,7 @@ public class HentDokumentConsumer {
 
 	}
 
-	public BestillResponse getDokument(String journalpostId, String dokumentId, String env) throws EzbrevFunctionalIoException {
+	public BestillResponse getDokument(String journalpostId, String dokumentId, String env) throws EzbrevFunctionalException {
 
 		JournalV2 journalV2 = journalV2Config.getJournalV2(env);
 
@@ -68,16 +51,16 @@ public class HentDokumentConsumer {
 		HentDokumentResponse response;
 		try {
 			response = journalV2.hentDokument(request);
-			log.info(String.format("Hentet dokument fra journalV2 med journalpostId=%s, dokumentId=%s og env=%s", journalpostId,dokumentId,env));
+			log.info(String.format("Hentet dokument fra journalV2 med journalpostId=%s, dokumentId=%s og env=%s", journalpostId, dokumentId, env));
 		} catch (HentDokumentDokumentIkkeFunnet err) {
 
 			log.warn(String.format("Kunn ikke hente dokument med journalpostId=%s,dokumentId=%s og feilmelding=%s", journalpostId, dokumentId, err.getMessage()));
-			throw new EzbrevFunctionalIoException(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at " +
+			throw new EzbrevFunctionalException(String.format("Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at " +
 					"brevet ikke er godkjent for redigering", journalpostId, dokumentId), err, HttpStatus.BAD_REQUEST);
 		} catch (HentDokumentSikkerhetsbegrensning err) {
 			log.warn(String.format("Fant ikke dokumentet med journalId=%s, dokumentId=%s og feilmelding=%s", journalpostId, dokumentId, err.getMessage()));
-			throw new EzbrevFunctionalIoException(String.format("Kunne ikke hente dokumenter med journalId=%s og dokumentId=%s " +
-					"på grunn av sikkerhetsbegrensning feilmelding=%s", err.getMessage(),journalpostId, dokumentId), err, HttpStatus.FORBIDDEN);
+			throw new EzbrevFunctionalException(String.format("Kunne ikke hente dokumenter med journalId=%s og dokumentId=%s " +
+					"på grunn av sikkerhetsbegrensning feilmelding=%s", err.getMessage(), journalpostId, dokumentId), err, HttpStatus.FORBIDDEN);
 		}
 
 		return BestillResponse.builder()
@@ -88,8 +71,6 @@ public class HentDokumentConsumer {
 
 
 	}
-
-
 
 
 }

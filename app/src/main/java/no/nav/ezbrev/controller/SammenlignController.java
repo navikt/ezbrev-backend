@@ -43,7 +43,8 @@ public class SammenlignController {
 	private final BrevdataRepository brevdataRepository;
 	private final DokprodConsumer dokprodConsumer;
 
-	public SammenlignController(HentDokumentConsumer hentDokumentConsumer, SammenlignService sammenlignService, BrevdataRepository brevdataRepository, DokprodConsumer dokprodConsumer) {
+	public SammenlignController(HentDokumentConsumer hentDokumentConsumer, SammenlignService sammenlignService,
+								BrevdataRepository brevdataRepository, DokprodConsumer dokprodConsumer) {
 		this.hentDokumentConsumer = hentDokumentConsumer;
 		this.sammenlignService = sammenlignService;
 		this.brevdataRepository = brevdataRepository;
@@ -59,14 +60,14 @@ public class SammenlignController {
 	})
 	@PostMapping(value = "/sammenlign")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "sammenlign"}, percentiles = {0.5, 0.95})
-	public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
+	public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign) throws Exception, EzbrevTechnicalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "sammenlign");
 		String env = sammenlign.getEnv();
 		EzbrevAssert.hasText(env, "Miljø ikke spesifisert.");
 		BestillResponse response;
 		if (sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null) {
 
-			String xml = sammenlign.getXml() != null ? sammenlign.getXml() :
+			String xml = sammenlign.getXmlData() != null ? sammenlign.getXmlData() :
 					brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId()).get().getXmlInnhold();
 			EzbrevAssert.notNull(xml, "Finner ikke XML.");
 			response = dokprodConsumer.bestill(env, Bestill.builder()
@@ -92,7 +93,7 @@ public class SammenlignController {
 	})
 	@PostMapping(value = "/sammenlignprosent/{env}")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "sammenlignPercentage"}, percentiles = {0.5, 0.95})
-	public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody Sammenlign sammenlign) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+	public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody Sammenlign sammenlign) throws  Exception {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "sammenlignPercentage");
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
 		BestillResponse response;

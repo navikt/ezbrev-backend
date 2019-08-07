@@ -1,0 +1,8 @@
+ALTER TABLE DOKUMENTVARIANT
+  ADD godkjent_malversjon VARCHAR2(255);
+
+UPDATE DOKUMENTVARIANT
+SET godkjent_malversjon = 'n/a';
+
+ALTER TABLE DOKUMENTVARIANT
+  MODIFY godkjent_malversjon NOT NULL;

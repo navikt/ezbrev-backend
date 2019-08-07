@@ -13,12 +13,12 @@ import java.io.IOException;
 @Getter
 public class EzbrevFunctionalException extends Exception {
 
-	private String shortDescription = this.getClass().getSimpleName();
+	private  String shortDescription = this.getClass().getSimpleName();
 	private HttpStatus httpStatus = HttpStatus.OK;
 
 	public EzbrevFunctionalException(String message, Throwable cause, String shortDescription, HttpStatus httpStatus) {
 		super(message, cause);
-		this.shortDescription = shortDescription;
+		this.shortDescription=shortDescription;
 		this.httpStatus = httpStatus;
 	}
 

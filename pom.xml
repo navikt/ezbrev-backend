@@ -50,7 +50,7 @@
 		<h2.version>1.4.197</h2.version>
 		<oracle.version>12.2.0.1</oracle.version>
 		<hibernate.version>5.1.14.Final</hibernate.version>
-		<flyway.version>4.2.0</flyway.version>
+		<flyway.version>5.0.3</flyway.version>
 
 	</properties>
 

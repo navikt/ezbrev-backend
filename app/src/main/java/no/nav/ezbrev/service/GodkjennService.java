@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 
 import javax.transaction.Transactional;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 
 
@@ -30,14 +29,12 @@ public class GodkjennService {
 	private final DokumentVariantRepository dokumentVariantRepository;
 	private final FilinfoRepository filinfoRepository;
 
-
 	public GodkjennService(BrevdataRepository brevdataRepository, DokumentVariantRepository dokumentVariantRepository,
 						   FilinfoRepository filinfoRepository) {
 		this.brevdataRepository = brevdataRepository;
 		this.dokumentVariantRepository = dokumentVariantRepository;
 		this.filinfoRepository = filinfoRepository;
 	}
-
 
 	public void godkjennBrevdata(Godkjenn godkjenn) throws EzbrevFunctionalException {
 

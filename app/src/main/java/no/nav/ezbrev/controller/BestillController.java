@@ -14,7 +14,6 @@ import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.JournalPostDokumentInfo;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
-import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.pdf.service.MaskColor;
@@ -72,7 +71,7 @@ public class BestillController {
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "hentBrukerIdent"}, percentiles = {0.5, 0.95})
 	public BestillResponse hentBrev(@PathVariable("env") String env,
 									@PathVariable("journalpostId") String journalpostId,
-									@PathVariable("dokumentId") String dokumentId) throws EzbrevFunctionalIoException {
+									@PathVariable("dokumentId") String dokumentId) throws Exception {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "hentBrev");
 		log.info(String.format("%s har mottat kall til å hente brev for dokument med journalpostId=%s, dokumentId=%s og env=%s",
 				MDC.get(MDCConstants.CONSUMER_ID), journalpostId, dokumentId, env));
@@ -92,10 +91,10 @@ public class BestillController {
 	@PostMapping(value = "/bestill/{env}")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "bestill"}, percentiles = {0.5, 0.95})
 	public @ResponseBody
-	BestillResponse bestill(@PathVariable("env") String env, @RequestBody Bestill bestill) throws EzbrevFunctionalException {
+	BestillResponse bestill(@PathVariable("env") String env, @RequestBody Bestill bestill) throws Exception {
 
 		EzbrevAssert.hasText(bestill.getBrevmal(), "mangler brevmal");
-		EzbrevAssert.hasText(bestill.getXml(), "mangler xml");
+		EzbrevAssert.hasText(bestill.getXml(), "mangler xmlData");
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "bestill");
 		try {
 			log.info(String.format("%s har mottat kall til å bestille dokument på env=%s med journalpostId=%s, brevmal=%s",
@@ -132,7 +131,7 @@ public class BestillController {
 	public @ResponseBody
 	JournalPostDokumentInfo bestillUtenDokument(@PathVariable("env") String env,
 												@PathVariable("brevdataId") Long brevdataId,
-												@RequestBody Bestill bestill) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+												@RequestBody Bestill bestill) throws Exception, EzbrevFunctionalException{
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "bestillUtenDokument");
 		log.info(String.format("%s har mottat kall til å bestille brevdata uten dokument med brevdataId=%s", MDC
@@ -156,7 +155,7 @@ public class BestillController {
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "bestillBrevdata"}, percentiles = {0.5, 0.95})
 	public BestillResponse bestillBrevdata(@PathVariable("env") String env,
 										   @PathVariable("brevdataId") Long brevdataId,
-										   @RequestBody Bestill bestill) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
+										   @RequestBody Bestill bestill) throws Exception {
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 
 		if (brevdata.isPresent()) {
@@ -178,11 +177,11 @@ public class BestillController {
 			@ApiResponse(code = 500, message = "Teknisk feil")
 	})
 	@GetMapping(value = "/bestill/pngpages/{env}/{brevdataId}")
-	public List<byte[]> pngMaskedPages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId) throws EzbrevFunctionalException, EzbrevTechnicalException, IOException {
+	public List<byte[]> pngMaskedPages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId) throws Exception {
 		List<byte[]> pngList = pngPages(env, brevdataId);
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		Set<Mask> masks = brevdata.map(brev -> maskRepository.findAllByDokumentmal(brev.getDokumentmal()))
-				.orElseThrow(() -> new EzbrevFunctionalIoException(String.format("Fant ikke brevdata med brevdataId= ", brevdataId)));
+				.orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId= ", brevdataId)));
 
 		List<byte[]> finalList = new ArrayList<>();
 		for (int i = 0; i < pngList.size(); i++) {
@@ -198,7 +197,7 @@ public class BestillController {
 		return finalList;
 	}
 
-	public List<byte[]> pngPages(String env, Long brevdataId) throws EzbrevTechnicalException, EzbrevFunctionalException, IOException {
+	public List<byte[]> pngPages(String env, Long brevdataId) throws Exception {
 
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		Bestill bestill = brevdata.map(brev -> Bestill.builder()
@@ -221,7 +220,7 @@ public class BestillController {
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "maskedPage"}, percentiles = {0.5, 0.95})
 	public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId,
 							 @PathVariable("page") Integer page,
-							 @PathVariable("env") String env) throws IOException, EzbrevFunctionalException, EzbrevTechnicalException {
+							 @PathVariable("env") String env) throws Exception, EzbrevTechnicalException {
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		Set<Mask> masks = brevdata.map(brev -> maskRepository.findAllByDokumentmal(brev.getDokumentmal())
 				.stream()

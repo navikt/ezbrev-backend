@@ -48,10 +48,10 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
 			http.authorizeRequests()
 					.antMatchers(HttpMethod.OPTIONS, "/rest/**").permitAll()
 					.antMatchers("/rest/**").hasRole("READ")
-						.and().httpBasic()
+					.and().httpBasic()
 					.and().anonymous()
-						.principal(User.anonPrincipal())
-						.authorities(User.anonRoles());
+					.principal(User.anonPrincipal())
+					.authorities(User.anonRoles());
 		}
 	}
 
@@ -63,7 +63,7 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
 		provider.setUserDetailsContextMapper(userDetailsMapper());
 		provider.setUseAuthenticationRequestCredentials(true);
 		provider.setConvertSubErrorCodesToExceptions(true);
-        provider.setSearchFilter("(&(objectClass=user)(|(sAMAccountName={1})(userPrincipalName={0})(mail={0})))");
+		provider.setSearchFilter("(&(objectClass=user)(|(sAMAccountName={1})(userPrincipalName={0})(mail={0})))");
 		return provider;
 	}
 

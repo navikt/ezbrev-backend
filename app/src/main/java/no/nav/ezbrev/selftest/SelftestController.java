@@ -2,8 +2,8 @@ package no.nav.ezbrev.selftest;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.cxf.JournalV2Config;
-import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
+import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.consumer.metaforce.MetawriteClient;
 import no.nav.ezbrev.controller.EnvController;
 import no.nav.ezbrev.selftest.support.AbstractSelftest;
@@ -74,7 +74,7 @@ public class SelftestController {
 	public SelftestResponse selftest(HttpServletResponse httpServletResponse) {
 		SelftestResponse response = performSelftest();
 		if (response.isError()) {
-			log.warn(String.format("Server feilet applicationNavn=%s feilmelding=%s. ",response.getApplication(),HttpServletResponse.SC_INTERNAL_SERVER_ERROR));
+			log.warn(String.format("Server feilet applicationNavn=%s feilmelding=%s. ", response.getApplication(), HttpServletResponse.SC_INTERNAL_SERVER_ERROR));
 			httpServletResponse.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
 		}
 		return response;
@@ -131,11 +131,11 @@ public class SelftestController {
 	private void addEnvSpecific(SelftestResponse response, final String env) {
 		response.addCheck(new AbstractSelftest("dokprod Dokumentproduksjon_v3", env) {
 			@Override
-			protected void doCheck(){
+			protected void doCheck() {
 				dokprodV3Client.getClient(env).ping();
 			}
 		}.check());
-		response.addCheck(new AbstractSelftest("dokkat V4", env){
+		response.addCheck(new AbstractSelftest("dokkat V4", env) {
 			@Override
 			protected void doCheck() throws Exception {
 				fasitConsumer.getDokkatRest(env, DokkatVersion.V4);
@@ -151,7 +151,7 @@ public class SelftestController {
 		}.check());
 		response.addCheck(new AbstractSelftest("metaforce IMetaWriteService", env) {
 			@Override
-			protected void doCheck(){
+			protected void doCheck() {
 
 				metawriteClient.getClient(env).mwGetInfoAndFonts("Arena");
 			}
@@ -165,7 +165,7 @@ public class SelftestController {
 		}.check());
 		response.addCheck(new AbstractSelftest("joark oracle database", env) {
 			@Override
-			protected void doCheck(){
+			protected void doCheck() {
 				joarkSqlService.ping(env);
 			}
 		}.check());

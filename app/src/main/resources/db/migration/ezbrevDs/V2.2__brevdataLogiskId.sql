@@ -1,0 +1,8 @@
+ALTER TABLE BREVDATA ADD logisk_id VARCHAR2(255 CHAR);
+ALTER TABLE BREVPAKKE ADD brevpakke_sort_versjon VARCHAR2(255 CHAR);
+
+UPDATE BREVDATA set logisk_id = 'n/a';
+UPDATE BREVPAKKE set brevpakke_sort_versjon = 'n/a';
+
+ALTER TABLE BREVDATA MODIFY logisk_id NOT NULL;
+ALTER TABLE BREVPAKKE MODIFY brevpakke_sort_versjon NOT NULL;

@@ -11,10 +11,6 @@ public class Sikkerhetsbegrensning extends EzbrevRestException {
 		super(message);
 	}
 
-	public Sikkerhetsbegrensning(String message, Throwable cause) {
-		super(message, cause);
-	}
-
 	@Override
 	public RestErrorCode getErrorCode() {
 		return RestErrorCode.SIKKERHETSBEGRENSNING;

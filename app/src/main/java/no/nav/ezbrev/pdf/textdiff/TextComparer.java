@@ -4,7 +4,7 @@ package no.nav.ezbrev.pdf.textdiff;
 import com.google.common.base.Splitter;
 import difflib.DiffUtils;
 import difflib.Patch;
-import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
+import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.pdf.to.Diff;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  * Extract text from PDF and compare texts
  *
  * @author Andreas Berg Skomedal, Visma Consulting.
- * 			Tsigab Angosom Gebremedhin, NAV.
+ * Tsigab Angosom Gebremedhin, NAV.
  */
 @Component
 public class TextComparer {
@@ -27,16 +27,16 @@ public class TextComparer {
 	public static final int CONTEXT_SIZE = 3;
 	private static final Pattern SEPARATOR_PATTERN = Pattern.compile("\\r?\\n");
 
-	private String extract(byte[] bytes) throws IOException {
+	private String extract(byte[] bytes) throws EzbrevFunctionalException {
 		try (PDDocument pdDocument = PDDocument.load(bytes)) {
 
-				PDFTextStripperByArea stripper = new PDFTextStripperByArea();
-				stripper.setSortByPosition(true);
-				PDFTextStripper textStripper = new PDFTextStripper();
-				return textStripper.getText(pdDocument);
+			PDFTextStripperByArea stripper = new PDFTextStripperByArea();
+			stripper.setSortByPosition(true);
+			PDFTextStripper textStripper = new PDFTextStripper();
+			return textStripper.getText(pdDocument);
 
 		} catch (IOException e) {
-			throw new EzbrevFunctionalIoException(e.getMessage());
+			throw new EzbrevFunctionalException(e.getMessage());
 		}
 	}
 
@@ -52,7 +52,7 @@ public class TextComparer {
 				.build();
 	}
 
-	public Diff diff(byte[] original, byte[] compareTo) throws IOException{
+	public Diff diff(byte[] original, byte[] compareTo) throws EzbrevFunctionalException {
 		return diff(extract(original), extract(compareTo));
 	}
 

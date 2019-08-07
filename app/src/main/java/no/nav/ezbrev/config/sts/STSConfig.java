@@ -22,10 +22,9 @@ public class STSConfig {
 
 	@Inject
 	public STSConfig(@Value("${SECURITYTOKENSERVICE_URL}") String stsUrl, ServiceuserAlias serviceuserAlias) {
-		this.stsUrl=stsUrl;
+		this.stsUrl = stsUrl;
 		this.serviceuserAlias = serviceuserAlias;
 	}
-
 
 
 	public void configureSTS(Object port) {

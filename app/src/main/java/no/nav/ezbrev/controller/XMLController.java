@@ -138,18 +138,18 @@ public class XMLController {
 		}
 	}
 
-	private List<Dokumentmal> getDokumentmalsByBrevpakkelist(@PathVariable("mal") String mal, List<Brevpakke> brevpakker) {
+	private List<Dokumentmal> getDokumentmalsByBrevpakkelist(@PathVariable("dokumenttypeId") String dokumenttypeId, List<Brevpakke> brevpakker) {
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
 		try {
 			brevpakker.forEach(brevpakke -> {
-				Dokumentmal dokumentmal = dokumentmalRepository.findFirstDokumentmalByDokumenttypeIdAndBrevpakke(mal, brevpakke);
+				Dokumentmal dokumentmal = dokumentmalRepository.findFirstDokumentmalByDokumenttypeIdAndBrevpakke(dokumenttypeId, brevpakke);
 				if (dokumentmal != null) {
 					dokumentmaler.add(dokumentmal);
 				}
 			});
 			return dokumentmaler;
 		} catch (RuntimeException e) {
-			throw new RuntimeException(String.format("Fant ikke brevpakke med dokument mal=%s og brevpakke=%s", mal));
+			throw new RuntimeException(String.format("Fant ikke brevpakke med dokument mal=%s og brevpakke=%s", dokumenttypeId));
 
 		}
 	}
@@ -157,7 +157,7 @@ public class XMLController {
 	@PostMapping(value = "/postbrevdata")
 	@ResponseBody
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "postBrevdata"}, percentiles = {0.5, 0.95})
-	public Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws EzbrevFunctionalException, EzbrevTechnicalException {
+	public Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws Exception, EzbrevTechnicalException {
 		assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "postBrevdata");
 		try {
@@ -212,7 +212,7 @@ public class XMLController {
 	@ResponseBody
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "updateBrevdata"}, percentiles = {0.5, 0.95})
 	public Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat)
-			throws EzbrevFunctionalException, EzbrevTechnicalException {
+			throws Exception, EzbrevTechnicalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "updateBrevdata");
 		EzbrevAssert.notNull(updateBrevdataFormat.getBrevdataId(), "Kan ikke oppdatatere brevdata, må ha brevdataId");
 		EzbrevAssert.hasText(updateBrevdataFormat.getXml(), "Kan ikke oppdatatere brevdata, må ha Xml");

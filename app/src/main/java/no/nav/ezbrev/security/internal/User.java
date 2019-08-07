@@ -1,7 +1,6 @@
 package no.nav.ezbrev.security.internal;
 
 import com.google.common.collect.Lists;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;

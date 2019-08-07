@@ -15,7 +15,6 @@ import no.nav.ezbrev.domain.to.Godkjenn;
 import no.nav.ezbrev.domain.to.GodkjennResponse;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
-import no.nav.ezbrev.exception.EzbrevFunctionalIoException;
 import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.pdf.service.PdfDokumentProdusertService;
 import no.nav.ezbrev.repository.BrevdataRepository;
@@ -34,7 +33,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -72,25 +70,25 @@ public class GodkjennController {
 	@PostMapping(value = "/brevdata/godkjenn")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "godkjenn"}, percentiles = {0.5, 0.95})
 	public @ResponseBody
-	GodkjennResponse godkjenn(@RequestBody Godkjenn godkjenn) throws IOException, EzbrevFunctionalException {
-		MDC.put(MDCConstants.MDC_REQUEST_ID,"godkjenn");
+	GodkjennResponse godkjenn(@RequestBody Godkjenn godkjenn) throws EzbrevFunctionalException {
+		MDC.put(MDCConstants.MDC_REQUEST_ID, "godkjenn");
 		assertGodkjenHasNecessaryAttributes(godkjenn);
 		BestillResponse response = hentDokumentConsumer.getDokument(godkjenn.getJournalpostId(),
 				godkjenn.getDokumentInfoId(), godkjenn.getEnv());
 		try {
 			log.info(String.format("%s har mottat kall til å godkjenne brevdata med journalpostId=%s, dokumentinfoId=%s og env=%s ", MDC
-					.get(MDCConstants.MDC_REQUEST_ID),godkjenn.getJournalpostId(),godkjenn.getDokumentInfoId(),godkjenn.getEnv()));
+					.get(MDCConstants.MDC_REQUEST_ID), godkjenn.getJournalpostId(), godkjenn.getDokumentInfoId(), godkjenn.getEnv()));
 			List<byte[]> pages = pdfDokumentProdusertService.konverterPdfToImage(response.getDocument());
 			godkjenn.setPngPages(pages);
 			godkjenn.setPdf(response.getDocument());
 			godkjennService.godkjennBrevdata(godkjenn);
 			log.info(String.format("%s har godkjent brevdata med journalpostId=%s, dokumentinfoId=%s og env=%s ", MDC
-					.get(MDCConstants.MDC_REQUEST_ID),godkjenn.getJournalpostId(),godkjenn.getDokumentInfoId(),godkjenn.getEnv()));
+					.get(MDCConstants.MDC_REQUEST_ID), godkjenn.getJournalpostId(), godkjenn.getDokumentInfoId(), godkjenn.getEnv()));
 
-		} catch (EzbrevFunctionalIoException e) {
+		} catch (EzbrevFunctionalException e) {
 			log.warn(String.format("%s Kann ikke godkjenn brevdata med feilmelding=%s", MDC
 					.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
-			throw new EzbrevFunctionalIoException(String.format("%s Kann ikke godkjenn brevdata med feilmelding=%s", MDC
+			throw new EzbrevFunctionalException(String.format("%s Kann ikke godkjenn brevdata med feilmelding=%s", MDC
 					.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()), HttpStatus.BAD_REQUEST);
 		}
 		return GodkjennResponse.builder().message("Brevdata godkjent").build();
@@ -106,7 +104,7 @@ public class GodkjennController {
 	@GetMapping(value = "/brevdata/hentLastGodkjent/{brevdataId}")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "hentLastGodkjent"}, percentiles = {0.5, 0.95})
 	public BestillResponse hentLastGodkjent(@PathVariable(value = "brevdataId") Long brevdataId) throws EzbrevFunctionalException {
-		MDC.put(MDCConstants.MDC_REQUEST_ID,"hentLastGodkjent");
+		MDC.put(MDCConstants.MDC_REQUEST_ID, "hentLastGodkjent");
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		Dokumentvariant dokumentvariant = brevdata.map(brev -> dokumentVariantRepository.findDokumentvariantByBrevdata(brev))
 				.orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ingen dokumentvariant med brevdataId=%s", brevdataId)));
@@ -117,7 +115,7 @@ public class GodkjennController {
 				.filter(filInfo -> filInfo.getFiltypeKode() == FiltypeKode.PDF)
 				.map(fil -> fil.getFil())
 				.collect(Collectors.toList());
-		log.info(String.format("%s har hentet godkjent pdf dokuemtnt med brevdataId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId));
+		log.info(String.format("%s har hentet godkjent pdf dokuemtnt med brevdataId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), brevdataId));
 		return BestillResponse.builder()
 				.document(files.get(0))
 				.build();
