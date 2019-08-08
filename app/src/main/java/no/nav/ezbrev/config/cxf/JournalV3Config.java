@@ -2,7 +2,6 @@ package no.nav.ezbrev.config.cxf;
 
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
-import no.nav.ezbrev.config.sts.STSConfig;
 import no.nav.tjeneste.virksomhet.journal.v3.JournalV3;
 import org.apache.cxf.endpoint.Client;
 import org.apache.cxf.frontend.ClientProxy;
@@ -22,12 +21,10 @@ public class JournalV3Config {
 
 	private final ServiceuserAlias serviceuserAlias;
 	private final NavAppCertAlias navAppCertAlias;
-	private final STSConfig stsConfig;
 
-	public JournalV3Config(ServiceuserAlias serviceuserAlias, NavAppCertAlias navAppCertAlias, STSConfig stsConfig) {
+	public JournalV3Config(ServiceuserAlias serviceuserAlias, NavAppCertAlias navAppCertAlias) {
 		this.serviceuserAlias = serviceuserAlias;
 		this.navAppCertAlias = navAppCertAlias;
-		this.stsConfig = stsConfig;
 	}
 
 	public JournalV3 getJournalV3(String env) {

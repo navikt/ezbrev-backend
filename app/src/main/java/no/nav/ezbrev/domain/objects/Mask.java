@@ -59,10 +59,6 @@ public class Mask extends AbstractDomainObject {
 	@JoinColumn(name = "dokumentmal_id", nullable = false)
 	private Dokumentmal dokumentmal;
 
-	public Mask(Long maskId, long version) {
-		this.maskId = maskId;
-		setVersion(version);
-	}
 
 	public Integer getWidth() {
 		return getXSlutt() - getXStart();

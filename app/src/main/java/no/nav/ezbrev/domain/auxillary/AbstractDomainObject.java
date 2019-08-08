@@ -87,7 +87,7 @@ public abstract class AbstractDomainObject implements Serializable {
 				}
 			}
 		} catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException e) {
-			throw new ReflectiveOperationException(String.format("Error fetching Id for Entity", e.getMessage()));
+			throw new ReflectiveOperationException(String.format("Error fetching Id for Entity med feilmelding=%s", e.getMessage()));
 		}
 		throw new ReflectiveOperationException("Entity object missing Id annotated field");
 	}

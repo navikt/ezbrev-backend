@@ -66,7 +66,7 @@ public class EnvController {
 	public DokumenttypeInfoTo getDokumenttypeInfo(@PathVariable String dokumenttypeid,
 												  @PathVariable String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "getDokumenttypeInfo");
-		log.info(String.format("{} har mottat kall om å hente env for dokument med dokumenttypeid={}", MDC.get(MDCConstants.MDC_REQUEST_ID), dokumenttypeid));
+		log.info(String.format("%s har mottat kall om å hente env for dokument med dokumenttypeid=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), dokumenttypeid));
 		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid, env);
 
 	}
@@ -89,7 +89,7 @@ public class EnvController {
 		} catch (RestClientException e) {
 			log.warn(String.format("%s Reast Client Exception med feilmelding=%s",
 					MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
-			throw new EzbrevTechnicalException(String.format("{} feilet med feilmeldinng={}", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()), e);
+			throw new EzbrevTechnicalException(String.format("%s feilet med feilmeldinng=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()), e);
 		}
 	}
 
@@ -132,7 +132,7 @@ public class EnvController {
 
 		} catch (RestClientException e) {
 			log.warn(String.format("%s Rest client exception", MDC.get(MDCConstants.MDC_REQUEST_ID)), e);
-			throw new EzbrevTechnicalException(String.format("Rest client exception. Client-side HTTP error."), e.getMessage());
+			throw new EzbrevTechnicalException(String.format("Rest client exception. Client-side HTTP error. feilmelding=%s"), e.getMessage());
 		}
 
 	}

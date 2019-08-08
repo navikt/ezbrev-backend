@@ -1,11 +1,9 @@
 package no.nav.ezbrev.sql.support;
 
-import com.google.common.base.Charsets;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Lists;
-
 import no.nav.brevogarkiv.common.fasit.FasitClient;
 import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.sql.to.XmlResult;
@@ -67,10 +65,10 @@ public abstract class AbstractEnvIndependentSqlService {
 			try {
 				jps.get(getBigDecAsLong(row, "JOURNALPOST_ID"))
 						.dokument(XmlResult.Dokument.builder()
-								.dokumentInfoId(getBigDecAsLong(row,"DOKUMENT_INFO_ID"))
+								.dokumentInfoId(getBigDecAsLong(row, "DOKUMENT_INFO_ID"))
 								.time(getTimestampAndFormat(row, datoOpprettetColumn()))
 								.brevmal((String) row.get(brevmalColumn()))
-								.xml(getBlobAsString(row,xmlColumn()))
+								.xml(getBlobAsString(row, xmlColumn()))
 								.build());
 			} catch (ExecutionException e) {
 				throw new RuntimeException(e);

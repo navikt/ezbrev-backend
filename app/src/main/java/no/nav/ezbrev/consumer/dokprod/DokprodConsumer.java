@@ -133,7 +133,7 @@ public class DokprodConsumer {
 
 
 	private ProduserIkkeredigerbartDokumentResponse bestillIkkeRedigertbart(String env, Bestill bestill, boolean ferdigstillForsendelse)
-			throws Exception{
+			throws Exception {
 		ProduserIkkeredigerbartDokumentRequest request = new ProduserIkkeredigerbartDokumentRequest();
 		request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser()
 				.getDisplayName()), bestill.getBrevmal(), ferdigstillForsendelse));
@@ -168,7 +168,7 @@ public class DokprodConsumer {
 		}
 	}
 
-	private ProduserRedigerbartDokumentResponse bestillRedigertbart(String env, Bestill bestill) throws Exception, EzbrevTechnicalException {
+	private ProduserRedigerbartDokumentResponse bestillRedigertbart(String env, Bestill bestill) throws Exception {
 		ProduserRedigerbartDokumentRequest request = new ProduserRedigerbartDokumentRequest();
 		request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser()
 				.getDisplayName()), bestill.getBrevmal(), true));

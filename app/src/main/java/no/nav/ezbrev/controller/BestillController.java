@@ -183,7 +183,7 @@ public class BestillController {
 		List<byte[]> pngList = pngPages(env, brevdataId);
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		Set<Mask> masks = brevdata.map(brev -> maskRepository.findAllByDokumentmal(brev.getDokumentmal()))
-				.orElseThrow(() -> new EzbrevFunctionalException(String.format("%s Fant ikke brevdata med brevdataId= ",MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId)));
+				.orElseThrow(() -> new EzbrevFunctionalException(String.format("%s Fant ikke brevdata med brevdataId=%s ",MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId)));
 
 		List<byte[]> finalList = new ArrayList<>();
 		for (int i = 0; i < pngList.size(); i++) {
@@ -227,7 +227,7 @@ public class BestillController {
 		Set<Mask> masks = brevdata.map(brev -> maskRepository.findAllByDokumentmal(brev.getDokumentmal())
 				.stream()
 				.filter(m -> Objects.equals(m.getSidenr(), page))
-				.collect(toSet())).orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId= ", brevdataId)));
+				.collect(toSet())).orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s ", brevdataId)));
 		byte[] fil = pngPages(env, brevdataId).get(page);
 		return maskPageService.maskPage(fil, masks, MaskColor.LYS_BLACK);
 	}

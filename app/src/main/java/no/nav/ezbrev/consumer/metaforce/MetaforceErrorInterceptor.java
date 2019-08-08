@@ -29,7 +29,7 @@ public class MetaforceErrorInterceptor extends AbstractPhaseInterceptor<Message>
 	}
 
 	@Override
-	public void handleMessage(Message message) throws Fault {
+	public void handleMessage(Message message) {
 
 		List content = message.getContent(List.class);
 		Object response = content.get(0);

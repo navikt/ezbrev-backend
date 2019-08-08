@@ -21,8 +21,6 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static no.nav.ezbrev.utils.TestEzBrevDataUtil.BREVDATA_ID;
-import static org.mockito.Matchers.any;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(SpringExtension.class)
@@ -53,7 +51,7 @@ public class GodkjennControllerTest {
 
 	@Test
 	@DisplayName("Get /brevdata/hentLastGodkjent/{brevdataId} ")
-	public void shouldReturn(){
+	public void shouldReturn() {
 		GodkjennResponse mockGodkjennResponse = GodkjennResponse.builder().message("").build();
 	}
 

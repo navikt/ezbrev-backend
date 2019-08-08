@@ -4,7 +4,6 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import no.nav.ezbrev.consumer.fasit.FasitConsumer;
-import no.nav.ezbrev.exception.EzbrevTechnicalException;
 
 import javax.inject.Inject;
 import java.util.concurrent.TimeUnit;
