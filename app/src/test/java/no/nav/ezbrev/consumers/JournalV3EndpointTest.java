@@ -19,7 +19,6 @@ import static org.hamcrest.Matchers.notNullValue;
 @ContextConfiguration(classes = JournalV2Config.class)
 public class JournalV3EndpointTest {
 
-
 	protected JournalV3 journalV3;
 
 	private HentDokumentRequest request = new HentDokumentRequest();

@@ -14,6 +14,7 @@ import oracle.jdbc.pool.OracleDataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
@@ -92,7 +93,7 @@ public abstract class AbstractEnvIndependentSqlService {
 	}
 
 	protected String getBlobAsString(Map<String, Object> row, String column) {
-		return new String(((byte[]) row.get(column)), Charsets.UTF_8);
+		return new String(((byte[]) row.get(column)), StandardCharsets.UTF_8);
 	}
 
 	protected Long getBigDecAsLong(Map<String, Object> row, String column) {

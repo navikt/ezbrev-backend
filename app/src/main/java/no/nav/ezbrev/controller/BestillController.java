@@ -71,7 +71,7 @@ public class BestillController {
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "hentBrukerIdent"}, percentiles = {0.5, 0.95})
 	public BestillResponse hentBrev(@PathVariable("env") String env,
 									@PathVariable("journalpostId") String journalpostId,
-									@PathVariable("dokumentId") String dokumentId) throws Exception {
+									@PathVariable("dokumentId") String dokumentId) throws EzbrevFunctionalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "hentBrev");
 		log.info(String.format("%s har mottat kall til å hente brev for dokument med journalpostId=%s, dokumentId=%s og env=%s",
 				MDC.get(MDCConstants.CONSUMER_ID), journalpostId, dokumentId, env));
@@ -131,7 +131,7 @@ public class BestillController {
 	public @ResponseBody
 	JournalPostDokumentInfo bestillUtenDokument(@PathVariable("env") String env,
 												@PathVariable("brevdataId") Long brevdataId,
-												@RequestBody Bestill bestill) throws Exception, EzbrevFunctionalException{
+												@RequestBody Bestill bestill) throws Exception{
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "bestillUtenDokument");
 		log.info(String.format("%s har mottat kall til å bestille brevdata uten dokument med brevdataId=%s", MDC
@@ -178,10 +178,12 @@ public class BestillController {
 	})
 	@GetMapping(value = "/bestill/pngpages/{env}/{brevdataId}")
 	public List<byte[]> pngMaskedPages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId) throws Exception {
+
+		MDC.put(MDCConstants.MDC_REQUEST_ID,"pngMaskedPages");
 		List<byte[]> pngList = pngPages(env, brevdataId);
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		Set<Mask> masks = brevdata.map(brev -> maskRepository.findAllByDokumentmal(brev.getDokumentmal()))
-				.orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId= ", brevdataId)));
+				.orElseThrow(() -> new EzbrevFunctionalException(String.format("%s Fant ikke brevdata med brevdataId= ",MDC.get(MDCConstants.MDC_REQUEST_ID),brevdataId)));
 
 		List<byte[]> finalList = new ArrayList<>();
 		for (int i = 0; i < pngList.size(); i++) {
@@ -204,7 +206,7 @@ public class BestillController {
 				.xml(brev.getXmlInnhold())
 				.brevmal(brev.getDokumentmal().getDokumenttypeId().replaceAll("\\D+", ""))
 				.rediger(false)
-				.build()).orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId= ", brevdataId)));
+				.build()).orElseThrow(() -> new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s ", brevdataId)));
 
 		return pdfDokumentService.konverterPdfToImage(bestill(env, bestill).getDocument());
 	}
@@ -220,7 +222,7 @@ public class BestillController {
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "maskedPage"}, percentiles = {0.5, 0.95})
 	public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId,
 							 @PathVariable("page") Integer page,
-							 @PathVariable("env") String env) throws Exception, EzbrevTechnicalException {
+							 @PathVariable("env") String env) throws Exception {
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		Set<Mask> masks = brevdata.map(brev -> maskRepository.findAllByDokumentmal(brev.getDokumentmal())
 				.stream()

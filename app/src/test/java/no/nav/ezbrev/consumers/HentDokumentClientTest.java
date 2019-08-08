@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 public class HentDokumentClientTest {
 
-	private String ENDPOINT_URL ="https://localhost/services/journal/v3";
+	private String ENDPOINT_URL = "https://localhost/services/journal/v3";
 
 	@Mock
 	private HentDokumentConsumer hentDokumentConsumer;
@@ -51,13 +51,12 @@ public class HentDokumentClientTest {
 	private NavAppCertAlias navAppCertAlias;
 
 
-
 	@BeforeEach
-	public void setUp(){
+	public void setUp() {
 		//when(webServiceContextMock.getUserPrincipal()).thenReturn(principalMock);
-		serviceuserAlias = new ServiceuserAlias("user","password");
+		serviceuserAlias = new ServiceuserAlias("user", "password");
 
-		navAppCertAlias= NavAppCertAlias.builder()
+		navAppCertAlias = NavAppCertAlias.builder()
 				.keystore("keystore")
 				.keystorealias("keystorealias")
 				.password("passwor")
@@ -68,34 +67,32 @@ public class HentDokumentClientTest {
 	@Test
 	@DisplayName("Hent Redigerbarg dokument")
 	@Disabled
-	public void shouldHentREdigerbartDokument() throws  Exception{
-
-
+	public void shouldHentREdigerbartDokument() throws Exception {
 		when(mockJaxWsProxyFactoryBean.create()).thenReturn(any(JournalV3.class));
 		HentDokumentResponse hentDokumentResponse = new HentDokumentResponse();
 		HentDokumentRequest hentDokumentRequest = new HentDokumentRequest();
 		when(mockJournalV3.hentDokument(hentDokumentRequest)).thenReturn(hentDokumentResponse);
 		serviceuserAlias.postConstruct();
 		navAppCertAlias.postConstruct();
-		journalPostDokumentInfo=JournalPostDokumentInfo.builder()
+		journalPostDokumentInfo = JournalPostDokumentInfo.builder()
 				.journalpostId(JOURNALPOST_ID)
 				.dokumentId(DOKUMENT_INFO_ID)
 				.metawriteUrl("http://metaforce.no")
 				.build();
 
 		when(hentDokumentConsumer.getDokument(journalPostDokumentInfo.getJournalpostId(),
-				journalPostDokumentInfo.getDokumentId(),GODKJENT_MILJOE))
+				journalPostDokumentInfo.getDokumentId(), GODKJENT_MILJOE))
 				.thenReturn(createBestillResponse());
 
-		BestillResponse response = hentDokumentClient.hentRedigerbartDokument(journalPostDokumentInfo,GODKJENT_MILJOE);
+		BestillResponse response = hentDokumentClient.hentRedigerbartDokument(journalPostDokumentInfo, GODKJENT_MILJOE);
 
-		assertThat(response.getDokumentInfoId(),is(DOKUMENT_INFO_ID));
-		assertThat(response.getJournalpostId(),is(JOURNALPOST_ID));
+		assertThat(response.getDokumentInfoId(), is(DOKUMENT_INFO_ID));
+		assertThat(response.getJournalpostId(), is(JOURNALPOST_ID));
 
 
 	}
 
-	private BestillResponse createBestillResponse(){
+	private BestillResponse createBestillResponse() {
 
 		return BestillResponse.builder()
 				.dokumentInfoId(DOKUMENT_INFO_ID)

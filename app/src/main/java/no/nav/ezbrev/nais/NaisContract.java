@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 @Slf4j
 @RestController
+@RequestMapping
 public final class NaisContract {
 
     private static final String APPLICATION_ALIVE = "Application is alive!";
@@ -37,7 +38,7 @@ public final class NaisContract {
     }
 
     @ResponseBody
-    @RequestMapping(value = "/isReady", produces = MediaType.TEXT_HTML_VALUE)
+    @GetMapping(value = "/isReady", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> isReady() {
         return new ResponseEntity<>(APPLICATION_READY, HttpStatus.OK);
     }

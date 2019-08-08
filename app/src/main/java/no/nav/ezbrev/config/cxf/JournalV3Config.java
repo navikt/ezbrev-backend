@@ -3,12 +3,9 @@ package no.nav.ezbrev.config.cxf;
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.config.sts.STSConfig;
-import no.nav.modig.security.ws.SystemSAMLOutInterceptor;
 import no.nav.tjeneste.virksomhet.journal.v3.JournalV3;
 import org.apache.cxf.endpoint.Client;
 import org.apache.cxf.frontend.ClientProxy;
-import org.apache.cxf.interceptor.LoggingInInterceptor;
-import org.apache.cxf.interceptor.LoggingOutInterceptor;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
 import org.apache.cxf.transport.http.HTTPConduit;
 import org.apache.cxf.transports.http.configuration.HTTPClientPolicy;
@@ -42,21 +39,9 @@ public class JournalV3Config {
 		clientFactory.setAddress(endpointUrl);
 		clientFactory.setFeatures(Collections.singletonList(new WSAddressingFeature()));
 
-		LoggingInInterceptor in = new LoggingInInterceptor();
-		in.setPrettyLogging(true);
-		clientFactory.getInInterceptors().add(in);
-
-		LoggingOutInterceptor out = new LoggingOutInterceptor();
-		out.setPrettyLogging(true);
-		clientFactory.getOutInterceptors().add(out);
-		clientFactory.getOutInterceptors().add((new SystemSAMLOutInterceptor()));
-
 		JournalV3 journalV3 = (JournalV3) clientFactory.create();
-
-
 		Client client = ClientProxy.getClient(journalV3);
 		setClientTimeout(client);
-
 		return journalV3;
 	}
 

@@ -15,7 +15,6 @@ import java.util.Map;
 
 import static no.nav.tjeneste.domene.brevogarkiv.dokumentproduksjoninfo.v1.DokumentproduksjonInfoV1_Service.SERVICE;
 
-//SERVICE;
 
 /**
  * @author Joakim Bjørnstad, Jbit AS

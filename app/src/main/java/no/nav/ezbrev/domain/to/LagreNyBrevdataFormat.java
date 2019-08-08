@@ -8,10 +8,10 @@ import lombok.Setter;
 @Setter
 @Builder
 public class LagreNyBrevdataFormat {
-    public String brevpakkenavn;
-    public String dokumentmal;
-    public String tittel;
-    public boolean redigerbar;
-    public String beskrivelse;
-    public String Xml;
+	public String brevpakkenavn;
+	public String dokumentmal;
+	public String tittel;
+	public boolean redigerbar;
+	public String beskrivelse;
+	public String Xml;
 }

@@ -11,7 +11,6 @@ import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.service.fasit.DokkatVersion;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
@@ -21,7 +20,6 @@ import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import static no.nav.ezbrev.config.cache.CacheConstants.TKAT020_CACHE;
 

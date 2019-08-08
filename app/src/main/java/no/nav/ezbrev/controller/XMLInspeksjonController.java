@@ -15,8 +15,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.inject.Inject;
-
 /**
  * @author Andreas Skomedal, Visma Consulting.
  * @author Janita Marielle Johansen, Visma Consulting.
@@ -27,8 +25,11 @@ import javax.inject.Inject;
 @Slf4j
 @CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class XMLInspeksjonController {
-	@Inject
-	private BestillingXmlDelegatorService bestillingXmlDelegatorService;
+	private final BestillingXmlDelegatorService bestillingXmlDelegatorService;
+
+	public XMLInspeksjonController(BestillingXmlDelegatorService bestillingXmlDelegatorService) {
+		this.bestillingXmlDelegatorService = bestillingXmlDelegatorService;
+	}
 
 	@GetMapping(value = "/{env}/{brevsystem}/jpid/{journalpostId}")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "xmlForJpid"}, percentiles = {0.5, 0.95})

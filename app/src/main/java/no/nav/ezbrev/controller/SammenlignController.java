@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
-import java.io.IOException;
 import java.util.Optional;
 
 @Slf4j
@@ -60,7 +59,7 @@ public class SammenlignController {
 	})
 	@PostMapping(value = "/sammenlign")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "sammenlign"}, percentiles = {0.5, 0.95})
-	public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign) throws Exception, EzbrevTechnicalException {
+	public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign) throws Exception{
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "sammenlign");
 		String env = sammenlign.getEnv();
 		EzbrevAssert.hasText(env, "Miljø ikke spesifisert.");
@@ -93,7 +92,7 @@ public class SammenlignController {
 	})
 	@PostMapping(value = "/sammenlignprosent/{env}")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "sammenlignPercentage"}, percentiles = {0.5, 0.95})
-	public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody Sammenlign sammenlign) throws  Exception {
+	public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody Sammenlign sammenlign) throws Exception {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "sammenlignPercentage");
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
 		BestillResponse response;

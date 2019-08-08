@@ -2,14 +2,9 @@ package no.nav.ezbrev.pdf.service;
 
 import com.google.common.io.Files;
 import de.redsix.pdfcompare.CompareResult;
-import de.redsix.pdfcompare.PageArea;
 import de.redsix.pdfcompare.PdfComparator;
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.domain.objects.Mask;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
-import no.nav.ezbrev.repository.BrevdataRepository;
-import no.nav.ezbrev.repository.DokumentmalRepository;
-import no.nav.ezbrev.repository.MaskRepository;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
@@ -23,8 +18,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 
 /**
@@ -37,19 +30,6 @@ import java.util.stream.Collectors;
 public class PdfDokumentProdusertService {
 
 
-	private final MaskRepository maskRepository;
-	private final DokumentmalRepository dokumentmalRepository;
-	private final BrevdataRepository brevdataRepository;
-	private final MaskPageService maskPageService;
-
-	public PdfDokumentProdusertService(MaskRepository maskRepository, DokumentmalRepository dokumentmalRepository,
-									   BrevdataRepository brevdataRepository, MaskPageService maskPageService) {
-		this.maskRepository = maskRepository;
-		this.dokumentmalRepository = dokumentmalRepository;
-		this.brevdataRepository = brevdataRepository;
-		this.maskPageService = maskPageService;
-	}
-
 	public ComparePdfResult comparePdf(byte[] expectedPdfDokument, byte[] actualPdfDokument) throws Exception {
 
 
@@ -57,11 +37,9 @@ public class PdfDokumentProdusertService {
 			File actulaPdfFile = File.createTempFile("actual", ".pdf", null);
 			FileOutputStream fileOutputStreamActual = new FileOutputStream(actulaPdfFile);
 			fileOutputStreamActual.write(actualPdfDokument);
-
 			File expectedPdfFile = File.createTempFile("expected", ".pdf", null);
 			FileOutputStream fileOutputStreamExpected = new FileOutputStream(expectedPdfFile);
 			fileOutputStreamExpected.write(expectedPdfDokument);
-
 			PdfComparator comparator = new PdfComparator(expectedPdfFile.getPath(), actulaPdfFile.getPath())
 					.withIgnore("ingnore.conf");
 			CompareResult compareResult = comparator.compare();
@@ -75,7 +53,10 @@ public class PdfDokumentProdusertService {
 						.pdfErrorCount(compareResult.getDifferences().size())
 						.build();
 			} finally {
+
 				new File("temp.pdf").delete();
+				fileOutputStreamActual.close();
+				fileOutputStreamExpected.close();
 			}
 
 		} catch (EzbrevFunctionalException e) {
@@ -96,7 +77,6 @@ public class PdfDokumentProdusertService {
 				listImages.add(byteArrayBrevOutPut.toByteArray());
 
 			}
-			pdfDokument.close();
 			return listImages;
 
 		} catch (IOException e) {
@@ -104,13 +84,5 @@ public class PdfDokumentProdusertService {
 		}
 	}
 
-	public List<PageArea> maskedPageArea(Long brevdataId) throws EzbrevFunctionalException {
-		Set<Mask> masks = brevdataRepository.findBrevdataByBrevdataId(brevdataId)
-				.map(brevdata -> maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
-				.orElseThrow(() -> new EzbrevFunctionalException(String.
-						format("Fant ikke brev med brevdataId=%s", brevdataId)));
-		return masks.stream().map(mask ->
-				new PageArea(mask.getSidenr() + 1, mask.getXStart() + 60, mask.getYStart() + 200, mask.getXSlutt() + 60, mask.getYSlutt() + 200))
-				.collect(Collectors.toList());
-	}
+
 }

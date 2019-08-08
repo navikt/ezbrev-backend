@@ -2,7 +2,6 @@ package no.nav.ezbrev.pdf.service;
 
 import com.google.common.collect.Lists;
 import no.nav.ezbrev.domain.objects.Mask;
-import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
@@ -10,7 +9,6 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 

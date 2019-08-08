@@ -14,7 +14,7 @@ import java.util.Collections;
 @Component
 public class JournalV2Config {
 
-	private String ENDPOINTURL = "https://wasapp-TEMPLATE_ENV.adeo.no/joark/Journal/v2";
+	private String ENDPOINT_URL = "https://wasapp-TEMPLATE_ENV.adeo.no/joark/Journal/v2";
 	private final ServiceuserAlias serviceuserAlias;
 
 	private final DokumentproduksjonInfoV1Timeouts timeouts;
@@ -31,7 +31,7 @@ public class JournalV2Config {
 
 	public JournalV2 getJournalV2(String env) {
 
-		String endpointUrl = ENDPOINTURL.replace("TEMPLATE_ENV", env);
+		String endpointUrl = ENDPOINT_URL.replace("TEMPLATE_ENV", env);
 
 		serviceuserAlias.postConstruct();
 		navAppCertAlias.postConstruct();

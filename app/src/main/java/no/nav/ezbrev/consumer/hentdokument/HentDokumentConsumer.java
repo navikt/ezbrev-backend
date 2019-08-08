@@ -4,9 +4,6 @@ import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.cxf.JournalV2Config;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
-import no.nav.ezbrev.repository.BrevdataRepository;
-import no.nav.ezbrev.repository.DokumentVariantRepository;
-import no.nav.ezbrev.repository.FilinfoRepository;
 import no.nav.tjeneste.virksomhet.journal.v2.binding.HentDokumentDokumentIkkeFunnet;
 import no.nav.tjeneste.virksomhet.journal.v2.binding.HentDokumentSikkerhetsbegrensning;
 import no.nav.tjeneste.virksomhet.journal.v2.binding.JournalV2;
@@ -21,27 +18,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class HentDokumentConsumer {
 
-	private static final String ENDPOINTURL = "https://wasapp-TEMPLATE_ENV.adeo.no/joark/Journal/v2";
-
-	private final BrevdataRepository brevdataRepository;
-	private final DokumentVariantRepository dokumentVariantRepository;
-	private final FilinfoRepository filinfoRepository;
 	private final JournalV2Config journalV2Config;
-
-	public HentDokumentConsumer(BrevdataRepository brevdataRepository, DokumentVariantRepository dokumentVariantRepository,
-								FilinfoRepository filinfoRepository, JournalV2Config journalV2Config) {
-		this.brevdataRepository = brevdataRepository;
-		this.dokumentVariantRepository = dokumentVariantRepository;
-		this.filinfoRepository = filinfoRepository;
+	public HentDokumentConsumer(JournalV2Config journalV2Config) {
 		this.journalV2Config = journalV2Config;
-
-
 	}
 
 	public BestillResponse getDokument(String journalpostId, String dokumentId, String env) throws EzbrevFunctionalException {
 
 		JournalV2 journalV2 = journalV2Config.getJournalV2(env);
-
 		HentDokumentRequest request = new HentDokumentRequest();
 		request.setJournalpostId(journalpostId);
 		request.setDokumentId(dokumentId);

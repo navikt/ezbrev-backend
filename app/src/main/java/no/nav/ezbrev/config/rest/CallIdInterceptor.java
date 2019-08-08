@@ -2,7 +2,6 @@ package no.nav.ezbrev.config.rest;
 
 
 import no.nav.ezbrev.config.mdc.MDCConstants;
-import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import org.slf4j.MDC;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.client.ClientHttpRequestExecution;

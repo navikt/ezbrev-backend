@@ -30,7 +30,6 @@ public class STSConfigUtil {
 		configureSTSClient(stsClient, stsUrl, username, password);
 
 		client.getRequestContext().put(SecurityConstants.STS_CLIENT, stsClient);
-		//Using CXF cache
 		client.getRequestContext().put(SecurityConstants.CACHE_ISSUED_TOKEN_IN_ENDPOINT, true);
 
 		setClientEndpointPolicy(client, resolvePolicyReference(client, STS_REQUEST_SAML_POLICY));

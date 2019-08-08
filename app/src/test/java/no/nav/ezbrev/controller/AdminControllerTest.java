@@ -11,9 +11,6 @@ import static org.mockito.Mockito.mock;
 
 public class AdminControllerTest {
 
-
-
-
 	private BrevdataRepository brevdataRepository;
 	private MaskRepository maskRepository;
 	private DokumentVariantRepository dokumentVariantRepository;

@@ -2,6 +2,7 @@ package no.nav.ezbrev.consumer.dokprod;
 
 import no.nav.ezbrev.config.sts.STSConfig;
 import no.nav.ezbrev.consumer.AbstractVersionedClient;
+import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.service.fasit.DokprodVersion;
 import no.nav.ezbrev.service.fasit.WebVersion;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.DokumentproduksjonV3;

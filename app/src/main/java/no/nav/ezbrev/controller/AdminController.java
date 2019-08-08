@@ -37,7 +37,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.transaction.Transactional;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -147,7 +146,7 @@ public class AdminController {
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "saveMaskForBrevData"}, percentiles = {0.5, 0.95})
 	public MaskReply saveMaskForBrevdata(@RequestBody @Validated Mask mask,
 										 @PathVariable("brevdataId") Long brevdataId,
-										 @PathVariable("env") String env) throws Exception, EzbrevTechnicalException {
+										 @PathVariable("env") String env) throws Exception{
 
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "saveMaskForBrevdata");
 		assertMaskBrevDataForAttributes(mask);

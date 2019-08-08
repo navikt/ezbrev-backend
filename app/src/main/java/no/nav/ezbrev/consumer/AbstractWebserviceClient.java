@@ -4,6 +4,7 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import no.nav.ezbrev.consumer.fasit.FasitConsumer;
+import no.nav.ezbrev.exception.EzbrevTechnicalException;
 
 import javax.inject.Inject;
 import java.util.concurrent.TimeUnit;
@@ -37,7 +38,7 @@ public abstract class AbstractWebserviceClient<T> {
 	 * @return the client for given environment
 	 * @throws Exception to avoid ugly code
 	 */
-	abstract protected T createClient(String env) throws Exception;
+	protected abstract T createClient(String env) throws Exception;
 
 	public T getClient(String env) {
 		return clients.getUnchecked(env);

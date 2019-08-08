@@ -1,7 +1,6 @@
 package no.nav.ezbrev.controller;
 
 
-import io.micrometer.core.instrument.MeterRegistry;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
@@ -51,15 +50,13 @@ public class XMLController {
 	private final DokumentmalRepository dokumentmalRepository;
 	private final BrevpakkeRepository brevpakkeRepository;
 	private final DokprodConsumer dokprodConsumer;
-	private final MeterRegistry meterRegistry;
 
 	public XMLController(BrevdataRepository brevdataRepository, DokumentmalRepository dokumentmalRepository,
-						 BrevpakkeRepository brevpakkeRepository, DokprodConsumer dokprodConsumer, MeterRegistry meterRegistry) {
+						 BrevpakkeRepository brevpakkeRepository, DokprodConsumer dokprodConsumer) {
 		this.brevdataRepository = brevdataRepository;
 		this.dokumentmalRepository = dokumentmalRepository;
 		this.brevpakkeRepository = brevpakkeRepository;
 		this.dokprodConsumer = dokprodConsumer;
-		this.meterRegistry = meterRegistry;
 
 
 	}
@@ -124,7 +121,7 @@ public class XMLController {
 		EzbrevAssert.notNull(brevpakker, String.format("%s , Fant ikke brevpakker med mal=%s og brevpakkeNavn=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), mal, brevpakkeNavn));
 		List<Dokumentmal> dokumentmaler = getDokumentmalsByBrevpakkelist(mal, brevpakker);
 		List<Brevdata> brevdatas = new ArrayList<>();
-		if (dokumentmaler.size() != 0) {
+		if (dokumentmaler.isEmpty()) {
 			dokumentmaler.stream().forEach(dokumentmal ->
 					brevdatas.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
 			brevdatas.stream().forEach(brevdata -> brevdata.setXmlInnhold(null));
@@ -138,18 +135,20 @@ public class XMLController {
 		}
 	}
 
-	private List<Dokumentmal> getDokumentmalsByBrevpakkelist(@PathVariable("dokumenttypeId") String dokumenttypeId, List<Brevpakke> brevpakker) {
+	private List<Dokumentmal> getDokumentmalsByBrevpakkelist(@PathVariable("dokumenttypeId") String dokumenttypeId,
+															 List<Brevpakke> brevpakker) {
 		List<Dokumentmal> dokumentmaler = new ArrayList<>();
 		try {
 			brevpakker.forEach(brevpakke -> {
-				Dokumentmal dokumentmal = dokumentmalRepository.findFirstDokumentmalByDokumenttypeIdAndBrevpakke(dokumenttypeId, brevpakke);
+				Dokumentmal dokumentmal = dokumentmalRepository
+						.findFirstDokumentmalByDokumenttypeIdAndBrevpakke(dokumenttypeId, brevpakke);
 				if (dokumentmal != null) {
 					dokumentmaler.add(dokumentmal);
 				}
 			});
 			return dokumentmaler;
 		} catch (RuntimeException e) {
-			throw new RuntimeException(String.format("Fant ikke brevpakke med dokument mal=%s og brevpakke=%s", dokumenttypeId));
+			throw new RuntimeException(String.format("Fant ikke brevpakke med dokument dokumenttypeId=%s", dokumenttypeId));
 
 		}
 	}
@@ -157,7 +156,7 @@ public class XMLController {
 	@PostMapping(value = "/postbrevdata")
 	@ResponseBody
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "postBrevdata"}, percentiles = {0.5, 0.95})
-	public Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws Exception, EzbrevTechnicalException {
+	public Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws Exception {
 		assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "postBrevdata");
 		try {
@@ -212,7 +211,7 @@ public class XMLController {
 	@ResponseBody
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "updateBrevdata"}, percentiles = {0.5, 0.95})
 	public Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat)
-			throws Exception, EzbrevTechnicalException {
+			throws Exception {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "updateBrevdata");
 		EzbrevAssert.notNull(updateBrevdataFormat.getBrevdataId(), "Kan ikke oppdatatere brevdata, må ha brevdataId");
 		EzbrevAssert.hasText(updateBrevdataFormat.getXml(), "Kan ikke oppdatatere brevdata, må ha Xml");

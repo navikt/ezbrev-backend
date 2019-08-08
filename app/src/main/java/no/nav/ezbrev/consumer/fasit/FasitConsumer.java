@@ -8,7 +8,6 @@ import no.nav.ezbrev.service.fasit.to.Credential;
 import no.nav.ezbrev.util.Environment;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
 
 /**
  * @author Andreas Skomedal, Visma Consulting.
@@ -18,11 +17,11 @@ import org.springframework.stereotype.Service;
 public class FasitConsumer {
 
 	public static final String SRV_USER_EZBREV = "srvezbrev";
-	private static final String IMPOSSIBLE ="impossible";
+	private static final String IMPOSSIBLE = "impossible";
 
 
 	public final FasitClient client;
-	private static final String DOKKAT="dokkat";
+	private static final String DOKKAT = "dokkat";
 
 	public FasitConsumer(FasitClient client) {
 		this.client = client;
@@ -70,8 +69,8 @@ public class FasitConsumer {
 				return getDokprod(env).getWebservice("DokumentkatalogInfo_v1");
 			case V2:
 				return getDokprod(env).getWebservice("DokumentkatalogInfo_v2");
-            case V4:
-                return getDokprod(env).getWebservice("DokumentkatalogInfo_v4");
+			case V4:
+				return getDokprod(env).getWebservice("DokumentkatalogInfo_v4");
 			default:
 				throw new IllegalStateException(IMPOSSIBLE);
 		}

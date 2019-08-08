@@ -49,18 +49,12 @@ public class GodkjennControllerTest {
 
 		when(mockedBrevdataRepository.findBrevdataByBrevdataId(BREVDATA_ID).get()).thenReturn(Brevdata.builder().build());
 
-
-
 	}
 
 	@Test
 	@DisplayName("Get /brevdata/hentLastGodkjent/{brevdataId} ")
 	public void shouldReturn(){
-
-
 		GodkjennResponse mockGodkjennResponse = GodkjennResponse.builder().message("").build();
-
-
 	}
 
 }

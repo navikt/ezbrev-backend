@@ -23,7 +23,9 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static java.util.stream.Collectors.toList;
@@ -89,7 +91,7 @@ public class SammenlignService {
 				.build();
 	}
 
-	public SammenlignReply sammenlignPercentage(byte[] dokument, Sammenlign request) throws Exception, EzbrevFunctionalException {
+	public SammenlignReply sammenlignPercentage(byte[] dokument, Sammenlign request) throws Exception{
 
 		byte[] brevdataReferanse = hentReferanseDokument(request.getBrevdataId());
 		ComparePdfResult diffResutl = pdfDokumentProdusertService.comparePdf(dokument, brevdataReferanse);
@@ -109,10 +111,12 @@ public class SammenlignService {
 
 
 	public GodkjentPdf getPdf(long brevdataId) throws EzbrevTechnicalException {
-		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId).get();
-		Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
-		List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
-
+		Optional<Brevdata> optionalBrevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+		List<FilInfo> filInfos = new ArrayList<>();
+		if(optionalBrevdata.isPresent()){
+			Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(optionalBrevdata.get());
+			filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
+		}
 		List<byte[]> pdf = filInfos.stream()
 				.filter(f -> f.getFiltypeKode() == FiltypeKode.PDF)
 				.map(FilInfo::getFil)

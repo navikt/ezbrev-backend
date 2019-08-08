@@ -30,66 +30,66 @@ import javax.validation.constraints.NotNull;
 @Table(name = "CENSOR_SECTION")
 public class Mask extends AbstractDomainObject {
 
-    private static final long serialVersionUID = ***gammelt_fnr***1164L;
+	private static final long serialVersionUID = ***gammelt_fnr***1164L;
 
-    private static final String CENSOR_SECTION_SEQ = "CENSOR_SECTION_SEQ";
+	private static final String CENSOR_SECTION_SEQ = "CENSOR_SECTION_SEQ";
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = CENSOR_SECTION_SEQ)
-    @SequenceGenerator(name = CENSOR_SECTION_SEQ, sequenceName = CENSOR_SECTION_SEQ, allocationSize = 1)
-    @Column(name = "censor_section_id")
-    private Long maskId;
-    @NotNull
-    @Column(name = "x_start", nullable = false)
-    private Integer xStart;
-    @NotNull
-    @Column(name = "x_slutt", nullable = false)
-    private Integer xSlutt;
-    @NotNull
-    @Column(name = "y_start", nullable = false)
-    private Integer yStart;
-    @NotNull
-    @Column(name = "y_slutt", nullable = false)
-    private Integer ySlutt;
-    @NotNull
-    @Column(name = "sidenr", nullable = false)
-    private Integer sidenr;
-    @JsonIgnore
-    @ManyToOne
-    @JoinColumn(name = "dokumentmal_id", nullable = false)
-    private Dokumentmal dokumentmal;
+	@Id
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = CENSOR_SECTION_SEQ)
+	@SequenceGenerator(name = CENSOR_SECTION_SEQ, sequenceName = CENSOR_SECTION_SEQ, allocationSize = 1)
+	@Column(name = "censor_section_id")
+	private Long maskId;
+	@NotNull
+	@Column(name = "x_start", nullable = false)
+	private Integer xStart;
+	@NotNull
+	@Column(name = "x_slutt", nullable = false)
+	private Integer xSlutt;
+	@NotNull
+	@Column(name = "y_start", nullable = false)
+	private Integer yStart;
+	@NotNull
+	@Column(name = "y_slutt", nullable = false)
+	private Integer ySlutt;
+	@NotNull
+	@Column(name = "sidenr", nullable = false)
+	private Integer sidenr;
+	@JsonIgnore
+	@ManyToOne
+	@JoinColumn(name = "dokumentmal_id", nullable = false)
+	private Dokumentmal dokumentmal;
 
-    public Mask(Long maskId, long version) {
-        this.maskId = maskId;
-        setVersion(version);
-    }
+	public Mask(Long maskId, long version) {
+		this.maskId = maskId;
+		setVersion(version);
+	}
 
-    public Integer getWidth() {
-        return getXSlutt() - getXStart();
-    }
+	public Integer getWidth() {
+		return getXSlutt() - getXStart();
+	}
 
-    public Integer getHeight() {
-        return getYSlutt() - getYStart();
-    }
+	public Integer getHeight() {
+		return getYSlutt() - getYStart();
+	}
 
-    @JsonProperty("dokumentmal")
-    public Long getDokumentmalId() {
-        return dokumentmal.getDokumentmalId();
-    }
+	@JsonProperty("dokumentmal")
+	public Long getDokumentmalId() {
+		return dokumentmal.getDokumentmalId();
+	}
 
-    /**
-     * Ensures Slutt coordinates contains the highest values
-     */
-    public void arrange() {
-        if (xSlutt < xStart) {
-            int t = xSlutt;
-            xSlutt = xStart;
-            xStart = t;
-        }
-        if (ySlutt < yStart) {
-            int t = ySlutt;
-            ySlutt = yStart;
-            yStart = t;
-        }
-    }
+	/**
+	 * Ensures Slutt coordinates contains the highest values
+	 */
+	public void arrange() {
+		if (xSlutt < xStart) {
+			int t = xSlutt;
+			xSlutt = xStart;
+			xStart = t;
+		}
+		if (ySlutt < yStart) {
+			int t = ySlutt;
+			ySlutt = yStart;
+			yStart = t;
+		}
+	}
 }
