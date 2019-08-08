@@ -72,6 +72,7 @@ public class RepositoryConfig {
 		flyway.setBaselineOnMigrate(true);
 		flyway.setTable("schema_version");
 		flyway.setOutOfOrder(true);
+		flyway.setValidateOnMigrate(false);
 		flyway.setDataSource(dataSource);
 		return flyway;
 	}
