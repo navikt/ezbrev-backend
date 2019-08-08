@@ -1,6 +1,5 @@
 package no.nav.ezbrev.config;
 
-import no.nav.ezbrev.service.GodkjennService;
 import no.nav.ezbrev.service.XMLTransformerService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,11 +10,11 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class ServiceConfig {
 
+
 	@Bean
 	public XMLTransformerService xmlTransformerService() {
+
 		return new XMLTransformerService();
 	}
 
-	@Bean
-	public GodkjennService godkjennService() {return new GodkjennService();}
 }

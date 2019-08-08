@@ -1,86 +1,81 @@
 package no.nav.ezbrev.service;
 
-import no.nav.ezbrev.domain.Constants;
+
+import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Dokumentvariant;
 import no.nav.ezbrev.domain.objects.FilInfo;
 import no.nav.ezbrev.domain.to.Godkjenn;
+import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.repository.BrevdataRepository;
-import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
 import org.slf4j.MDC;
-import org.springframework.util.Assert;
+import org.springframework.stereotype.Component;
 
-import javax.inject.Inject;
 import javax.transaction.Transactional;
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.Optional;
 
+
+@Component
 @Transactional
+@Slf4j
 public class GodkjennService {
 
-    @Inject
-    BrevpakkeRepository brevpakkeRepository;
+	private final BrevdataRepository brevdataRepository;
+	private final DokumentVariantRepository dokumentVariantRepository;
+	private final FilinfoRepository filinfoRepository;
 
-    @Inject
-    BrevdataRepository brevdataRepository;
+	public GodkjennService(BrevdataRepository brevdataRepository, DokumentVariantRepository dokumentVariantRepository,
+						   FilinfoRepository filinfoRepository) {
+		this.brevdataRepository = brevdataRepository;
+		this.dokumentVariantRepository = dokumentVariantRepository;
+		this.filinfoRepository = filinfoRepository;
+	}
 
-    @Inject
-    DokumentVariantRepository dokumentVariantRepository;
+	public void godkjennBrevdata(Godkjenn godkjenn) throws EzbrevFunctionalException {
 
-    @Inject
-    FilinfoRepository filinfoRepository;
+		Optional<Brevdata> optionalBrevdata = brevdataRepository.findBrevdataByBrevdataId(godkjenn.getBrevdataId());
+		Dokumentvariant dokumentvariant = optionalBrevdata.map(brevdata -> {
+			Dokumentvariant dokumentvariantOld = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
+			Dokumentvariant dokumentvariantNew = createDokumentvariant(godkjenn, brevdata, dokumentvariantOld);
+			dokumentVariantRepository.delete(dokumentvariantOld);
+			dokumentVariantRepository.save(dokumentvariantNew);
+			return dokumentvariantNew;
+		}).orElseThrow(() ->
+				new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s", optionalBrevdata.get().getBrevdataId())));
 
-    public void godkjennBrevdata(Godkjenn godkjenn) {
-        Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(godkjenn.getBrevdataId());
-        Assert.notNull(brevdata, "Kan ikke finne brevdata");
+		savePdf(godkjenn, dokumentvariant);
+	}
 
-        Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(brevdata);
-        dokumentvariant = createAndSaveDokumentvariant(godkjenn, brevdata, dokumentvariant);
 
-        filinfoRepository.deleteAllByDokumentvariant(dokumentvariant);
+	private Dokumentvariant createDokumentvariant(Godkjenn godkjenn, Brevdata brevdata, Dokumentvariant dokumentvariant) {
 
-        savePngs(godkjenn, dokumentvariant);
-        savePdf(godkjenn, dokumentvariant);
-    }
+		return Dokumentvariant.builder()
+				.dokumentvariantId(dokumentvariant.getDokumentvariantId())
+				.godkjentAv(MDC.get(MDCConstants.USER_ID))
+				.beskrivelse(godkjenn.getBeskrivelse())
+				.godkjentDato(LocalDateTime.now())
+				.godkjentMiljoe(godkjenn.getEnv())
+				.dokumentmal(brevdata.getDokumentmal())
+				.brevdata(brevdata)
+				.erRedigert(false)
+				.build();
 
-    private Dokumentvariant createAndSaveDokumentvariant(Godkjenn godkjenn, Brevdata brevdata, Dokumentvariant dokumentvariant) {
-        if (dokumentvariant == null) {
-            dokumentvariant = new Dokumentvariant();
-            dokumentvariant.setDokumentmal(brevdata.getDokumentmal());
-            dokumentvariant.setBrevdata(brevdata);
-        }
-        dokumentvariant.setGodkjentAv(MDC.get(Constants.USER_ID));
-        dokumentvariant.setBeskrivelse(godkjenn.getBeskrivelse());
-        dokumentvariant.setGodkjentDato(LocalDateTime.now());
-        dokumentvariant.setGodkjentMiljoe(godkjenn.getEnv());
-        dokumentvariant.setGodkjentMalversjon(" ");
-        dokumentvariant.setErRedigert(false);
-        dokumentVariantRepository.save(dokumentvariant);
-        return dokumentvariant;
-    }
+	}
 
-    private void savePngs(Godkjenn godkjenn, Dokumentvariant dokumentvariant){
-        List<byte[]> pages = godkjenn.getPngPages();
-        for (int i = 0; i < pages.size(); i++) {
-            byte[] bytes = pages.get(i);
-            filinfoRepository.save(FilInfo.builder()
-                    .dokumentvariant(dokumentvariant)
-                    .fil(bytes)
-                    .filtypeKode(FiltypeKode.PNG)
-                    .filnavn("page_" + String.valueOf(i + 1))
-                    .build());
-        }
-    }
 
-    private void savePdf(Godkjenn godkjenn, Dokumentvariant dokumentvariant) {
-        filinfoRepository.save(FilInfo.builder()
-                .dokumentvariant(dokumentvariant)
-                .fil(godkjenn.getPdf())
-                .filtypeKode(FiltypeKode.PDF)
-                .filnavn("page_" + String.valueOf("pdf"))
-                .build());
-    }
+	private void savePdf(Godkjenn godkjenn, Dokumentvariant dokumentvariant) {
+		filinfoRepository.save(FilInfo.builder()
+				.dokumentvariant(dokumentvariant)
+				.fil(godkjenn.getPdf())
+				.filtypeKode(FiltypeKode.PDF)
+				.filnavn("page_pdf")
+				.build());
+	}
+
+
 }

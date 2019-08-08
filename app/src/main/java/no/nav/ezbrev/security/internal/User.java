@@ -1,6 +1,8 @@
 package no.nav.ezbrev.security.internal;
 
 import com.google.common.collect.Lists;
+import lombok.Getter;
+import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -19,6 +21,8 @@ import static java.util.stream.Collectors.toSet;
  *
  * @author Andreas Skomedal, Visma Consulting.
  */
+@Setter
+@Getter
 public class User {
 
 	private String displayName;
@@ -31,17 +35,6 @@ public class User {
 		this.roles = roles.stream().map(GrantedAuthority::getAuthority).collect(toSet());
 	}
 
-	public String getDisplayName() {
-		return displayName;
-	}
-
-	public String getUsername() {
-		return username;
-	}
-
-	public Set<String> getRoles() {
-		return roles;
-	}
 
 	public static User getUser() {
 		return new User(displayName(), username(), roles());

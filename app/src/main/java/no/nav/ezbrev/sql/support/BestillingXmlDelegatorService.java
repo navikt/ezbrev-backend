@@ -5,18 +5,20 @@ import no.nav.ezbrev.domain.kode.Brevsystem;
 import no.nav.ezbrev.sql.BestillingXmlService;
 import org.springframework.stereotype.Service;
 
-import javax.inject.Inject;
-
 /**
  * @author Andreas Skomedal, Visma Consulting.
  */
 @Service
 public class BestillingXmlDelegatorService {
 
-	@Inject
-	private JoarkSqlService joarkSqlService;
-	@Inject
-	private DokprodSqlService dokprodSqlService;
+	private final JoarkSqlService joarkSqlService;
+	private final DokprodSqlService dokprodSqlService;
+
+	public BestillingXmlDelegatorService(JoarkSqlService joarkSqlService,
+										 DokprodSqlService dokprodSqlService) {
+		this.joarkSqlService = joarkSqlService;
+		this.dokprodSqlService = dokprodSqlService;
+	}
 
 	/**
 	 * Get for system

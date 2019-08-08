@@ -20,9 +20,6 @@ public class TimeoutFeature extends AbstractFeature {
 	private int receiveTimeout = DEFAULT_RECEIVE_TIMEOUT;
 	private int connectionTimeout = DEFAULT_CONNECTION_TIMEOUT;
 
-	public TimeoutFeature() {
-		//Used for test
-	}
 
 	public TimeoutFeature(int receiveTimeout, int connectionTimeout) {
 		this.receiveTimeout = receiveTimeout;

@@ -2,37 +2,50 @@ package no.nav.ezbrev.config.cxf;
 
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
-import no.nav.ezbrev.consumer.FasitConsumer;
-import no.nav.modig.security.ws.SystemSAMLOutInterceptor;
+import no.nav.ezbrev.config.sts.STSConfig;
 import no.nav.tjeneste.virksomhet.journal.v2.binding.JournalV2;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
 import org.apache.cxf.ws.addressing.WSAddressingFeature;
-import org.apache.cxf.ws.security.wss4j.WSS4JOutInterceptor;
-import org.apache.wss4j.dom.WSConstants;
-import org.apache.wss4j.dom.handler.WSHandlerConstants;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Component;
 
-import javax.inject.Inject;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
 
+@Component
 public class JournalV2Config {
 
-    @Inject
-    private ServiceuserAlias serviceuserAlias;
+	private String ENDPOINT_URL = "https://wasapp-TEMPLATE_ENV.adeo.no/joark/Journal/v2";
+	private final ServiceuserAlias serviceuserAlias;
 
-    @Inject
-    private DokumentproduksjonInfoV1Timeouts timeouts;
+	private final DokumentproduksjonInfoV1Timeouts timeouts;
 
-    @Inject
-    private NavAppCertAlias navAppCertAlias;
+	private final NavAppCertAlias navAppCertAlias;
+	private final STSConfig stsConfig;
 
-    @Inject
-    private FasitConsumer fasitConsumer;
+	public JournalV2Config(ServiceuserAlias serviceuserAlias, DokumentproduksjonInfoV1Timeouts timeouts, NavAppCertAlias navAppCertAlias, STSConfig stsConfig) {
+		this.serviceuserAlias = serviceuserAlias;
+		this.timeouts = timeouts;
+		this.navAppCertAlias = navAppCertAlias;
+		this.stsConfig = stsConfig;
+	}
+
+	public JournalV2 getJournalV2(String env) {
+
+		String endpointUrl = ENDPOINT_URL.replace("TEMPLATE_ENV", env);
+
+		serviceuserAlias.postConstruct();
+		navAppCertAlias.postConstruct();
+		JaxWsProxyFactoryBean clientFactory = new JaxWsProxyFactoryBean();
+
+		clientFactory.setServiceClass(JournalV2.class);
+		clientFactory.setAddress(endpointUrl);
+		clientFactory.setFeatures(Collections.singletonList(new WSAddressingFeature()));
+		clientFactory.setOutInterceptors(Arrays.asList(
+				new CxfTimeoutOutInterceptor(timeouts.getDefaultReceiveTimeoutms(), timeouts.getOperationsTimeouts())));
+		JournalV2 journalV2 = (JournalV2) (clientFactory.create());
+		stsConfig.configureSTS(journalV2);
+		return journalV2;
 
 
+	}
 }

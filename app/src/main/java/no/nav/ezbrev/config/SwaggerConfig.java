@@ -29,9 +29,6 @@ public class SwaggerConfig {
     @Value("${APP_VERSION}")
     private String version;
 
-    public static final String samlTokenInfo = "<p>Ved input som krever oppslag i personopplysninger så krever denne tjenesten SAML assertion token som authorization header. Tokenet blir da brukt ved kall mot PersonV3, og hvis brukeren ikke har tilgang vil kallet mot PersonV3 returnere sikkerhetsfeil. " +
-            "SAML assertion tokenet er del av SAML authentication headeret som starter og slutter med \"saml2:Assertion\". Dette tokenet må konverteres til BASE64 og legges som header i formatet: Key=Authorization, Value=SAML \"SAML assertion token konvertert til BASE64\"</p>";
-
     @Bean
     public Docket api() {
         return new Docket(DocumentationType.SWAGGER_2)
@@ -82,6 +79,6 @@ public class SwaggerConfig {
                 version,
                 "",
                 new Contact("Team Dokument", "", ""),
-                "", "", Collections.EMPTY_LIST);
+                "", "", Collections.emptyList());
     }
 }

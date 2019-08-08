@@ -1,20 +1,18 @@
 package no.nav.ezbrev.sql.support;
 
-import com.google.common.base.Charsets;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Lists;
-
 import no.nav.brevogarkiv.common.fasit.FasitClient;
-import no.nav.ezbrev.consumer.FasitConsumer;
+import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.sql.to.XmlResult;
 import no.nav.ezbrev.util.ToUtils;
 import oracle.jdbc.pool.OracleDataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import javax.inject.Inject;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
@@ -30,8 +28,12 @@ import static java.util.Collections.sort;
  */
 public abstract class AbstractEnvIndependentSqlService {
 
-	@Inject
-	private FasitConsumer fasitConsumer;
+
+	private final FasitConsumer fasitConsumer;
+
+	public AbstractEnvIndependentSqlService(FasitConsumer fasitConsumer) {
+		this.fasitConsumer = fasitConsumer;
+	}
 
 	private LoadingCache<String, JdbcTemplate> templateCache = CacheBuilder.newBuilder()
 			.expireAfterWrite(60, TimeUnit.MINUTES)
@@ -48,7 +50,7 @@ public abstract class AbstractEnvIndependentSqlService {
 			});
 
 	protected XmlResult mapToXmlResult(List<Map<String, Object>> maps) {
-		if (maps.size() == 0) {
+		if (maps.isEmpty()) {
 			return new XmlResult();
 		}
 		String mottakerId = (String) maps.get(0).get(mottakerColumn());
@@ -56,17 +58,18 @@ public abstract class AbstractEnvIndependentSqlService {
 				.build(new CacheLoader<Long, XmlResult.Journalpost>() {
 					@Override
 					public XmlResult.Journalpost load(Long key) throws Exception {
-						return new XmlResult.Journalpost().journalpostId(key);
+						return XmlResult.Journalpost.builder().journalpostId(key).build();
 					}
 				});
 		maps.stream().forEach(row -> {
 			try {
 				jps.get(getBigDecAsLong(row, "JOURNALPOST_ID"))
-						.dokument(new XmlResult.Dokument()
+						.dokument(XmlResult.Dokument.builder()
 								.dokumentInfoId(getBigDecAsLong(row, "DOKUMENT_INFO_ID"))
 								.time(getTimestampAndFormat(row, datoOpprettetColumn()))
 								.brevmal((String) row.get(brevmalColumn()))
-								.xml(getBlobAsString(row, xmlColumn())));
+								.xml(getBlobAsString(row, xmlColumn()))
+								.build());
 			} catch (ExecutionException e) {
 				throw new RuntimeException(e);
 			}
@@ -75,7 +78,11 @@ public abstract class AbstractEnvIndependentSqlService {
 		List<XmlResult.Journalpost> journalposts = Lists.newArrayList(jps.asMap().values());
 		journalposts.forEach(journalpost -> sort(journalpost.getDokuments()));
 		sort(journalposts);
-		return new XmlResult().mottakerId(mottakerId).journalposts(journalposts);
+		return XmlResult.builder()
+				.mottakerId(mottakerId)
+				.journalposts(journalposts)
+				.build();
+
 	}
 
 	protected String getTimestampAndFormat(Map<String, Object> row, String column) {
@@ -84,7 +91,7 @@ public abstract class AbstractEnvIndependentSqlService {
 	}
 
 	protected String getBlobAsString(Map<String, Object> row, String column) {
-		return new String(((byte[]) row.get(column)), Charsets.UTF_8);
+		return new String(((byte[]) row.get(column)), StandardCharsets.UTF_8);
 	}
 
 	protected Long getBigDecAsLong(Map<String, Object> row, String column) {

@@ -1,13 +1,16 @@
 package no.nav.ezbrev.config.alias;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import org.hibernate.validator.constraints.NotEmpty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.PostConstruct;
+import javax.validation.constraints.NotEmpty;
 
 /**
  * @author Ugur Alpay Cenar, Visma Consulting.
@@ -15,7 +18,10 @@ import javax.annotation.PostConstruct;
 @Getter
 @Setter
 @ToString
+@Builder
 @ConfigurationProperties("serviceuser")
+@AllArgsConstructor
+@NoArgsConstructor
 @Validated
 public class ServiceuserAlias {
 

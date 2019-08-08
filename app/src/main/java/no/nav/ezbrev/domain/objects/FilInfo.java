@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import no.nav.ezbrev.domain.auxillary.AbstractDomainObject;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
+import org.hibernate.annotations.BatchSize;
 
 import javax.persistence.*;
 
@@ -34,6 +35,7 @@ public class FilInfo extends AbstractDomainObject {
 	private Long filInfoId;
 	@JsonIgnore
 	@ManyToOne
+	@BatchSize(size = 10)
 	@JoinColumn(name = "dokumentvariant_id", nullable = false)
 	private Dokumentvariant dokumentvariant;
 	@Enumerated(EnumType.STRING)

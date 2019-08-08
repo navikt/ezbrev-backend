@@ -2,52 +2,34 @@ package no.nav.ezbrev.sql.to;
 
 
 import com.google.common.collect.Lists;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.List;
 
 /**
  * @author Andreas Skomedal, Visma Consulting.
  */
+@Setter
+@Getter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class XmlResult {
 
 	private String mottakerId;
 	private List<Journalpost> journalposts;
+	private Dokument dokument;
 
-	public String getMottakerId() {
-		return mottakerId;
-	}
-
-	public void setMottakerId(String mottakerId) {
-		this.mottakerId = mottakerId;
-	}
-
-	public List<Journalpost> getJournalposts() {
-		return journalposts;
-	}
-
-	public void setJournalposts(List<Journalpost> journalposts) {
-		this.journalposts = journalposts;
-	}
-
+	@Getter
+	@Setter
+	@Builder
 	public static class Journalpost implements Comparable<Journalpost> {
 		private Long journalpostId;
 		private List<Dokument> dokuments = Lists.newArrayList();
-
-		public Long getJournalpostId() {
-			return journalpostId;
-		}
-
-		public void setJournalpostId(Long journalpostId) {
-			this.journalpostId = journalpostId;
-		}
-
-		public List<Dokument> getDokuments() {
-			return dokuments;
-		}
-
-		public void setDokuments(List<Dokument> dokuments) {
-			this.dokuments = dokuments;
-		}
 
 		public Journalpost journalpostId(Long journalpostId) {
 			this.journalpostId = journalpostId;
@@ -68,43 +50,15 @@ public class XmlResult {
 		}
 	}
 
+	@Getter
+	@Setter
+	@Builder
 	public static class Dokument implements Comparable<Dokument> {
 		private Long dokumentInfoId;
 		private String time;
 		private String brevmal;
 		private String xml;
 
-		public Long getDokumentInfoId() {
-			return dokumentInfoId;
-		}
-
-		public void setDokumentInfoId(Long dokumentInfoId) {
-			this.dokumentInfoId = dokumentInfoId;
-		}
-
-		public String getTime() {
-			return time;
-		}
-
-		public void setTime(String time) {
-			this.time = time;
-		}
-
-		public String getBrevmal() {
-			return brevmal;
-		}
-
-		public void setBrevmal(String brevmal) {
-			this.brevmal = brevmal;
-		}
-
-		public String getXml() {
-			return xml;
-		}
-
-		public void setXml(String xml) {
-			this.xml = xml;
-		}
 
 		public Dokument dokumentInfoId(Long dokumentInfoId) {
 			this.dokumentInfoId = dokumentInfoId;

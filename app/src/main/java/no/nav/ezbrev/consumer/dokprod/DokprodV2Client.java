@@ -28,7 +28,6 @@ public class DokprodV2Client extends AbstractVersionedClient<DokumentproduksjonV
 
 		Client client = ClientProxy.getClient(port);
 		client.getOutInterceptors().add(new SystemSAMLOutInterceptor());
-				//wsSAMLSecurityConfigurer.getWsSAMLSecurityInterceptors());
 		return port;
 	}
 

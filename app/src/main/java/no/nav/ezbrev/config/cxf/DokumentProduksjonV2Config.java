@@ -2,7 +2,6 @@ package no.nav.ezbrev.config.cxf;
 
 import no.nav.ezbrev.config.alias.DokprodV2Alias;
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
-import no.nav.modig.security.ws.SystemSAMLOutInterceptor;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v2.binding.DokumentproduksjonV2;
 import org.apache.cxf.ws.addressing.WSAddressingFeature;
 import org.springframework.context.annotation.Bean;
@@ -26,6 +25,7 @@ public class DokumentProduksjonV2Config extends AbstractCxfEndpointConfig {
 
 	public static final String WSDL_URL = "wsdl/no/nav/tjeneste/virksomhet/dokumentproduksjon/v2/Binding.wsdl";
 
+
 	@Bean
 	public DokumentproduksjonV2 dokumentproduksjonV2(DokprodV2Alias dokprodV2Alias, NavAppCertAlias navAppCertAlias) {
 
@@ -38,8 +38,9 @@ public class DokumentProduksjonV2Config extends AbstractCxfEndpointConfig {
 		setReceiveTimeout(dokprodV2Alias.getReadtimeoutms());
 		setConnectTimeout(dokprodV2Alias.getConnecttimeoutms());
 		addFeature(new WSAddressingFeature());
-		addOutInterceptor(new SystemSAMLOutInterceptor());
-		return createPort(DokumentproduksjonV2.class);
+		DokumentproduksjonV2 v2 = createPort(DokumentproduksjonV2.class);
+		configureSTSSamlToken(v2);
+		return v2;
 	}
 
 }

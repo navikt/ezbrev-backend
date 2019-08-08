@@ -1,8 +1,9 @@
 package no.nav.ezbrev.selftest;
 
-import no.nav.ezbrev.consumer.FasitConsumer;
-import no.nav.ezbrev.consumer.HentDokumentConsumer;
+import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.config.cxf.JournalV2Config;
 import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
+import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.consumer.metaforce.MetawriteClient;
 import no.nav.ezbrev.controller.EnvController;
 import no.nav.ezbrev.selftest.support.AbstractSelftest;
@@ -30,7 +31,8 @@ import java.net.UnknownHostException;
  */
 @RestController
 @RequestMapping("/internal")
-@CrossOrigin(origins = {"http://localhost:3000", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000", "http://10.33.44.222:3000"}, allowCredentials = "true")
+@Slf4j
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000", "http://10.33.44.222:3000"}, allowCredentials = "true")
 public class SelftestController {
 
 	// Application is up and running
@@ -48,10 +50,12 @@ public class SelftestController {
 	private DokprodSqlService dokprodSqlService;
 	private EnvController envController;
 	private FasitConsumer fasitConsumer;
-	private HentDokumentConsumer hentDokumentConsumer;
+	private JournalV2Config journalV2Config;
 
 
-	public SelftestController(EzbrevDsSelfTest ezbrevDsSelfTest, DokprodV3Client dokprodV3Client, MetawriteClient metawriteClient, JoarkSqlService joarkSqlService, DokprodSqlService dokprodSqlService, EnvController envController, FasitConsumer fasitConsumer, HentDokumentConsumer hentDokumentConsumer) {
+	public SelftestController(EzbrevDsSelfTest ezbrevDsSelfTest, DokprodV3Client dokprodV3Client, MetawriteClient metawriteClient,
+							  JoarkSqlService joarkSqlService, DokprodSqlService dokprodSqlService, EnvController envController,
+							  FasitConsumer fasitConsumer, JournalV2Config journalV2Config) {
 		this.ezbrevDsSelfTest = ezbrevDsSelfTest;
 		this.dokprodV3Client = dokprodV3Client;
 		this.metawriteClient = metawriteClient;
@@ -59,7 +63,7 @@ public class SelftestController {
 		this.dokprodSqlService = dokprodSqlService;
 		this.envController = envController;
 		this.fasitConsumer = fasitConsumer;
-		this.hentDokumentConsumer = hentDokumentConsumer;
+		this.journalV2Config = journalV2Config;
 	}
 
 	/**
@@ -70,6 +74,7 @@ public class SelftestController {
 	public SelftestResponse selftest(HttpServletResponse httpServletResponse) {
 		SelftestResponse response = performSelftest();
 		if (response.isError()) {
+			log.warn(String.format("Server feilet applicationNavn=%s feilmelding=%s. ", response.getApplication(), HttpServletResponse.SC_INTERNAL_SERVER_ERROR));
 			httpServletResponse.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
 		}
 		return response;
@@ -94,6 +99,7 @@ public class SelftestController {
 	@ResponseBody
 	@RequestMapping(value = "/isAlive", produces = MediaType.TEXT_PLAIN_VALUE)
 	public String isAlive() {
+
 		return APPLICATION_UP;
 	}
 
@@ -125,11 +131,11 @@ public class SelftestController {
 	private void addEnvSpecific(SelftestResponse response, final String env) {
 		response.addCheck(new AbstractSelftest("dokprod Dokumentproduksjon_v3", env) {
 			@Override
-			protected void doCheck(){
+			protected void doCheck() {
 				dokprodV3Client.getClient(env).ping();
 			}
 		}.check());
-		response.addCheck(new AbstractSelftest("dokkat V4", env){
+		response.addCheck(new AbstractSelftest("dokkat V4", env) {
 			@Override
 			protected void doCheck() throws Exception {
 				fasitConsumer.getDokkatRest(env, DokkatVersion.V4);
@@ -145,7 +151,7 @@ public class SelftestController {
 		}.check());
 		response.addCheck(new AbstractSelftest("metaforce IMetaWriteService", env) {
 			@Override
-			protected void doCheck(){
+			protected void doCheck() {
 
 				metawriteClient.getClient(env).mwGetInfoAndFonts("Arena");
 			}
@@ -153,13 +159,13 @@ public class SelftestController {
 		response.addCheck(new AbstractSelftest("Journal, joark", env) {
 			@Override
 			protected void doCheck() {
-				hentDokumentConsumer.getJournalV3(env);
-				//dokumentproduksjoninfoClient.getClient(env).ping();
+				journalV2Config.getJournalV2(env);
+
 			}
 		}.check());
 		response.addCheck(new AbstractSelftest("joark oracle database", env) {
 			@Override
-			protected void doCheck(){
+			protected void doCheck() {
 				joarkSqlService.ping(env);
 			}
 		}.check());
@@ -175,7 +181,7 @@ public class SelftestController {
 		try {
 			return InetAddress.getLocalHost().getCanonicalHostName();
 		} catch (UnknownHostException e) {
-			return "N/A";
+			return "Feilet til å hente server host address. N/A";
 		}
 	}
 }

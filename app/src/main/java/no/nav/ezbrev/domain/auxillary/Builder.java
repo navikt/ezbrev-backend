@@ -23,24 +23,7 @@ public abstract class Builder<T extends AbstractDomainObject> {
 
 	protected abstract T doBuild();
 
-	/**
-	 * Clone changestamp, should only be used in persistence context or test
-	 *
-	 * @param changeStamp orignal changestamp
-	 * @param clazz       the type of this builder
-	 * @return this builder
-	 */
-	@SuppressWarnings("unchecked")
-	public <V extends Builder<T>> V changeStamp(ChangeStamp changeStamp, Class<V> clazz) {
-		if (changeStamp != null) {
-			this.changeStamp = new ChangeStamp(changeStamp.getOpprettetAv(), changeStamp.getOpprettetDato(),
-					changeStamp.getEndretAv(), changeStamp.getEndretDato());
-		}
-		if (!(clazz.isAssignableFrom(this.getClass()))) {
-			throw new RuntimeException("incorrect class param");
-		}
-		return (V) this;
-	}
+
 
 	/**
 	 * Clone changestamp, should only be used in persistence context

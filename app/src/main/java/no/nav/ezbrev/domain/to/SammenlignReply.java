@@ -8,6 +8,7 @@ import java.util.List;
 @Data
 @Builder
 public class SammenlignReply {
+
 	private List<byte[]> sider;
     private List<String> unifiedDiff;
 	private String godkjentAv;

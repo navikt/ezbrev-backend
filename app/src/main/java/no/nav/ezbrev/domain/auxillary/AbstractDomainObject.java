@@ -69,11 +69,11 @@ public abstract class AbstractDomainObject implements Serializable {
 		this.version = version;
 	}
 
-	protected RestRef restRef(String childname) {
+	protected RestRef restRef(String childname) throws ReflectiveOperationException{
 		return new RestRef(String.format("/%s/%d/%s", uncapitalize(this.getClass().getSimpleName()), findEntityId(), childname));
 	}
 
-	public Long findEntityId() {
+	public Long findEntityId() throws ReflectiveOperationException{
 		try {
 			Class<? extends AbstractDomainObject> clazz = getClass();
 			if (idMethods.containsKey(clazz)) {
@@ -87,9 +87,9 @@ public abstract class AbstractDomainObject implements Serializable {
 				}
 			}
 		} catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException e) {
-			throw new RuntimeException("Error fetching Id for Entity", e);
+			throw new ReflectiveOperationException(String.format("Error fetching Id for Entity med feilmelding=%s", e.getMessage()));
 		}
-		throw new RuntimeException("Entity object missing Id annotated field");
+		throw new ReflectiveOperationException("Entity object missing Id annotated field");
 	}
 
 	public static String sortableVersjon(String versjon) {

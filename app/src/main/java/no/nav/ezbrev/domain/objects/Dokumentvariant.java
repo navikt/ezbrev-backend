@@ -2,31 +2,35 @@ package no.nav.ezbrev.domain.objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
-import com.google.common.collect.Lists;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import no.nav.ezbrev.domain.auxillary.AbstractDomainObject;
-import no.nav.ezbrev.domain.auxillary.RestRef;
-import no.nav.ezbrev.domain.kode.FiltypeKode;
 import org.hibernate.annotations.Type;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToOne;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.Table;
 import java.time.LocalDateTime;
-import java.util.List;
-
-import static java.util.stream.Collectors.toList;
 
 /**
  * @author Andreas Skomedal, Visma Consulting.
  */
-@Data
+@Setter
+@Getter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -70,11 +74,6 @@ public class Dokumentvariant extends AbstractDomainObject {
 	@Column(name = "godkjent_miljoe", nullable = false)
 	private String godkjentMiljoe;
 
-	//Unødvendig?
-	@Column(name = "godkjent_malversjon", nullable = false)
-	private String godkjentMalversjon;
-
-	//Undøvendig
 	@Column(name = "er_redigert", nullable = false)
 	private Boolean erRedigert = false;
 }

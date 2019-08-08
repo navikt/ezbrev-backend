@@ -1,6 +1,7 @@
 package no.nav.ezbrev.sql.support;
 
 
+import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.sql.BestillingXmlService;
 import no.nav.ezbrev.sql.to.XmlResult;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -29,6 +30,10 @@ public class DokprodSqlService extends AbstractEnvIndependentSqlService implemen
 			"LEFT JOIN DOKUMENTBESTILLING d ON bd.BREVDATA_ID = d.BREVDATA_ID " +
 			"LEFT JOIN FORSENDELSE f ON f.FORSENDELSE_ID = d.FORSENDELSE_ID " +
 			"LEFT JOIN FORSENDELSE_INFO fi ON fi.FORSENDELSE_INFO_ID = f.FORSENDELSE_INFO_ID ";
+
+	public DokprodSqlService(FasitConsumer fasitConsumer) {
+		super(fasitConsumer);
+	}
 
 	@Override
 	public XmlResult getXmlForJpId(Long jpid, String env) {

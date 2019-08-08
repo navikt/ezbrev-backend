@@ -1,126 +1,135 @@
 package no.nav.ezbrev.pdf.service;
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.consumer.HentDokumentConsumer;
-import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
+import no.nav.ezbrev.domain.kode.FiltypeKode;
 import no.nav.ezbrev.domain.objects.Brevdata;
-import no.nav.ezbrev.domain.to.Bestill;
-import no.nav.ezbrev.domain.to.BestillResponse;
+import no.nav.ezbrev.domain.objects.Dokumentvariant;
+import no.nav.ezbrev.domain.objects.FilInfo;
+import no.nav.ezbrev.domain.objects.Mask;
 import no.nav.ezbrev.domain.to.GodkjentPdf;
 import no.nav.ezbrev.domain.to.Sammenlign;
 import no.nav.ezbrev.domain.to.SammenlignReply;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
+import no.nav.ezbrev.pdf.textdiff.TextComparer;
 import no.nav.ezbrev.pdf.to.Diff;
 import no.nav.ezbrev.repository.BrevdataRepository;
+import no.nav.ezbrev.repository.DokumentVariantRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
 import no.nav.ezbrev.repository.MaskRepository;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
-import javax.inject.Inject;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import static java.util.stream.Collectors.toList;
+
 
 @Slf4j
 @Component
 public class SammenlignService {
 
-	@Inject
-	private PdfService pdfService;
 
-	@Inject
-	private HentDokumentConsumer hentDokumentConsumer;
+	private final BrevdataRepository brevdataRepository;
+	private final MaskRepository maskRepository;
+	private final PdfDokumentProdusertService pdfDokumentProdusertService;
+	private final TextComparer textComparer;
+	private final MaskPageService maskPageService;
+	private final DokumentVariantRepository dokumentVariantRepository;
+	private final FilinfoRepository filinfoRepository;
 
-	@Inject
-	private BrevdataRepository brevdataRepository;
-
-	@Inject
-	private MaskRepository maskRepository;
-
-	@Inject
-	private FilinfoRepository filinfoRepository;
-
-	@Inject
-	private DokprodConsumer dokprodConsumer;
-
-	public byte[] hentReferanseDokument(Long brevdataId) throws EzbrevTechnicalException, IOException, EzbrevFunctionalException {
-//		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-		return hentDokumentConsumer.getPdf(brevdataId).getPdf();
+	public SammenlignService(BrevdataRepository brevdataRepository, MaskRepository maskRepository,
+							 PdfDokumentProdusertService pdfDokumentProdusertService, TextComparer textComparer, MaskPageService maskPageService,
+							 DokumentVariantRepository dokumentVariantRepository, FilinfoRepository filinfoRepository) {
+		this.brevdataRepository = brevdataRepository;
+		this.maskRepository = maskRepository;
+		this.pdfDokumentProdusertService = pdfDokumentProdusertService;
+		this.textComparer = textComparer;
+		this.maskPageService = maskPageService;
+		this.dokumentVariantRepository = dokumentVariantRepository;
+		this.filinfoRepository = filinfoRepository;
 	}
 
-	public SammenlignReply sammenlign(byte[] dokument,
-									  Sammenlign request) throws EzbrevTechnicalException, IOException, EzbrevFunctionalException {
+	private byte[] hentReferanseDokument(Long brevdataId) throws EzbrevTechnicalException {
+		return getPdf(brevdataId).getPdf();
+	}
 
-		GodkjentPdf godkjentPdf = hentDokumentConsumer.getPdf(request.getBrevdataId());
-//
-		if(godkjentPdf == null){
-			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen", request.getJournalpostId(), request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId().toString()));
+
+	public SammenlignReply pdfComparator(byte[] dokument, Sammenlign request) throws Exception {
+		GodkjentPdf godkjentPdf = getPdf(request.getBrevdataId());
+		if (godkjentPdf == null) {
+			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen", request.getJournalpostId(),
+					request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId().toString()));
 		}
-//
-//        List<byte[]> godkjent = pdfService.pdfToPng(godkjentPdf.getPdf());
 
 		byte[] referanseDokument = hentReferanseDokument(request.getBrevdataId());
-		List<byte[]> referanse = pdfService.pdfToPng(referanseDokument);
-		List<byte[]> ny = pdfService.pdfToPng(dokument);
-
-		if (referanse == null) {
+		if (referanseDokument == null) {
 			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
 		}
+		Set<Mask> masks = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId())
+				.map(brevdata -> maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
+				.orElseThrow(() -> new EzbrevFunctionalException(String.
+						format("Fant ikke brev med brevdataId=%s", request.getBrevdataId())));
 
-		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
-
-		log.info(String.format("Number of pages: %s", referanse.size()));
-
-		Diff diff = pdfService.comparePngs(referanse, ny,
-				maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
-				.merge(pdfService.comparePdfText(referanseDokument, dokument));
+		ComparePdfResult pdfDiff = pdfDokumentProdusertService.comparePdf(referanseDokument, dokument);
+		List<byte[]> listProcessed = maskPageService.mask(pdfDiff.getPngDiffImages(), masks);
+		Diff textDiff = textComparer.diff(referanseDokument, dokument);
 
 		return SammenlignReply.builder()
-				.sider(diff.getPngDiffs())
-				.unifiedDiff(diff.getUnifiedDiff())
-				.errors(diff.getPngErrorCount())
-				.textErrorCount(diff.getTextErrorCount())
+				.sider(listProcessed)
+				.textErrorCount(textDiff.getTextErrorCount())
+				.errors(pdfDiff.getPdfErrorCount())
+				.unifiedDiff(textDiff.getUnifiedDiff())
 				.godkjentAv(godkjentPdf.getGodkjentAv())
 				.godkjentDato(godkjentPdf.getGodkjentDato())
 				.build();
 	}
 
-	public SammenlignReply sammenlignPercentage(byte[] dokument, Sammenlign request) throws EzbrevTechnicalException, IOException, EzbrevFunctionalException {
-
-//        List<byte[]> godkjent = hentDokumentConsumer.getPng(request.getBrevdataId());
+	public SammenlignReply sammenlignPercentage(byte[] dokument, Sammenlign request) throws Exception{
 
 		byte[] brevdataReferanse = hentReferanseDokument(request.getBrevdataId());
-		List<byte[]> ny = pdfService.pdfToPng(dokument);
-		List<byte[]> referanse = pdfService.pdfToPng(brevdataReferanse);
-
-
-//        if(godkjent == null){
-//			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
-//        }
-
-		Brevdata brevdata = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId());
-
-		Diff diff = pdfService.comparePngs(referanse, ny,
-				maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()));
-
+		ComparePdfResult diffResutl = pdfDokumentProdusertService.comparePdf(dokument, brevdataReferanse);
 		int pngSize = 0;
-		for (int i = 0; i < diff.getPngDiffs().size(); i++) {
-			pngSize += pageSize(diff.getPngDiffs().get(i));
+		for (int i = 0; i < diffResutl.pngDiffImages.size(); i++) {
+			pngSize += pageSize(diffResutl.getPngDiffImages().get(i));
 		}
-
 		return SammenlignReply.builder()
-				.percentage(100 - diff.getPngErrorCount() * 100.0 / pngSize)
+				.percentage(pngSize != 0 ? 100 - diffResutl.getPdfErrorCount() * 100.0 / pngSize : 100)
 				.build();
 	}
 
 	private int pageSize(byte[] page) throws IOException {
 		BufferedImage imagePage = ImageIO.read(new ByteArrayInputStream(page));
-		int width = imagePage.getWidth();
-		int height = imagePage.getHeight();
-		return width * height;
+		return imagePage.getHeight() * imagePage.getHeight();
+	}
+
+
+	public GodkjentPdf getPdf(long brevdataId) throws EzbrevTechnicalException {
+		Optional<Brevdata> optionalBrevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
+		List<FilInfo> filInfos = new ArrayList<>();
+		if(optionalBrevdata.isPresent()){
+			Dokumentvariant dokumentvariant = dokumentVariantRepository.findDokumentvariantByBrevdata(optionalBrevdata.get());
+			filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
+		}
+		List<byte[]> pdf = filInfos.stream()
+				.filter(f -> f.getFiltypeKode() == FiltypeKode.PDF)
+				.map(FilInfo::getFil)
+				.collect(toList());
+
+		if (pdf.size() == 1) {
+			return GodkjentPdf.builder()
+					.pdf(pdf.get(0))
+					.godkjentAv(filinfoRepository.findOpprettetAv(filInfos.get(0).getFilInfoId()))
+					.godkjentDato(filinfoRepository.findOpprettetDato(filInfos.get(0).getFilInfoId()).toString())
+					.build();
+		} else {
+			throw new EzbrevTechnicalException(String.format("Finner ikke godkjent PDF med brevdataId=%s", brevdataId));
+		}
 	}
 }

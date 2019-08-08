@@ -5,46 +5,45 @@ import no.nav.ezbrev.config.alias.ServiceuserTAlias;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-//import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
 @Configuration
 public class RestTemplateConfig {
 
-	public static final int TIMEOUT = 30000;
+	public static final Duration DURATION = Duration.ofMillis(30000L);
+
 
 	@Bean
 	public RestTemplate restTemplate_q(RestTemplateBuilder restTemplateBuilder, final ServiceuserAlias serviceuserAlias) {
 		return restTemplateBuilder
-//				.requestFactory(new HttpComponentsClientHttpRequestFactory())
 				.interceptors(new CallIdInterceptor())
-				.setReadTimeout(TIMEOUT)
-				.setConnectTimeout(TIMEOUT)
-				.basicAuthorization(serviceuserAlias.getUsername(), serviceuserAlias.getPassword()).build();
+				.setReadTimeout(DURATION)
+				.setConnectTimeout(DURATION)
+				.basicAuthentication(serviceuserAlias.getUsername(), serviceuserAlias.getPassword())
+				.build();
 	}
 
 	@Bean
 	public RestTemplate restTemplate_t(RestTemplateBuilder restTemplateBuilder, final ServiceuserTAlias serviceuserTAlias) {
 		return restTemplateBuilder
-//				.requestFactory(new HttpComponentsClientHttpRequestFactory())
 				.interceptors(new CallIdInterceptor())
-				.setReadTimeout(TIMEOUT)
-				.setConnectTimeout(TIMEOUT)
-				.basicAuthorization(serviceuserTAlias.getUsername(), serviceuserTAlias.getPassword()).build();
+				.setReadTimeout(DURATION)
+				.setConnectTimeout(DURATION)
+				.basicAuthentication(serviceuserTAlias.getUsername(), serviceuserTAlias.getPassword())
+				.build();
 	}
 
 	@Bean
-	public Map<String, RestTemplate> restTemplateMap(RestTemplate restTemplate_t, RestTemplate restTemplate_q){
+	public Map<String, RestTemplate> restTemplateMap(RestTemplate restTemplate_t, RestTemplate restTemplate_q) {
 		Map<String, RestTemplate> map = new HashMap<>();
 		map.put("t", restTemplate_t);
 		map.put("q", restTemplate_q);
 		return map;
 	}
-
 
 
 }

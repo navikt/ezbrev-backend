@@ -5,17 +5,18 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import no.nav.ezbrev.domain.auxillary.AbstractDomainObject;
 
 import javax.persistence.*;
-import java.util.Date;
 
 /**
  * @author Andreas Skomedal, Visma Consulting.
  */
-@Data
+@Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -36,7 +37,6 @@ public class Dokumentmal extends AbstractDomainObject {
 	@Column(name = "dokumentmal_id")
 	private Long dokumentmalId;
 
-
 	@JsonIgnore
 	@ManyToOne
 	@JoinColumn(name = "brevpakke_id", nullable = false)
@@ -45,21 +45,17 @@ public class Dokumentmal extends AbstractDomainObject {
 	@Column(name = "malid", nullable = false)
 	private String malId;
 
-	//unødvendig
-	@Column(name = "dokumenttype_id")
-	private String dokumenttypeId;
-
 	@Column(name = "tittel", nullable = false)
 	private String tittel;
 
 	@Column(name = "redigerbar", nullable = false)
 	private Boolean redigerbar;
 
-	//unødvendig
-	@Column(name = "mal_xsd_referanse")
-	private String malXsdReferanse;
+	@Column(name = "dokumenttype_id")
+	private String dokumenttypeId;
 
 	public String getDokumenttypeId(){
 		return dokumenttypeId.replaceAll("\\D+", "");
 	}
+
 }

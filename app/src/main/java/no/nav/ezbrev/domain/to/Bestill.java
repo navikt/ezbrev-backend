@@ -18,11 +18,8 @@ public class Bestill {
 
 	private String brevmal;
 	private String xml;
-
 	private boolean rediger;
-
 	private boolean utledRegisterInfo;
-
 	private String journalpostId;
 
 

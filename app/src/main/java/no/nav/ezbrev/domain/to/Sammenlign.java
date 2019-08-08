@@ -15,5 +15,5 @@ public class Sammenlign {
     private String dokumentInfoId;
     private String brevmal;
     private Long brevdataId;
-    private String xml;
+    private String xmlData;
 }
