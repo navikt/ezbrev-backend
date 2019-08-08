@@ -121,7 +121,7 @@ public class XMLController {
 		EzbrevAssert.notNull(brevpakker, String.format("%s , Fant ikke brevpakker med mal=%s og brevpakkeNavn=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), mal, brevpakkeNavn));
 		List<Dokumentmal> dokumentmaler = getDokumentmalsByBrevpakkelist(mal, brevpakker);
 		List<Brevdata> brevdatas = new ArrayList<>();
-		if (dokumentmaler.isEmpty()) {
+		if (!dokumentmaler.isEmpty()) {
 			dokumentmaler.stream().forEach(dokumentmal ->
 					brevdatas.addAll(brevdataRepository.findAllByDokumentmal(dokumentmal)));
 			brevdatas.stream().forEach(brevdata -> brevdata.setXmlInnhold(null));
