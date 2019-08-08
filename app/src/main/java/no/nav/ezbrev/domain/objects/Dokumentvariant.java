@@ -39,7 +39,7 @@ import java.time.LocalDateTime;
 @Table(name = "DOKUMENTVARIANT")
 public class Dokumentvariant extends AbstractDomainObject {
 
-	private static final long serialVersionUID = ***gammelt_fnr***84131134L;
+	private static final long serialVersionUID = 3755134819684131134L;
 
 	private static final String DOKUMENTVARIANT_SEQ = "DOKUMENTVARIANT_SEQ";
 

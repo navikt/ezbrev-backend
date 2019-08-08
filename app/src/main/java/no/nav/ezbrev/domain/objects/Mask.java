@@ -30,7 +30,7 @@ import javax.validation.constraints.NotNull;
 @Table(name = "CENSOR_SECTION")
 public class Mask extends AbstractDomainObject {
 
-	private static final long serialVersionUID = ***gammelt_fnr***1164L;
+	private static final long serialVersionUID = 716687318941164L;
 
 	private static final String CENSOR_SECTION_SEQ = "CENSOR_SECTION_SEQ";
 

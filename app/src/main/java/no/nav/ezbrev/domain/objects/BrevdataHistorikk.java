@@ -21,7 +21,7 @@ import javax.persistence.*;
 @Table(name = "BREVDATA_HISTORIKK")
 public class BrevdataHistorikk extends AbstractDomainObject {
 
-	private static final long serialVersionUID = ***gammelt_fnr***3L;
+	private static final long serialVersionUID = 791314874443L;
 
 	private static final String BREVDATA_HISTORIKK_SEQ = "BREVDATA_HISTORIKK_SEQ";
 

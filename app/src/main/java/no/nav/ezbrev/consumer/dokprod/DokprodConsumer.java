@@ -314,7 +314,7 @@ public class DokprodConsumer {
 	private static Person createPerson(String name) {
 		Person person = new Person();
 		person.setNavn(name);
-		person.setIdent("***gammelt_fnr***");
+		person.setIdent("12345678903");
 		return person;
 	}
 

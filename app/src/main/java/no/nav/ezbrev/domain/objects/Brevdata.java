@@ -33,7 +33,7 @@ import javax.persistence.Table;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Brevdata extends AbstractDomainObject {
 
-	private static final long serialVersionUID = ***gammelt_fnr***8443L;
+	private static final long serialVersionUID = 132489364878443L;
 
 	private static final String BREVDATA_SEQ = "BREVDATA_SEQ";
 

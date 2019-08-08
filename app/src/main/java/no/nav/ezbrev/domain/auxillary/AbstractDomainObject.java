@@ -101,6 +101,6 @@ public abstract class AbstractDomainObject implements Serializable {
 	}
 
 	public static String generateFixedLengthRandomHex() {
-		return Long.toHexString(0x***gammelt_fnr***00000L | UUID.randomUUID().getMostSignificantBits()).substring(1);
+		return Long.toHexString(0x1000000000000000L | UUID.randomUUID().getMostSignificantBits()).substring(1);
 	}
 }

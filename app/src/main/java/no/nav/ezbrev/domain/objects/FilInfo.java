@@ -24,7 +24,7 @@ import javax.persistence.*;
 @Table(name = "FIL_INFO")
 public class FilInfo extends AbstractDomainObject {
 
-	private static final long serialVersionUID = ***gammelt_fnr***85554L;
+	private static final long serialVersionUID = 5467981311785554L;
 
 	private static final String FIL_INFO_SEQ = "FIL_INFO_SEQ";
 

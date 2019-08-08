@@ -31,7 +31,7 @@ import javax.persistence.UniqueConstraint;
 @Table(name = "BREVPAKKE", uniqueConstraints = @UniqueConstraint(columnNames = {"navn"}))
 public class Brevpakke extends AbstractDomainObject {
 
-	private static final long serialVersionUID = ***gammelt_fnr***1165477L;
+	private static final long serialVersionUID = 569871354971165477L;
 
 	private static final String BREVPAKKE_SEQ = "BREVPAKKE_SEQ";
 

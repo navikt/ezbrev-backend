@@ -27,7 +27,7 @@ import javax.persistence.*;
 @JsonInclude()
 public class Dokumentmal extends AbstractDomainObject {
 
-	private static final long serialVersionUID = ***gammelt_fnr***82314L;
+	private static final long serialVersionUID = 9854631464982314L;
 
 	private static final String DOKUMENTMAL_SEQ = "DOKUMENTMAL_SEQ";
 

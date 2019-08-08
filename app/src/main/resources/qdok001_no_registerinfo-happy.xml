@@ -7,11 +7,11 @@
 		<dokumenttypeId>000001</dokumenttypeId>
 		<bestillendeFagsystemkode>FS22</bestillendeFagsystemkode>
 		<bruker xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="dok:Person">
-			<personidentifikator>***gammelt_fnr***</personidentifikator>
+			<personidentifikator>01234568901</personidentifikator>
 			<navn>Bjarne Betjent</navn>
 		</bruker>
 		<mottaker xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="dok:Person">
-			<personidentifikator>***gammelt_fnr***</personidentifikator>
+			<personidentifikator>10987654321</personidentifikator>
 			<navn>Max Mekker</navn>
 		</mottaker>
 		<!--Optional:-->
@@ -42,12 +42,12 @@
 				<signerendeSaksbehandlerNavn>Ola Normann (Saksbehandler)</signerendeSaksbehandlerNavn>
 			</signerendeSaksbehandler>
 			<sakspart>
-				<sakspartId>***gammelt_fnr***</sakspartId>
+				<sakspartId>12345678904</sakspartId>
 				<sakspartTypeKode>PERSON</sakspartTypeKode>
 				<sakspartNavn>adsdas</sakspartNavn>
 			</sakspart>
 			<mottaker>
-				<mottakerId>***gammelt_fnr***</mottakerId>
+				<mottakerId>12345612345</mottakerId>
 				<mottakerTypeKode>PERSON</mottakerTypeKode>
 				<mottakerNavn>Donald Duck</mottakerNavn>
 				<mottakerAdresse>
