@@ -2,13 +2,13 @@ package no.nav.ezbrev.config;
 
 import no.nav.brevogarkiv.common.fasit.FasitClient;
 import no.nav.brevogarkiv.common.fasit.FasitUtils;
-import no.nav.ezbrev.consumer.fasit.FasitConsumer;
+import no.nav.ezbrev.config.alias.FasitProperties;
 import no.nav.ezbrev.consumer.dokprod.DokprodV2Client;
 import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
+import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.consumer.metaforce.MetawriteClient;
 import no.nav.ezbrev.service.fasit.to.Credential;
 import no.nav.ezbrev.util.Environment;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,10 +16,8 @@ import org.springframework.context.annotation.Configuration;
 public class FasitConfig {
 
     @Bean
-    public FasitClient fasitClient(
-            @Value("${SRVEZBREVFASIT.USERNAME}") String fasitUsername,
-            @Value("${SRVEZBREVFASIT.PASSWORD}") String fasitPassword) {
-        return new FasitClient(FasitUtils.FASIT_BASE_URL, fasitUsername, fasitPassword);
+    public FasitClient fasitClient(FasitProperties fasitProperties) {
+        return new FasitClient(FasitUtils.FASIT_BASE_URL, fasitProperties.getUsername(), fasitProperties.getPassword());
     }
 
     @Bean

@@ -30,16 +30,19 @@ fasitResources:
     resourceType: webserviceendpoint
     propertyMap:
       endpointUrl: dokumentproduksjonv2_url
+
   - alias: DokumenttypeInfo_v4
     resourceType: restservice
     propertyMap:
       url: dokumenttypeinfov4_url
+
+
   - alias: Journal_v2
     resourceType: webserviceendpoint
     propertyMap:
       endpointUrl: journalv2_url
-  - alias: securityTokenService
-    resourceType: baseurl
+  #- alias: securityTokenService
+   # resourceType: baseurl
   - alias: ezbrevds
     resourceType: datasource
     propertyMap:
@@ -51,6 +54,8 @@ fasitResources:
     propertyMap:
       username: SRVEZBREVFASIT_USERNAME
       password: SRVEZBREVFASIT_PASSWORD
+
+
   - alias: srvezbrev
     resourceType: credential
     propertyMap:
@@ -61,12 +66,17 @@ fasitResources:
     propertyMap:
       username: SERVICEUSERT_USERNAME
       password: SERVICEUSERT_PASSWORD
+
+
   - alias: srvezbrev
     resourceType: certificate
     propertyMap:
       keystore: SRVEZBREVCERT_KEYSTORE
       keystorealias: SRVEZBREVCERT_KEYSTOREALIAS
       password: SRVEZBREVCERT_PASSWORD
+
+
+
   - alias: ezbrevldap
     resourceType: ldap
     propertyMap:

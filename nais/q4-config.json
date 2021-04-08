@@ -1,0 +1,18 @@
+{
+  "DOKUMENTPRODUKSJON_V2_URL": "https://dokprod-q4.nais.preprod.local/dokprod/ws/dokumentproduksjon/v2",
+  "DOKUMENTTYPEINFO_V4_URL": "https://app-q4.adeo.no/dokkat/rest/dokumenttypeinfo/v4",
+  "JOURNAL_V2_URL": "https://wasapp-q4.adeo.no/joark/Journal/v2",
+  "SECURITYTOKENSERVICE_URL": "https://sts-q4.preprod.local/SecurityTokenServiceProvider/",
+  "SPRING_DATASOURCE_URL": "jdbc:oracle:thin:@a01dbfl042.adeo.no:1521/nsb_q4",
+  "SRVEZBREV": "/serviceuser/data/dev/srvezbrev",
+  "SRVEZBREVT": "/serviceuser/data/dev/srvezbrev-t",
+  "SRVEZBREV-FASIT": "/serviceuser/data/dev/srvezbrev-fasit",
+  "LDAP": "/serviceuser/data/dev/srvssolinux",
+  "EZBREVDS": "/oracle/data/dev/creds/ezbrev_t4-user",
+  "EZBREVCERT": "/certificate/data/dev/srvezbrev",
+  "VAULT": "/kv/preprod/fss/ezbrev-backend/q4",
+  "NAMESPACE": "q4",
+  "INGRESSES": [
+    "https://ezbrev-backend-q4.nais.preprod.local"
+  ]
+}
