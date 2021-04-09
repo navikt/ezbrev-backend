@@ -33,7 +33,6 @@ public class JournalV2Config {
 
 		String endpointUrl = ENDPOINT_URL.replace("TEMPLATE_ENV", env);
 
-		serviceuserAlias.postConstruct();
 		navAppCertAlias.postConstruct();
 		JaxWsProxyFactoryBean clientFactory = new JaxWsProxyFactoryBean();
 

@@ -72,7 +72,6 @@ public class HentDokumentClientTest {
 		HentDokumentResponse hentDokumentResponse = new HentDokumentResponse();
 		HentDokumentRequest hentDokumentRequest = new HentDokumentRequest();
 		when(mockJournalV3.hentDokument(hentDokumentRequest)).thenReturn(hentDokumentResponse);
-		serviceuserAlias.postConstruct();
 		navAppCertAlias.postConstruct();
 		journalPostDokumentInfo = JournalPostDokumentInfo.builder()
 				.journalpostId(JOURNALPOST_ID)

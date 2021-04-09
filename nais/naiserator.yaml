@@ -13,6 +13,8 @@ spec:
       value: "{{DOKUMENTTYPEINFO_V4_URL}}"
     - name: JOURNAL_V2_URL
       value: {{JOURNAL_V2_URL}}
+    - name: JOURNALV3_URL
+      value: {{ JOURNALV3_URL }}
     - name: SPRING_DATASOURCE_URL
       value: {{ SPRING_DATASOURCE_URL }}
     - name: SECURITYTOKENSERVICE_URL

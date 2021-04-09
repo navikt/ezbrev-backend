@@ -29,7 +29,6 @@ public class JournalV3Config {
 
 	public JournalV3 getJournalV3(String env) {
 		String endpointUrl = ENDPOINTURL.replace("TEMPLATE_ENV", env);
-		serviceuserAlias.postConstruct();
 		navAppCertAlias.postConstruct();
 		JaxWsProxyFactoryBean clientFactory = new JaxWsProxyFactoryBean();
 		clientFactory.setServiceClass(JournalV3.class);
