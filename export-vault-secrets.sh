@@ -51,7 +51,7 @@ then
     export SPRING_DATASOURCE_USERNAME=$(cat /var/run/secrets/nais.io/EzbrevDS/username)
 fi
 
-if test -f /var/run/secrets/nais.io/DokprodDS/password;
+if test -f /var/run/secrets/nais.io/EzbrevDS/password;
 then
     echo "Setting SPRING_DATASOURCE_PASSWORD"
     export SPRING_DATASOURCE_PASSWORD=$(cat /var/run/secrets/nais.io/EzbrevDS/password)
