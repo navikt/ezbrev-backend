@@ -14,7 +14,7 @@
   "SRVEZBREVT": "/serviceuser/data/dev/srvezbrev-t",
   "SRVEZBREV-FASIT": "/serviceuser/data/dev/srvezbrev-fasit",
   "LDAP": "/serviceuser/data/dev/srvssolinux",
-  "EZBREVDS": "/oracle/data/dev/creds/ezbrev_t4-user",
+  "EZBREVDS": "/oracle/data/dev/creds/nsb_q4-user",
   "EZBREVCERT": "/certificate/data/dev/srvezbrev",
   "VAULT": "/kv/preprod/fss/ezbrev-backend/q4",
   "NAMESPACE": "q4",
