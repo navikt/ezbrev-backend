@@ -1,0 +1,24 @@
+{
+  "DOKUMENTPRODUKSJON_V2_URL": "https://dokprod-q4.nais.preprod.local/dokprod/ws/dokumentproduksjon/v2",
+  "DOKUMENTTYPEINFO_V4_URL": "https://app-q4.adeo.no/dokkat/rest/dokumenttypeinfo/v4",
+  "JOURNAL_V2_URL": "https://wasapp-q4.adeo.no/joark/Journal/v2",
+  "SECURITYTOKENSERVICE_URL": "https://sts-q4.preprod.local/SecurityTokenServiceProvider/",
+  "JOURNALV3_URL": "https://dokarkiv-q4.adeo.no/services/journal/v3",
+  "SPRING_DATASOURCE_URL": "jdbc:oracle:thin:@a01dbfl042.adeo.no:1521/nsb_q4",
+  "LDAP_USERBASEDN": "ou=NAV,ou=BusinessUnits,dc=preprod,dc=local",
+  "LDAP_SERVICEUSERBASEDN": "ou=ServiceAccounts,dc=preprod,dc=local",
+  "LDAP_DOMAIN": "PREPROD.LOCAL",
+  "LDAP_BASEDN": "dc=preprod,dc=local",
+  "LDAP_URL": "ldaps://ldapgw.preprod.local",
+  "SRVEZBREV": "/serviceuser/data/dev/srvezbrev",
+  "SRVEZBREVT": "/serviceuser/data/dev/srvezbrev-t",
+  "SRVEZBREV-FASIT": "/serviceuser/data/dev/srvezbrev-fasit",
+  "LDAP": "/serviceuser/data/dev/srvssolinux",
+  "EZBREVDS": "/oracle/data/dev/creds/nsb_q4-user",
+  "EZBREVCERT": "/certificate/data/dev/srvezbrev",
+  "VAULT": "/kv/preprod/fss/ezbrev-backend/q4",
+  "NAMESPACE": "q4",
+  "INGRESSES": [
+    "https://ezbrev-backend-q4.nais.preprod.local"
+  ]
+}

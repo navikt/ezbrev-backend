@@ -1,0 +1,80 @@
+kind: Application
+apiVersion: nais.io/v1alpha1
+metadata:
+  name: ezbrev-backend
+  namespace: {{ NAMESPACE }}
+  labels:
+    team: teamdokumenthandtering
+spec:
+  env:
+    - name: DOKUMENTPRODUKSJON_V2_URL
+      value: {{DOKUMENTPRODUKSJON_V2_URL}}
+    - name: DOKUMENTTYPEINFO_V4_URL
+      value: "{{DOKUMENTTYPEINFO_V4_URL}}"
+    - name: JOURNAL_V2_URL
+      value: {{JOURNAL_V2_URL}}
+    - name: JOURNALV3_URL
+      value: {{ JOURNALV3_URL }}
+    - name: SPRING_DATASOURCE_URL
+      value: {{ SPRING_DATASOURCE_URL }}
+    - name: SECURITYTOKENSERVICE_URL
+      value: {{ SECURITYTOKENSERVICE_URL }}
+    - name: LDAP_USERBASEDN
+      value: {{ LDAP_USERBASEDN }}
+    - name: LDAP_SERVICEUSERBASEDN
+      value: {{ LDAP_SERVICEUSERBASEDN }}
+    - name: LDAP_DOMAIN
+      value: {{ LDAP_DOMAIN }}
+    - name: LDAP_BASEDN
+      value: {{ LDAP_BASEDN }}
+    - name: LDAP_URL
+      value: {{ LDAP_URL }}
+  image: {{ image }}
+  ingresses:
+    {{#each INGRESSES}}
+       - {{this }}
+      {{/each}}
+  liveness:
+    path: /isAlive
+    port: 8080
+    initialDelay: 30
+    failureThreshold: 10
+  port: 8080
+  webproxy: true
+  leaderElection: true
+  prometheus:
+    enabled: true
+    path: /actuator/prometheus
+  readiness:
+    path: /isReady
+    port: 8080
+    initialDelay: 30
+    timeout: 3
+  replicas:
+    min: 1
+    max: 3
+    cpuThresholdPercentage: 50
+  resources:
+    limits:
+      cpu: 3000m
+      memory: 1536Mi
+    requests:
+      cpu: 60m
+      memory: 1024Mi
+  vault:
+    enabled: true
+    paths:
+      - kvPath: {{ SRVEZBREV }}
+        mountPath: "/secrets/serviceuser/srvezbrev"
+      - kvPath: {{ SRVEZBREVT }}
+        mountPath: "/secrets/serviceuser/srvezbrev_t"
+      - kvPath: {{ SRVEZBREV-FASIT }}
+        mountPath: "/secrets/serviceuser/srvezbrev_fasit"
+      - kvPath: {{ EZBREVDS }}
+        mountPath: /var/run/secrets/nais.io/EzbrevDS
+      - kvPath: {{ LDAP }}
+        mountPath: "/var/run/secrets/nais.io/ldap"
+      - kvPath: {{ VAULT }}
+        mountPath: "/var/run/secrets/nais.io/vault"
+      - kvPath: {{ EZBREVCERT }}
+        mountPath: /var/run/secrets/nais.io/certificate/srvezbrev
