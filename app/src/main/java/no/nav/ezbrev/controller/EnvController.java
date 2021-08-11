@@ -43,7 +43,7 @@ import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
 @RestController
 @RequestMapping("rest")
 @Slf4j
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-q4.nais.preprod.local", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class EnvController {
 
 	private static final String GET_ENVS_URL = "https://vera.intern.nav.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=dokkat";
