@@ -13,25 +13,25 @@ fi
 
 if test -f /secrets/serviceuser/srvezbrev-t/username;
 then
-    echo "Setting serviceuser_username"
+    echo "Setting serviceusert_username"
     export  serviceusert_username=$(cat /secrets/serviceuser/srvezbrev-t/username)
 fi
 if test -f /secrets/serviceuser/srvezbrev-t/password;
 then
-    echo "Setting serviceuser_password"
+    echo "Setting serviceusert_password"
     export  serviceusert_password=$(cat /secrets/serviceuser/srvezbrev-t/password)
 fi
 
 
-if test -f /secrets/serviceuser/srvezbrev_fasit/username;
+if test -f /secrets/serviceuser/srvezbrev-fasit/username;
 then
     echo "Setting fasitezbrev_username"
-    export  fasitezbrev_username=$(cat /secrets/serviceuser/srvezbrev_fasit/username)
+    export  fasitezbrev_username=$(cat /secrets/serviceuser/srvezbrev-fasit/username)
 fi
-if test -f /secrets/serviceuser/srvezbrev_fasit/password;
+if test -f /secrets/serviceuser/srvezbrev-fasit/password;
 then
     echo "Setting serviceuser_password"
-    export  fasitezbrev_password=$(cat /secrets/serviceuser/srvezbrev_fasit/password)
+    export  fasitezbrev_password=$(cat /secrets/serviceuser/srvezbrev-fasit/password)
 fi
 
 if test -f /var/run/secrets/nais.io/ldap/username;
@@ -60,20 +60,20 @@ fi
 
 if test -f /var/run/secrets/nais.io/certificate/srvezbrev/keystore
 then
-    echo "Setting EZBREVCERT_CERT_KEYSTORE"
+    echo "Setting srvezbrevcert_keystore"
     CERT_PATH='/var/run/secrets/nais.io/certificate/srvezbrev/keystore-extracted'
     openssl base64 -d -A -in /var/run/secrets/nais.io/certificate/srvezbrev/keystore -out $CERT_PATH
-    export SRVEZBREV_CERT_KEYSTORE=$CERT_PATH
+    export srvezbrevcert_keystore=$CERT_PATH
 fi
 
 if test -f /var/run/secrets/nais.io/certificate/srvezbrev/keystorealias
 then
-    echo "Setting SRVDOKPROD_CERT_KEYSTOREALIAS"
-    export  EZBREVCERT_CERT_KEYSTOREALIAS=$(cat /var/run/secrets/nais.io/certificate/srvezbrev/keystorealias)
+    echo "Setting srvezbrevcert_keystorealias"
+    export  srvezbrevcert_keystorealias=$(cat /var/run/secrets/nais.io/certificate/srvezbrev/keystorealias)
 fi
 
 if test -f /var/run/secrets/nais.io/certificate/srvezbrev/keystorepassword
 then
-    echo "Setting SRVDOKPROD_CERT_PASSWORD"
-    export  EZBREVCERT_CERT_PASSWORD=$(cat /var/run/secrets/nais.io/certificate/srvezbrev/keystorepassword)
+    echo "Setting srvezbrevcert_password"
+    export  srvezbrevcert_password=$(cat /var/run/secrets/nais.io/certificate/srvezbrev/keystorepassword)
 fi

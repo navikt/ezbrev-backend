@@ -7,8 +7,8 @@ metadata:
     team: teamdokumenthandtering
 spec:
   env:
-    - name: DOKUMENTPRODUKSJON_V2_URL
-      value: {{DOKUMENTPRODUKSJON_V2_URL}}
+    - name: DOKUMENTPRODUKSJONV2_URL
+      value: {{DOKUMENTPRODUKSJONV2_URL}}
     - name: DOKUMENTTYPEINFO_V4_URL
       value: "{{DOKUMENTTYPEINFO_V4_URL}}"
     - name: JOURNAL_V2_URL
@@ -67,9 +67,9 @@ spec:
       - kvPath: {{ SRVEZBREV }}
         mountPath: "/secrets/serviceuser/srvezbrev"
       - kvPath: {{ SRVEZBREVT }}
-        mountPath: "/secrets/serviceuser/srvezbrev_t"
+        mountPath: "/secrets/serviceuser/srvezbrev-t"
       - kvPath: {{ SRVEZBREV-FASIT }}
-        mountPath: "/secrets/serviceuser/srvezbrev_fasit"
+        mountPath: "/secrets/serviceuser/srvezbrev-fasit"
       - kvPath: {{ EZBREVDS }}
         mountPath: /var/run/secrets/nais.io/EzbrevDS
       - kvPath: {{ LDAP }}

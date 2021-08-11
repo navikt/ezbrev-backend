@@ -1,16 +1,19 @@
 FROM navikt/java:8
 
-RUN apt-get install build-essential checkinstall && apt-get build-dep imagemagick -y &&
-    wget http://www.imagemagick.org/download/ImageMagick-6.9.10-47.tar.gz &&
-    tar xzvf ImageMagick-6.9.10-47.tar.gz &&
-    cd ImageMagick-6.9.10-47/ &&
-    ./configure --prefix=/opt/imagemagick-6.9 && make &&
-    checkinstall
-
-RUN apt-get update && apt-get -y install ghostscript && apt-get clean
-
 COPY app/target/app.jar /app/app.jar
+COPY export-vault-secrets.sh /init-scripts/10-export-vault-secrets.sh
 
-ENV JAVA_OPTS="-Xmx1024m \
-               -Djava.security.egd=file:/dev/./urandom \
+USER root
+
+RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get autoclean
+RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install ghostscript -y
+RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install imagemagick -y
+
+RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get clean
+
+RUN mkdir /tmp/shell_workdir
+
+USER apprunner
+
+ENV JAVA_OPTS="-Djava.security.egd=file:/dev/./urandom \
                -Dspring.profiles.active=nais"

@@ -16,7 +16,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-			<version>2.1.3.RELEASE</version>
+		<version>2.1.3.RELEASE</version>
 	</parent>
 
 	<distributionManagement>
@@ -83,11 +83,11 @@
 				<version>${modig-security.version}</version>
 			</dependency>
 
-            <dependency>
-                <groupId>no.nav.tjenester.metaforce</groupId>
-                <artifactId>metaforce-metawrite-service-tjenestespesifikasjon</artifactId>
-                <version>7.2.1-alpha007</version>
-            </dependency>
+			<dependency>
+				<groupId>no.nav.tjenester.metaforce</groupId>
+				<artifactId>metaforce-metawrite-service-tjenestespesifikasjon</artifactId>
+				<version>7.2.1-alpha007</version>
+			</dependency>
 
 			<dependency>
 				<groupId>com.github.ben-manes.caffeine</groupId>
@@ -109,9 +109,9 @@
 
 			<!--Spring retry-->
 			<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-aop</artifactId>
-			<version>${spring.parent.version}</version>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-aop</artifactId>
+				<version>${spring.parent.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.springframework.retry</groupId>
@@ -135,14 +135,14 @@
 				<artifactId>spring-boot-starter-security</artifactId>
 				<version>${spring.parent.version}</version>
 			</dependency>
-            <dependency>
-                <groupId>org.springframework.security</groupId>
-                <artifactId>org.springframework.security.ldap</artifactId>
-            </dependency>
-            <dependency>
-                <groupId>org.springframework.security</groupId>
-                <artifactId>org.springframework.security.web</artifactId>
-            </dependency>
+			<dependency>
+				<groupId>org.springframework.security</groupId>
+				<artifactId>org.springframework.security.ldap</artifactId>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.security</groupId>
+				<artifactId>org.springframework.security.web</artifactId>
+			</dependency>
 			<dependency>
 				<groupId>javax.inject</groupId>
 				<artifactId>javax.inject</artifactId>
@@ -195,23 +195,23 @@
 				<classifier>jaxws</classifier>
 			</dependency>
 
-            <dependency>
-                <groupId>org.springframework.ws</groupId>
-                <artifactId>org.springframework.xml</artifactId>
-            </dependency>
+			<dependency>
+				<groupId>org.springframework.ws</groupId>
+				<artifactId>org.springframework.xml</artifactId>
+			</dependency>
 
 			<dependency>
 				<groupId>org.springframework.ws</groupId>
 				<artifactId>org.springframework.ws</artifactId>
 			</dependency>
-            <dependency>
-                <groupId>org.springframework.ws</groupId>
-                <artifactId>spring-xml</artifactId>
-            </dependency>
+			<dependency>
+				<groupId>org.springframework.ws</groupId>
+				<artifactId>spring-xml</artifactId>
+			</dependency>
 			<dependency>
 				<groupId>no.nav.brevogarkiv</groupId>
 				<artifactId>common-util-fasit</artifactId>
-				<version>1.5.10</version  >
+				<version>1.5.10</version>
 			</dependency>
 
 			<!-- Test dependencies -->
@@ -343,7 +343,14 @@
 					</execution>
 				</executions>
 			</plugin>
-
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<source>8</source>
+					<target>8</target>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
 

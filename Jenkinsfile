@@ -1,5 +1,5 @@
-naisPipeline {
+naiseratorPipeline {
     applicationName = "ezbrev-backend"
-    dockerfileDir = "./app"
-    deployEnvironmentT = "q4"
+    dockerfileDir = "."
+    deployEnvironmentQ = "q4"
 }
