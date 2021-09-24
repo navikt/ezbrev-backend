@@ -41,7 +41,7 @@ public class XMLInspeksjonController {
 			log.info(String.format("%s har hentet XML i env=%s med journalpostId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env, journalpostId));
 			return getForSystem(brevsystem).getXmlForJpId(journalpostId, env);
 		} catch (Exception e) {
-			log.warn(String.format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, journalpostId=%s, feilmedling=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env, journalpostId, e.getMessage()));
+			log.warn(String.format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, Brevsystem=%s journalpostId=%s, feilmedling=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env, journalpostId, brevsystem.toString(), e.getMessage()));
 			throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på henting av XML. Se Kibana for mer informasjon", e);
 		}
 	}
@@ -96,11 +96,11 @@ public class XMLInspeksjonController {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "xmlForMottakerId");
 
 		try {
-			log.info(String.format("%s har hentet XML i env=%s med mottakerId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env, mottakerId));
+			log.info(String.format("%s henter XML i env=%s med mottakerId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env, mottakerId));
 			return getForSystem(brevsystem).getXmlForMottakerId(mottakerId, env);
 		} catch (Exception e) {
-			log.warn(String.format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, mottakerId=%s, feilmedling=%s",
-					MDC.get(MDCConstants.MDC_REQUEST_ID), env, mottakerId, e.getMessage()));
+			log.warn(String.format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, mottakerId=%s, brevsystem=%s, feilmedling=%s",
+					MDC.get(MDCConstants.MDC_REQUEST_ID), env, mottakerId, brevsystem.toString(), e.getMessage()));
 			throw new EzbrevTechnicalException(String.format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, mottakerId=%s,  feilmedling=%s",
 					MDC.get(MDCConstants.MDC_REQUEST_ID), env, mottakerId, e.getMessage()));
 		}

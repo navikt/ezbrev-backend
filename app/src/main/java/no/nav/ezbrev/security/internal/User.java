@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -35,13 +36,12 @@ public class User {
 	public User(String displayName, String username, Collection<? extends GrantedAuthority> roles) {
 		this.displayName = displayName;
 		this.username = username;
-		this.roles = roles.stream().map(GrantedAuthority::getAuthority).collect(toSet());
+		this.roles = new HashSet<>(Arrays.asList("0000-GA-Fjernarbeidspinne"));//roles.stream().map(GrantedAuthority::getAuthority).collect(toSet());
 	}
-
 
 	public static User getUser() {
 		//return new User(displayName(), username(), roles());
-		return new User ("Ukjent", "Ukjent",  null);
+		return new User ("Ukjent", "Ukjent", null) ;
 	}
 
 	public static String displayName() {

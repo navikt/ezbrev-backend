@@ -4,6 +4,8 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Lists;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.XSlf4j;
 import no.nav.brevogarkiv.common.fasit.FasitClient;
 import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.sql.to.XmlResult;
@@ -26,6 +28,7 @@ import static java.util.Collections.sort;
  *
  * @author Andreas Skomedal, Visma Consulting.
  */
+@Slf4j
 public abstract class AbstractEnvIndependentSqlService {
 
 
@@ -50,10 +53,13 @@ public abstract class AbstractEnvIndependentSqlService {
 			});
 
 	protected XmlResult mapToXmlResult(List<Map<String, Object>> maps) {
+		log.info("Forsøker å mappe resultatet ");
 		if (maps.isEmpty()) {
 			return new XmlResult();
 		}
 		String mottakerId = (String) maps.get(0).get(mottakerColumn());
+		log.info("mottakerId= " + mottakerId);
+		log.info("Bygger cache");
 		LoadingCache<Long, XmlResult.Journalpost> jps = CacheBuilder.newBuilder()
 				.build(new CacheLoader<Long, XmlResult.Journalpost>() {
 					@Override
@@ -61,6 +67,7 @@ public abstract class AbstractEnvIndependentSqlService {
 						return XmlResult.Journalpost.builder().journalpostId(key).build();
 					}
 				});
+		log.info("cache bygget");
 		maps.stream().forEach(row -> {
 			try {
 				jps.get(getBigDecAsLong(row, "JOURNALPOST_ID"))
@@ -71,13 +78,18 @@ public abstract class AbstractEnvIndependentSqlService {
 								.xml(getBlobAsString(row, xmlColumn()))
 								.build());
 			} catch (ExecutionException e) {
+				log.error("Feilet under mapping " + e.getMessage());
 				throw new RuntimeException(e);
 			}
 
 		});
 		List<XmlResult.Journalpost> journalposts = Lists.newArrayList(jps.asMap().values());
+		log.info("Har opprettet journalposts");
 		journalposts.forEach(journalpost -> sort(journalpost.getDokuments()));
+		journalposts.forEach(journalpost -> log.info(""+journalpost.getJournalpostId()));
+		log.info("Har sortert journalposts");
 		sort(journalposts);
+		log.info("sort v2");
 		return XmlResult.builder()
 				.mottakerId(mottakerId)
 				.journalposts(journalposts)
@@ -107,6 +119,7 @@ public abstract class AbstractEnvIndependentSqlService {
 		try {
 			return templateCache.get(env);
 		} catch (ExecutionException e) {
+			log.error("Fant ikke jdbcTemplate for env=%s", env);
 			throw new RuntimeException(e);
 		}
 	}
