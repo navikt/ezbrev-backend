@@ -16,8 +16,9 @@
   "LDAP": "/serviceuser/data/dev/srvssolinux",
   "EZBREVDS": "/oracle/data/dev/creds/nsb_q4-user",
   "EZBREVCERT": "/certificate/data/dev/srvezbrev",
-  "VAULT": "/kv/preprod/fss/ezbrev-backend/q4",
-  "NAMESPACE": "q4",
+  "APP_NAME": "ezbrev-backend-q4",
+  "MIN_REPLICAS": 1,
+  "MAX_REPLICAS": 2,
   "INGRESSES": [
     "https://ezbrev-backend-q4.nais.preprod.local"
   ]
