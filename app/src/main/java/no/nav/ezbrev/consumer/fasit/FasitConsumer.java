@@ -4,8 +4,6 @@ import lombok.extern.slf4j.Slf4j;
 import no.nav.brevogarkiv.common.fasit.FasitClient;
 import no.nav.ezbrev.service.fasit.DokkatVersion;
 import no.nav.ezbrev.service.fasit.DokprodVersion;
-import no.nav.ezbrev.service.fasit.to.Credential;
-import no.nav.ezbrev.util.Environment;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
@@ -16,11 +14,8 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class FasitConsumer {
 
-	public static final String SRV_USER_EZBREV = "srvezbrev";
-	private static final String IMPOSSIBLE = "impossible";
-
-
 	public final FasitClient client;
+	private static final String IMPOSSIBLE = "impossible";
 	private static final String DOKKAT = "dokkat";
 
 	public FasitConsumer(FasitClient client) {
@@ -30,24 +25,6 @@ public class FasitConsumer {
 	public FasitClient.Datasource findDataSourceForEnv(String application, String dataSourceName, String env) {
 		FasitClient.Application dokkat = client.getApplication(env, application);
 		return dokkat.getDatasource(dataSourceName);
-	}
-
-	public FasitClient.Credential getCredential(String env) {
-		return client.getApplication(env, "ezbrev").getCredential(SRV_USER_EZBREV);
-	}
-
-	public Credential getCredentialAndCert(Environment env) {
-		String envName = env.toString().toLowerCase() + 1;
-		FasitClient.Application ezbrev = client.getApplication(envName, "ezbrev");
-		try {
-			FasitClient.Credential credential = ezbrev.getCredential(SRV_USER_EZBREV);
-			FasitClient.Certificate certificate = ezbrev.getCertificate(SRV_USER_EZBREV);
-
-			return map(credential, certificate, env);
-		} catch (Exception e) {
-			log.warn(String.format("could not obtain credential for env %s:%s", env, e.getMessage()));
-			return null;
-		}
 	}
 
 	public String getDokprodWebservice(String env, DokprodVersion dokprodVersion) {
@@ -98,49 +75,12 @@ public class FasitConsumer {
 				"/metaforce/metaforce.Interact.MW_Webservice/metaforce.Interact.Webservice.svc/ws2007HttpBindingMetaWriteService";
 	}
 
-	/**
-	 * Url used by metawrite client, provides the word plugin with config and the metawriteurl
-	 */
-	public String getMetaforceMetawriteClientUrl(String env) {
-		return getMetaforceBaseUrl(env) +
-				"/metaforce/metaforce.Interact.MW_Webservice/metaforce.Interact.Webservice.svc/Ws2007HttpBindingConfigurationService";
-	}
-
-	public String getDokumentproduksjonInfoV1Url(String env) {
-		return getDokprod(env).getWebservice("DokumentproduksjonInfo_v1");
-	}
-
-	public String getDokumentproduksjonInfoV4Url(String env) {
-		return getDokprod(env).getWebservice("DokumentproduksjonInfo_v4");
-	}
-
-	public String getJoarkJournalUrl(String env) {
-		return getJoarkBaseUrl(env) + "/joark/Journal";
-	}
-
 	private String getMetaforceBaseUrl(String env) {
 		String generalserviceUrl = getMetaforceGeneralserviceUrl(env);
 		return StringUtils.substringBefore(generalserviceUrl, "/metaforce/");
 	}
 
-	private String getJoarkBaseUrl(String env) {
-		String arkiverDokUrl = getDokprod(env).getWebservice("ArkiverDokumentproduksjon_v1");
-		return StringUtils.substringBefore(arkiverDokUrl, "/joark/");
-	}
-
 	private FasitClient.Application getDokprod(String env) {
 		return client.getApplication(env, "dokprod");
-	}
-
-	private Credential map(FasitClient.Credential credential, FasitClient.Certificate certificate, Environment env) {
-		return Credential.builder()
-				.username(credential.getUser())
-				.password(credential.getPwd())
-				.name(certificate.getName())
-				.keystoreAlias(certificate.getKeystorealias())
-				.keystorePassword(certificate.getPwd())
-				.keystore(certificate.getKeystore())
-				.env(env)
-				.build();
 	}
 }
