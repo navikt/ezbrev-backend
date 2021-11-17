@@ -41,7 +41,7 @@ public class XMLInspeksjonController {
 			log.info(String.format("%s har hentet XML i env=%s med journalpostId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env, journalpostId));
 			return getForSystem(brevsystem).getXmlForJpId(journalpostId, env);
 		} catch (Exception e) {
-			log.warn(String.format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, Brevsystem=%s journalpostId=%s, feilmedling=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env, journalpostId, brevsystem.toString(), e.getMessage()));
+			log.warn(String.format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, Brevsystem=%s journalpostId=%s, feilmedling=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env, journalpostId, brevsystem.toString(), e.getMessage()), e);
 			throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på henting av XML. Se Kibana for mer informasjon", e);
 		}
 	}

@@ -64,7 +64,7 @@ public abstract class AbstractEnvIndependentSqlService {
 						return XmlResult.Journalpost.builder().journalpostId(key).build();
 					}
 				});
-		maps.stream().forEach(row -> {
+		maps.forEach(row -> {
 			try {
 				jps.get(getBigDecAsLong(row, "JOURNALPOST_ID"))
 						.dokument(XmlResult.Dokument.builder()
