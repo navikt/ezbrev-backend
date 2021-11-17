@@ -1,13 +1,14 @@
 package no.nav.ezbrev.sql.to;
 
 
-import com.google.common.collect.Lists;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -18,6 +19,7 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@Slf4j
 public class XmlResult {
 
 	private String mottakerId;
@@ -29,7 +31,7 @@ public class XmlResult {
 	@Builder
 	public static class Journalpost implements Comparable<Journalpost> {
 		private Long journalpostId;
-		private List<Dokument> dokuments = Lists.newArrayList();
+		private List<Dokument> dokuments;
 
 		public Journalpost journalpostId(Long journalpostId) {
 			this.journalpostId = journalpostId;
@@ -37,7 +39,11 @@ public class XmlResult {
 		}
 
 		public Journalpost dokument(Dokument dokument) {
-			this.dokuments.add(dokument);
+			if (dokuments == null) {
+				dokuments = new ArrayList<>();
+				log.info("Dokuments er null. Lager ny liste.");
+			}
+			dokuments.add(dokument);
 			return this;
 		}
 
