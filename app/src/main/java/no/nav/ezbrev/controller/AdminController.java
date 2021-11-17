@@ -47,7 +47,7 @@ import static java.util.stream.Collectors.groupingBy;
 @RestController
 @RequestMapping("rest/admin")
 @Slf4j
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-q4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
 @Transactional
 public class AdminController {
 
@@ -74,8 +74,8 @@ public class AdminController {
 	@GetMapping(value = "/isAdmin")
 	public Boolean isUserAdmin() {
 		MDC.put(MDCConstants.USER_ID, "isUserAdmin");
-		log.info(String.format("%s har mottat kall til bekrefte at brukeren er Admin", MDCConstants.USER_ID));
-		return User.getUser().getRoles().contains(ApplicationRole.ROLE_ADMIN.name());
+		log.info(String.format("%s har mottat kall til bekrefte at brukeren er Admin. Etter fjerning av innlogging defaulter dette til true", MDCConstants.USER_ID));
+		return true;//User.getUser().getRoles().contains(ApplicationRole.ROLE_ADMIN.name());
 	}
 
 	@GetMapping(value = "/dokumentmal/{dokumenttypeId}/masks")

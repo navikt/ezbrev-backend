@@ -4,6 +4,8 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Lists;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.XSlf4j;
 import no.nav.brevogarkiv.common.fasit.FasitClient;
 import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.sql.to.XmlResult;
@@ -26,6 +28,7 @@ import static java.util.Collections.sort;
  *
  * @author Andreas Skomedal, Visma Consulting.
  */
+@Slf4j
 public abstract class AbstractEnvIndependentSqlService {
 
 
@@ -71,12 +74,14 @@ public abstract class AbstractEnvIndependentSqlService {
 								.xml(getBlobAsString(row, xmlColumn()))
 								.build());
 			} catch (ExecutionException e) {
+				log.error("Feilet under mapping " + e.getMessage());
 				throw new RuntimeException(e);
 			}
 
 		});
 		List<XmlResult.Journalpost> journalposts = Lists.newArrayList(jps.asMap().values());
 		journalposts.forEach(journalpost -> sort(journalpost.getDokuments()));
+		journalposts.forEach(journalpost -> log.info(""+journalpost.getJournalpostId()));
 		sort(journalposts);
 		return XmlResult.builder()
 				.mottakerId(mottakerId)
@@ -107,6 +112,7 @@ public abstract class AbstractEnvIndependentSqlService {
 		try {
 			return templateCache.get(env);
 		} catch (ExecutionException e) {
+			log.error("Fant ikke jdbcTemplate for env=%s", env);
 			throw new RuntimeException(e);
 		}
 	}

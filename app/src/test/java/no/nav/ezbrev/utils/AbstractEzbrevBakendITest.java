@@ -5,7 +5,6 @@ import com.github.tomakehurst.wiremock.client.WireMock;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.freg.security.oidc.auth.common.OidcTokenAuthentication;
 import no.nav.freg.security.oidc.idp.validation.ValidationResult;
-import no.nav.freg.security.test.oidc.tools.OidcTestService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.MDC;

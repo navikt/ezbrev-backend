@@ -1,6 +1,7 @@
 package no.nav.ezbrev.sql.support;
 
 
+import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.sql.BestillingXmlService;
 import no.nav.ezbrev.sql.to.XmlResult;
@@ -17,6 +18,7 @@ import java.util.Map;
  * @author Andreas Skomedal, Visma Consulting.
  */
 @Service
+@Slf4j
 public class JoarkSqlService extends AbstractEnvIndependentSqlService implements BestillingXmlService {
 
 	private static final String BASE_QUERY = "SELECT " +

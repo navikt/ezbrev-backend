@@ -3,7 +3,7 @@
   "DOKUMENTTYPEINFO_V4_URL": "https://app-q4.adeo.no/dokkat/rest/dokumenttypeinfo/v4",
   "JOURNAL_V2_URL": "https://wasapp-q4.adeo.no/joark/Journal/v2",
   "SECURITYTOKENSERVICE_URL": "https://sts-q4.preprod.local/SecurityTokenServiceProvider/",
-  "JOURNALV3_URL": "https://dokarkiv-q4.adeo.no/services/journal/v3",
+  "JOURNALV3_URL": "https://dokarkiv-q4.nais.preprod.local/services/journal/v3",
   "SPRING_DATASOURCE_URL": "jdbc:oracle:thin:@a01dbfl042.adeo.no:1521/nsb_q4",
   "LDAP_USERBASEDN": "ou=NAV,ou=BusinessUnits,dc=preprod,dc=local",
   "LDAP_SERVICEUSERBASEDN": "ou=ServiceAccounts,dc=preprod,dc=local",
@@ -16,8 +16,9 @@
   "LDAP": "/serviceuser/data/dev/srvssolinux",
   "EZBREVDS": "/oracle/data/dev/creds/nsb_q4-user",
   "EZBREVCERT": "/certificate/data/dev/srvezbrev",
-  "VAULT": "/kv/preprod/fss/ezbrev-backend/q4",
-  "NAMESPACE": "q4",
+  "APP_NAME": "ezbrev-backend-q4",
+  "MIN_REPLICAS": 1,
+  "MAX_REPLICAS": 2,
   "INGRESSES": [
     "https://ezbrev-backend-q4.nais.preprod.local"
   ]

@@ -1,8 +1,8 @@
 kind: Application
 apiVersion: nais.io/v1alpha1
 metadata:
-  name: ezbrev-backend
-  namespace: {{ NAMESPACE }}
+  name: {{ APP_NAME }}
+  namespace: teamdokumenthandtering
   labels:
     team: teamdokumenthandtering
 spec:
@@ -51,8 +51,8 @@ spec:
     initialDelay: 30
     timeout: 3
   replicas:
-    min: 1
-    max: 3
+    min: {{ MIN_REPLICAS }}
+    max: {{ MAX_REPLICAS }}
     cpuThresholdPercentage: 50
   resources:
     limits:
@@ -74,7 +74,5 @@ spec:
         mountPath: /var/run/secrets/nais.io/EzbrevDS
       - kvPath: {{ LDAP }}
         mountPath: "/var/run/secrets/nais.io/ldap"
-      - kvPath: {{ VAULT }}
-        mountPath: "/var/run/secrets/nais.io/vault"
       - kvPath: {{ EZBREVCERT }}
         mountPath: /var/run/secrets/nais.io/certificate/srvezbrev

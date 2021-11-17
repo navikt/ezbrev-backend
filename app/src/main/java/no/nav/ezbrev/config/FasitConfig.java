@@ -5,10 +5,7 @@ import no.nav.brevogarkiv.common.fasit.FasitUtils;
 import no.nav.ezbrev.config.alias.FasitProperties;
 import no.nav.ezbrev.consumer.dokprod.DokprodV2Client;
 import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
-import no.nav.ezbrev.consumer.fasit.FasitConsumer;
 import no.nav.ezbrev.consumer.metaforce.MetawriteClient;
-import no.nav.ezbrev.service.fasit.to.Credential;
-import no.nav.ezbrev.util.Environment;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -28,21 +25,6 @@ public class FasitConfig {
     @Bean
     public DokprodV2Client dokprodV2Client() {
         return new DokprodV2Client();
-    }
-
-    @Bean
-    public Credential srvEzbrevU(FasitConsumer fasitConsumer) {
-        return fasitConsumer.getCredentialAndCert(Environment.U);
-    }
-
-    @Bean
-    public Credential srvEzbrevT(FasitConsumer fasitConsumer) {
-        return fasitConsumer.getCredentialAndCert(Environment.T);
-    }
-
-    @Bean
-    public Credential srvEzbrevQ(FasitConsumer fasitConsumer) {
-        return fasitConsumer.getCredentialAndCert(Environment.Q);
     }
 
     @Bean

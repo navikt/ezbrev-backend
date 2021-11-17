@@ -34,7 +34,7 @@ import java.util.Optional;
 @Slf4j
 @RestController
 @RequestMapping(value = "/rest", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-t4.nais.preprod.local", "https://ezbrev-frontend-q4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-q4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class SammenlignController {
 
 	private final HentDokumentConsumer hentDokumentConsumer;
@@ -60,22 +60,22 @@ public class SammenlignController {
 	@PostMapping(value = "/sammenlign")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "sammenlign"}, percentiles = {0.5, 0.95})
 	public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign) throws Exception{
+		log.info("EzBRev har mottat kall for å sammenligne brev");
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "sammenlign");
 		String env = sammenlign.getEnv();
 		EzbrevAssert.hasText(env, "Miljø ikke spesifisert.");
 		BestillResponse response;
 		if (sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null) {
-
 			String xml = sammenlign.getXmlData() != null ? sammenlign.getXmlData() :
 					brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId()).get().getXmlInnhold();
 			EzbrevAssert.notNull(xml, "Finner ikke XML.");
+			log.info("Fant brevdata! Bestiller fra dokprod");
 			response = dokprodConsumer.bestill(env, Bestill.builder()
 					.xml(xml)
 					.brevmal(sammenlign.getBrevmal())
 					.rediger(false)
 					.build());
 		} else {
-
 			response = hentDokumentConsumer.getDokument(sammenlign.getJournalpostId(), sammenlign.getDokumentInfoId(), env);
 		}
 		log.info(String.format("%s har sammelignet to pdf med journalpostId=%s, brevdataId=%s og dokumentInfoId=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID),

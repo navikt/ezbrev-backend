@@ -32,7 +32,7 @@ import java.net.UnknownHostException;
 @RestController
 @RequestMapping("/internal")
 @Slf4j
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-t4.nais.preprod.local", "http://127.0.0.1:3000", "http://10.33.44.222:3000"}, allowCredentials = "true")
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-q4.nais.preprod.local", "http://127.0.0.1:3000", "http://10.33.44.222:3000"}, allowCredentials = "true")
 public class SelftestController {
 
 	// Application is up and running
