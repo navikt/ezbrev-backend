@@ -44,9 +44,7 @@ public class JoarkSqlService extends AbstractEnvIndependentSqlService implements
 
 	@Override
 	public XmlResult getXmlForJpId(Long jpid, String env) {
-		log.info("Prøver å hente fra joark");
 		List<Map<String, Object>> maps = getJdbcTemplate(env).queryForList(BASE_QUERY + " AND j.JOURNALPOST_ID = ?", jpid);
-		log.info("Hentet fra joark.");
 		return mapToXmlResult(maps);
 	}
 

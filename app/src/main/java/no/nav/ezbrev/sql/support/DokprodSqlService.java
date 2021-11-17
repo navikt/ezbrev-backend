@@ -39,9 +39,7 @@ public class DokprodSqlService extends AbstractEnvIndependentSqlService implemen
 
 	@Override
 	public XmlResult getXmlForJpId(Long jpid, String env) {
-		log.info("Prøver å hente fra dokprod");
 		List<Map<String, Object>> maps = getJdbcTemplate(env).queryForList(BASE_QUERY + " WHERE f.JOURNALPOST_ID = ?", jpid);
-		log.info("Har hentet fra dokprod");
 		return mapToXmlResult(maps);
 	}
 

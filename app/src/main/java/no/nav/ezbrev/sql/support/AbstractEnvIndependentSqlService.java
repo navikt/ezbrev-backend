@@ -53,13 +53,10 @@ public abstract class AbstractEnvIndependentSqlService {
 			});
 
 	protected XmlResult mapToXmlResult(List<Map<String, Object>> maps) {
-		log.info("Forsøker å mappe resultatet ");
 		if (maps.isEmpty()) {
 			return new XmlResult();
 		}
 		String mottakerId = (String) maps.get(0).get(mottakerColumn());
-		log.info("mottakerId= " + mottakerId);
-		log.info("Bygger cache");
 		LoadingCache<Long, XmlResult.Journalpost> jps = CacheBuilder.newBuilder()
 				.build(new CacheLoader<Long, XmlResult.Journalpost>() {
 					@Override
@@ -67,7 +64,6 @@ public abstract class AbstractEnvIndependentSqlService {
 						return XmlResult.Journalpost.builder().journalpostId(key).build();
 					}
 				});
-		log.info("cache bygget");
 		maps.stream().forEach(row -> {
 			try {
 				jps.get(getBigDecAsLong(row, "JOURNALPOST_ID"))
@@ -84,12 +80,9 @@ public abstract class AbstractEnvIndependentSqlService {
 
 		});
 		List<XmlResult.Journalpost> journalposts = Lists.newArrayList(jps.asMap().values());
-		log.info("Har opprettet journalposts");
 		journalposts.forEach(journalpost -> sort(journalpost.getDokuments()));
 		journalposts.forEach(journalpost -> log.info(""+journalpost.getJournalpostId()));
-		log.info("Har sortert journalposts");
 		sort(journalposts);
-		log.info("sort v2");
 		return XmlResult.builder()
 				.mottakerId(mottakerId)
 				.journalposts(journalposts)

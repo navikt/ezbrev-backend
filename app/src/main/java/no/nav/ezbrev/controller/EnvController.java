@@ -155,7 +155,6 @@ public class EnvController {
 		List<BrevpakkeVersion> versions = Arrays.asList(Objects.requireNonNull(restTemplateMap.get("restTemplate_" + env.charAt(0))
 				.getForObject(String.format(VERA_VERSION_URL, brevpakkeNavn, env), BrevpakkeVersion[].class)));
 		Assert.isTrue(versions.size() == 1, "Fant ikke brevpakkeversjon");
-		log.info("Fant brevpakken");
 		return BrevpakkeVersion.builder().version(versions.get(0).getVersion()).build();
 	}
 

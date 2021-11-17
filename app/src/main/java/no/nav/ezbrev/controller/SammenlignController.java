@@ -66,7 +66,6 @@ public class SammenlignController {
 		EzbrevAssert.hasText(env, "Miljø ikke spesifisert.");
 		BestillResponse response;
 		if (sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null) {
-			log.info("henter data i brevdatarepository");
 			String xml = sammenlign.getXmlData() != null ? sammenlign.getXmlData() :
 					brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId()).get().getXmlInnhold();
 			EzbrevAssert.notNull(xml, "Finner ikke XML.");
@@ -77,7 +76,6 @@ public class SammenlignController {
 					.rediger(false)
 					.build());
 		} else {
-			log.info("else hentdokument");
 			response = hentDokumentConsumer.getDokument(sammenlign.getJournalpostId(), sammenlign.getDokumentInfoId(), env);
 		}
 		log.info(String.format("%s har sammelignet to pdf med journalpostId=%s, brevdataId=%s og dokumentInfoId=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID),
