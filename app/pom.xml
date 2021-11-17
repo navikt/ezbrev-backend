@@ -25,11 +25,6 @@
 		</plugins>
 	</build>
 
-	<properties>
-		<junit.version>5.4.0</junit.version>
-	</properties>
-
-
 	<dependencies>
 		<dependency>
 			<groupId>io.projectreactor</groupId>
@@ -279,12 +274,10 @@
 		<dependency>
 			<groupId>org.junit.vintage</groupId>
 			<artifactId>junit-vintage-engine</artifactId>
-			<version>5.4.2</version>
 		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter</artifactId>
-			<version>5.4.2</version>
 		</dependency>
 
 	</dependencies>
