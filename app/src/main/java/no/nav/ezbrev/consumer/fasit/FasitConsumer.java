@@ -46,6 +46,7 @@ public class FasitConsumer {
 			case V1:
 				return getDokprod(env).getWebservice("DokumentkatalogInfo_v1");
 			case V2:
+
 				return getDokprod(env).getWebservice("DokumentkatalogInfo_v2");
 			case V4:
 				return getDokprod(env).getWebservice("DokumentkatalogInfo_v4");
@@ -57,11 +58,11 @@ public class FasitConsumer {
 	public String getDokkatRest(String env, DokkatVersion dokkatVersion) {
 		switch (dokkatVersion) {
 			case V2:
-				return client.getApplication(env, DOKKAT).getRestservice("DokumenttypeInfo_v2");
+				return "https://app-" + env + ".adeo.no/dokkat/rest/dokumenttypeinfo/v2";
 			case V3:
-				return client.getApplication(env, DOKKAT).getRestservice("DokumenttypeInfo_v3");
+				return "https://app-" + env + ".adeo.no/dokkat/rest/dokumenttypeinfo/v3";
 			case V4:
-				return client.getApplication(env, DOKKAT).getRestservice("DokumenttypeInfo_v4");
+				return "https://app-" + env + ".adeo.no/dokkat/rest/dokumenttypeinfo/v4";
 			default:
 				throw new IllegalStateException(IMPOSSIBLE);
 		}
