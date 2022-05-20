@@ -32,9 +32,10 @@ public class FasitConsumer {
 			case V1:
 				return getDokprod(env).getWebservice("Dokumentproduksjon_v1");
 			case V2:
-				return getDokprod(env).getWebservice("Dokumentproduksjon_v2");
+				return "https://dokprod-" + env + ".nais.preprod.local/dokprod/ws/dokumentproduksjon/v2";
 			case V3:
-				return getDokprod(env).getWebservice("Dokumentproduksjon_v3");
+				String dokprodUrl = "https://dokprod-" + env + ".nais.preprod.local/dokprod/ws/dokumentproduksjon/v3";
+				return dokprodUrl;
 			default:
 				throw new IllegalStateException(IMPOSSIBLE);
 		}
@@ -71,8 +72,8 @@ public class FasitConsumer {
 	}
 
 	public String getMetaforceMetawriteUrl(String env) {
-		return getMetaforceBaseUrl(env) +
-				"/metaforce/metaforce.Interact.MW_Webservice/metaforce.Interact.Webservice.svc/ws2007HttpBindingMetaWriteService";
+		return "https://app-" + env +
+				".adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService";
 	}
 
 	private String getMetaforceBaseUrl(String env) {
