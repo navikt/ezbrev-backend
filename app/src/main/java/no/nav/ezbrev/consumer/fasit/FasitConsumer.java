@@ -16,7 +16,10 @@ public class FasitConsumer {
 
 	public final FasitClient client;
 	private static final String IMPOSSIBLE = "impossible";
-	private static final String DOKKAT = "dokkat";
+	private static final String PRE_URl = "https://app-";
+	private static final String DOKKAT_POST_URL = ".adeo.no/dokkat/rest/dokumenttypeinfo/";
+	private static final String DOKPROD_PRE_URL = "https://dokprod-";
+	private static final String DOKPROD_POST_URL = ".nais.preprod.local/dokprod/ws/dokumentproduksjon/";
 
 	public FasitConsumer(FasitClient client) {
 		this.client = client;
@@ -30,12 +33,11 @@ public class FasitConsumer {
 	public String getDokprodWebservice(String env, DokprodVersion dokprodVersion) {
 		switch (dokprodVersion) {
 			case V1:
-				return getDokprod(env).getWebservice("Dokumentproduksjon_v1");
+				return DOKPROD_PRE_URL + env + DOKPROD_POST_URL + "v1";
 			case V2:
-				return "https://dokprod-" + env + ".nais.preprod.local/dokprod/ws/dokumentproduksjon/v2";
+				return DOKPROD_PRE_URL + env + DOKPROD_POST_URL + "v2";
 			case V3:
-				String dokprodUrl = "https://dokprod-" + env + ".nais.preprod.local/dokprod/ws/dokumentproduksjon/v3";
-				return dokprodUrl;
+				return DOKPROD_PRE_URL + env + DOKPROD_POST_URL + "v3";
 			default:
 				throw new IllegalStateException(IMPOSSIBLE);
 		}
@@ -58,28 +60,19 @@ public class FasitConsumer {
 	public String getDokkatRest(String env, DokkatVersion dokkatVersion) {
 		switch (dokkatVersion) {
 			case V2:
-				return "https://app-" + env + ".adeo.no/dokkat/rest/dokumenttypeinfo/v2";
+				return PRE_URl + env + DOKKAT_POST_URL + "v2";
 			case V3:
-				return "https://app-" + env + ".adeo.no/dokkat/rest/dokumenttypeinfo/v3";
+				return PRE_URl + env + DOKKAT_POST_URL + "v3";
 			case V4:
-				return "https://app-" + env + ".adeo.no/dokkat/rest/dokumenttypeinfo/v4";
+				return PRE_URl + env + DOKKAT_POST_URL + "v4";
 			default:
 				throw new IllegalStateException(IMPOSSIBLE);
 		}
 	}
 
-	public String getMetaforceGeneralserviceUrl(String env) {
-		return getDokprod(env).getBaseUrl("metaforceEndpoint");
-	}
-
 	public String getMetaforceMetawriteUrl(String env) {
-		return "https://app-" + env +
+		return PRE_URl + env +
 				".adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService";
-	}
-
-	private String getMetaforceBaseUrl(String env) {
-		String generalserviceUrl = getMetaforceGeneralserviceUrl(env);
-		return StringUtils.substringBefore(generalserviceUrl, "/metaforce/");
 	}
 
 	private FasitClient.Application getDokprod(String env) {
