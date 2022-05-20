@@ -16,7 +16,10 @@ public class FasitConsumer {
 
 	public final FasitClient client;
 	private static final String IMPOSSIBLE = "impossible";
-	private static final String DOKKAT = "dokkat";
+	private static final String PRE_URl = "https://app-";
+	private static final String DOKKAT_POST_URL = ".adeo.no/dokkat/rest/dokumenttypeinfo/";
+	private static final String DOKPROD_PRE_URL = "https://dokprod-";
+	private static final String DOKPROD_POST_URL = ".nais.preprod.local/dokprod/ws/dokumentproduksjon/";
 
 	public FasitConsumer(FasitClient client) {
 		this.client = client;
@@ -30,11 +33,11 @@ public class FasitConsumer {
 	public String getDokprodWebservice(String env, DokprodVersion dokprodVersion) {
 		switch (dokprodVersion) {
 			case V1:
-				return getDokprod(env).getWebservice("Dokumentproduksjon_v1");
+				return DOKPROD_PRE_URL + env + DOKPROD_POST_URL + "v1";
 			case V2:
-				return getDokprod(env).getWebservice("Dokumentproduksjon_v2");
+				return DOKPROD_PRE_URL + env + DOKPROD_POST_URL + "v2";
 			case V3:
-				return getDokprod(env).getWebservice("Dokumentproduksjon_v3");
+				return DOKPROD_PRE_URL + env + DOKPROD_POST_URL + "v3";
 			default:
 				throw new IllegalStateException(IMPOSSIBLE);
 		}
@@ -45,6 +48,7 @@ public class FasitConsumer {
 			case V1:
 				return getDokprod(env).getWebservice("DokumentkatalogInfo_v1");
 			case V2:
+
 				return getDokprod(env).getWebservice("DokumentkatalogInfo_v2");
 			case V4:
 				return getDokprod(env).getWebservice("DokumentkatalogInfo_v4");
@@ -56,28 +60,19 @@ public class FasitConsumer {
 	public String getDokkatRest(String env, DokkatVersion dokkatVersion) {
 		switch (dokkatVersion) {
 			case V2:
-				return client.getApplication(env, DOKKAT).getRestservice("DokumenttypeInfo_v2");
+				return PRE_URl + env + DOKKAT_POST_URL + "v2";
 			case V3:
-				return client.getApplication(env, DOKKAT).getRestservice("DokumenttypeInfo_v3");
+				return PRE_URl + env + DOKKAT_POST_URL + "v3";
 			case V4:
-				return client.getApplication(env, DOKKAT).getRestservice("DokumenttypeInfo_v4");
+				return PRE_URl + env + DOKKAT_POST_URL + "v4";
 			default:
 				throw new IllegalStateException(IMPOSSIBLE);
 		}
 	}
 
-	public String getMetaforceGeneralserviceUrl(String env) {
-		return getDokprod(env).getBaseUrl("metaforceEndpoint");
-	}
-
 	public String getMetaforceMetawriteUrl(String env) {
-		return getMetaforceBaseUrl(env) +
-				"/metaforce/metaforce.Interact.MW_Webservice/metaforce.Interact.Webservice.svc/ws2007HttpBindingMetaWriteService";
-	}
-
-	private String getMetaforceBaseUrl(String env) {
-		String generalserviceUrl = getMetaforceGeneralserviceUrl(env);
-		return StringUtils.substringBefore(generalserviceUrl, "/metaforce/");
+		return PRE_URl + env +
+				".adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService";
 	}
 
 	private FasitClient.Application getDokprod(String env) {

@@ -51,7 +51,9 @@ public abstract class AbstractVersionedClient<T> extends AbstractWebserviceClien
 			if (version instanceof DokkatVersion) {
 				log.info(String.format("%s har moattt kall til å hente DOKKAT webservice  med env=%s og DokkatVersion=%s",
 						MDC.get(MDCConstants.CONSUMER_ID), env, version));
-				return fasitConsumer.getDokkatWebservice(env, (DokkatVersion) version);
+				String dokkatWebservice = fasitConsumer.getDokkatWebservice(env, (DokkatVersion) version);
+				log.info("Dokkat webservice return url med {}", dokkatWebservice);
+				return dokkatWebservice;
 			} else if (version instanceof DokprodVersion) {
 				log.info(String.format("%s har moattt kall til å hente DOKPROD webservice  med env=%s og DokprodVersion=%s",
 						MDC.get(MDCConstants.CONSUMER_ID), env, version));
