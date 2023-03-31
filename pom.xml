@@ -365,7 +365,7 @@
 					<toolchains>
 						<jdk>
 							<version>1.8</version>
-							<vendor>openjdk</vendor>
+							<vendor>Ibm</vendor>
 						</jdk>
 					</toolchains>
 				</configuration>
