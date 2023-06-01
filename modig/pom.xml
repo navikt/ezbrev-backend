@@ -12,9 +12,6 @@
 
 	<artifactId>modig</artifactId>
 
-	<properties>
-	</properties>
-
 	<dependencies>
 		<dependency>
 			<groupId>org.apache.wss4j</groupId>
