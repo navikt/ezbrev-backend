@@ -42,7 +42,7 @@
 		<prometheus.version>0.3.0</prometheus.version>
 		<hamcrest.version>2.1</hamcrest.version>
 		<resilience4j.version>0.11.0</resilience4j.version>
-		<cxf.version>3.5.5</cxf.version>
+		<cxf.version>3.2.4</cxf.version>
 		<wiremock-standalone.version>2.15.0</wiremock-standalone.version>
 		<dokkat-api>10.0.2</dokkat-api>
 		<swagger.version>2.8.0</swagger.version>
@@ -54,8 +54,8 @@
 
 		<jbossxacml.version>2.0.9.Final</jbossxacml.version>
 
-		<wss4j.version>2.4.1</wss4j.version>
-		<picketbox.version>4.0.14.Final-redhat-2</picketbox.version>
+		<wss4j.version>2.2.1</wss4j.version>
+		<picketbox.version>4.0.14.Final</picketbox.version>
 	</properties>
 
 	<dependencyManagement>
