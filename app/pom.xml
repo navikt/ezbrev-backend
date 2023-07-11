@@ -31,11 +31,12 @@
 			<artifactId>reactor-core</artifactId>
 			<version>3.2.9.RELEASE</version>
 		</dependency>
+
 		<dependency>
-			<groupId>no.nav.modig</groupId>
-			<artifactId>modig-security-core</artifactId>
-			<version>3.0.6</version>
+			<groupId>no.nav.ezbrev</groupId>
+			<artifactId>modig</artifactId>
 		</dependency>
+
 		<!--CXF dependencies-->
 		<dependency>
 			<groupId>org.apache.cxf</groupId>
@@ -53,16 +54,6 @@
 			<groupId>org.apache.httpcomponents</groupId>
 			<artifactId>httpclient</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>no.nav.modig</groupId>
-			<artifactId>modig-security-ws</artifactId>
-		</dependency>
-        <dependency>
-            <groupId>no.nav.modig</groupId>
-            <artifactId>modig-testcertificates</artifactId>
-            <version>[1.2.2,)</version>
-        </dependency>
-
 		<dependency>
 			<groupId>com.github.ben-manes.caffeine</groupId>
 			<artifactId>caffeine</artifactId>
