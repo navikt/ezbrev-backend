@@ -1,5 +1,5 @@
 CREATE TABLE bestilling (
-  bestilling_id  NUMBER(19),
+  bestilling_id  NUMBER(19)    NOT NULL,
   environment    VARCHAR2(3)   NOT NULL,
   systemid       VARCHAR2(4)   NOT NULL,
   brevreferanse  VARCHAR2(50)  NULL,
