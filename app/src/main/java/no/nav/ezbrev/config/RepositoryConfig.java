@@ -11,6 +11,7 @@ import oracle.net.ns.SQLnetDef;
 import oracle.ucp.jdbc.PoolDataSource;
 import oracle.ucp.jdbc.PoolDataSourceFactory;
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.configuration.FluentConfiguration;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -68,12 +69,13 @@ public class RepositoryConfig {
 
 	@Bean(initMethod = "migrate")
 	public Flyway flyway(DataSource dataSource) {
-		Flyway flyway = new Flyway();
-		flyway.setBaselineOnMigrate(true);
-		flyway.setTable("schema_version");
-		flyway.setOutOfOrder(true);
-		flyway.setValidateOnMigrate(false);
-		flyway.setDataSource(dataSource);
-		return flyway;
+		return new Flyway(
+				new FluentConfiguration()
+						.baselineOnMigrate(true)
+						.table("schema_version")
+						.outOfOrder(true)
+						.validateOnMigrate(false)
+						.dataSource(dataSource)
+		);
 	}
 }

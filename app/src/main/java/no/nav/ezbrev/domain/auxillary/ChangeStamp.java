@@ -27,7 +27,6 @@ public class ChangeStamp implements Serializable {
 	@JsonSerialize(using = LocalDateTimeSerializer.class)
 	@JsonDeserialize(using = LocalDateTimeDeserializer.class)
 	@Column(name = "opprettet_dato", nullable = false, updatable = false, columnDefinition = "TIMESTAMP")
-	@Type(type = "org.jadira.usertype.dateandtime.threeten.PersistentLocalDateTime")
 	private LocalDateTime opprettetDato;
 
 	@Column(name = "endret_av")
@@ -36,7 +35,6 @@ public class ChangeStamp implements Serializable {
 	@JsonSerialize(using = LocalDateTimeSerializer.class)
 	@JsonDeserialize(using = LocalDateTimeDeserializer.class)
 	@Column(name = "endret_dato", columnDefinition = "TIMESTAMP")
-	@Type(type = "org.jadira.usertype.dateandtime.threeten.PersistentLocalDateTime")
 	private LocalDateTime endretDato;
 
 	/**
