@@ -1,7 +1,6 @@
 package no.nav.ezbrev;
 
 import no.nav.ezbrev.domain.Constants;
-import no.nav.ezbrev.security.WebSecurity;
 import no.nav.ezbrev.security.internal.User;
 import no.nav.modig.testcertificates.TestCertificates;
 import org.slf4j.MDC;
@@ -32,7 +31,7 @@ import javax.servlet.http.HttpServletResponse;
  */
 @Configuration
 @EnableAutoConfiguration
-@Import({ApplicationConfig.class, WebSecurity.class})
+@Import({ApplicationConfig.class})
 public class EzbrevInitializer extends SpringBootServletInitializer {
 
 	@Override

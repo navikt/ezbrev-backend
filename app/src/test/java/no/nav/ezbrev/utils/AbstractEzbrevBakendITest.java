@@ -3,8 +3,6 @@ package no.nav.ezbrev.utils;
 
 import com.github.tomakehurst.wiremock.client.WireMock;
 import no.nav.ezbrev.config.mdc.MDCConstants;
-import no.nav.freg.security.oidc.auth.common.OidcTokenAuthentication;
-import no.nav.freg.security.oidc.idp.validation.ValidationResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.MDC;
@@ -17,7 +15,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.cache.CacheManager;
 import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import javax.inject.Inject;
@@ -54,8 +51,6 @@ public class AbstractEzbrevBakendITest {
 		WireMock.resetToDefault();
 		WireMock.resetAllRequests();
 		MDC.put(MDCConstants.MDC_CALL_ID, CALL_ID);
-		SecurityContextHolder.getContext()
-				.setAuthentication(new OidcTokenAuthentication("test", "test", ValidationResult.builder().build()));
 		cacheManager.getCache(BREVMALER_CACHENAME).clear();
 
 	}
