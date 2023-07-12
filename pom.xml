@@ -17,7 +17,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>2.1.3.RELEASE</version>
+		<version>2.7.13</version>
 	</parent>
 
 	<distributionManagement>
@@ -34,7 +34,7 @@
 	</distributionManagement>
 
 	<properties>
-		<spring.parent.version>2.1.3.RELEASE</spring.parent.version>
+		<spring.parent.version>2.7.13</spring.parent.version>
 		<additionalparam>-Xdoclint:none</additionalparam>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<retry.version>1.2.2.RELEASE</retry.version>
@@ -48,14 +48,13 @@
 		<swagger.version>2.8.0</swagger.version>
 		<h2.version>1.4.197</h2.version>
 		<oracle.version>12.2.0.1</oracle.version>
-		<hibernate.version>5.1.14.Final</hibernate.version>
-		<flyway.version>5.0.3</flyway.version>
 		<pdfbox.version>2.0.24</pdfbox.version>
 
 		<jbossxacml.version>2.0.9.Final</jbossxacml.version>
 
 		<wss4j.version>2.2.1</wss4j.version>
 		<picketbox.version>4.0.14.Final</picketbox.version>
+		<maven-resources-plugin.version>3.1.0</maven-resources-plugin.version>
 	</properties>
 
 	<dependencyManagement>
@@ -166,6 +165,10 @@
 				<artifactId>org.springframework.security.web</artifactId>
 			</dependency>
 			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-validation</artifactId>
+			</dependency>
+			<dependency>
 				<groupId>javax.inject</groupId>
 				<artifactId>javax.inject</artifactId>
 				<version>1</version>
@@ -216,6 +219,22 @@
 				<version>3.1.4</version>
 				<classifier>jaxws</classifier>
 			</dependency>
+			<dependency>
+				<groupId>com.testautomationguru.pdfutil</groupId>
+				<artifactId>pdf-util</artifactId>
+				<version>0.0.3</version>
+			</dependency>
+			<dependency>
+				<groupId>de.redsix</groupId>
+				<artifactId>pdfcompare</artifactId>
+				<version>1.1.40</version>
+			</dependency>
+			<dependency>
+				<groupId>io.projectreactor</groupId>
+				<artifactId>reactor-core</artifactId>
+				<version>3.2.9.RELEASE</version>
+			</dependency>
+
 
 			<dependency>
 				<groupId>org.springframework.ws</groupId>
@@ -229,6 +248,12 @@
 			<dependency>
 				<groupId>org.springframework.ws</groupId>
 				<artifactId>spring-xml</artifactId>
+				<version>3.0.7.RELEASE</version>
+			</dependency>
+			<dependency>
+				<groupId>com.github.romankh3</groupId>
+				<artifactId>image-comparison</artifactId>
+				<version>3.1.1</version>
 			</dependency>
 			<dependency>
 				<groupId>no.nav.brevogarkiv</groupId>
@@ -239,9 +264,27 @@
 			<!-- Test dependencies -->
 
 			<dependency>
+				<groupId>org.mockito</groupId>
+				<artifactId>mockito-junit-jupiter</artifactId>
+				<version>4.5.1</version>
+				<scope>test</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework</groupId>
+				<artifactId>spring-test</artifactId>
+				<version>5.3.28</version>
+				<scope>test</scope>
+			</dependency>
+			<dependency>
 				<groupId>com.github.tomakehurst</groupId>
 				<artifactId>wiremock-standalone</artifactId>
 				<version>${wiremock-standalone.version}</version>
+				<scope>test</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-contract-wiremock</artifactId>
+				<version>2.1.1.RELEASE</version>
 				<scope>test</scope>
 			</dependency>
 
@@ -280,12 +323,6 @@
 	<dependencies>
 		<!--Spring data-->
 
-		<!--Må vi bruke jadira? Jadira støtter ikke hibernate 5.2.x. Må derfor bruke 5.1.14-->
-		<dependency>
-			<groupId>org.jadira.usertype</groupId>
-			<artifactId>usertype.extended</artifactId>
-			<version>5.0.0.GA</version>
-		</dependency>
 		<dependency>
 			<groupId>com.oracle</groupId>
 			<artifactId>ojdbc8</artifactId>

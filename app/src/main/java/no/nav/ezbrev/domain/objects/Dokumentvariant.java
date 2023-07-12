@@ -65,7 +65,6 @@ public class Dokumentvariant extends AbstractDomainObject {
 	@JsonSerialize(using = LocalDateTimeSerializer.class)
 	@JsonDeserialize(using = LocalDateTimeDeserializer.class)
 	@Column(name = "godkjent_dato", nullable = false, columnDefinition = "TIMESTAMP")
-	@Type(type = "org.jadira.usertype.dateandtime.threeten.PersistentLocalDateTime")
 	private LocalDateTime godkjentDato;
 
 	@Column(name = "godkjent_av", nullable = false)
