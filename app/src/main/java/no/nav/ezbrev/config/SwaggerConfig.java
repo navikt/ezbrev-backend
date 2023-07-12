@@ -23,13 +23,13 @@ import java.util.Collections;
  * @author Ugur Alpay Cenar, Visma Consulting.
  */
 @Configuration
-@EnableSwagger2
+// @EnableSwagger2
 public class SwaggerConfig {
 
     @Value("${APP_VERSION}")
     private String version;
 
-    @Bean
+    // @Bean
     public Docket api() {
         return new Docket(DocumentationType.SWAGGER_2)
                 .groupName("Rest")
@@ -41,7 +41,7 @@ public class SwaggerConfig {
                 .apiInfo(apiInfo());
     }
 
-    @Bean
+    // @Bean
     public Docket internalApi() {
         return new Docket(DocumentationType.SWAGGER_2)
                 .groupName("Selftest")
@@ -53,7 +53,7 @@ public class SwaggerConfig {
                 .apiInfo(apiInfo());
     }
 
-    @Bean
+    // @Bean
     UiConfiguration uiConfig() {
         return UiConfigurationBuilder.builder()
                 .deepLinking(true)
