@@ -1,8 +1,8 @@
 package no.nav.ezbrev.controller;
 
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.dokkat.DokumentkatalogAdminRestConsumer;
@@ -70,10 +70,10 @@ public class EnvController {
 
 	}
 
-	@ApiOperation(value = "Env", notes = "Dette kallet returnerer alle tilgjengelige miljøer.")
+	@Operation(summary = "Env", description = "Dette kallet returnerer alle tilgjengelige miljøer.")
 	@ApiResponses(value = {
-			@ApiResponse(code = 200, message = "OK"),
-			@ApiResponse(code = 500, message = "Teknisk feil")
+			@ApiResponse(responseCode = "200", description = "OK"),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil")
 	})
 	@GetMapping(value = "/env")
 	@ResponseBody
@@ -84,10 +84,10 @@ public class EnvController {
 		return Environment.environmentsForDisplay;
 	}
 
-	@ApiOperation(value = "Sammenlign", notes = "Dette kallet returnerer alle brevmalene som er tilgjengelig for det gitte miljøet.")
+	@Operation(summary = "Sammenlign", description = "Dette kallet returnerer alle brevmalene som er tilgjengelig for det gitte miljøet.")
 	@ApiResponses(value = {
-			@ApiResponse(code = 200, message = "OK"),
-			@ApiResponse(code = 500, message = "Teknisk feil, miljøet finnes ikke")
+			@ApiResponse(responseCode = "200", description = "OK"),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil, miljøet finnes ikke")
 	})
 	@GetMapping(value = "brevmaler/{env}")
 	@Cacheable(BREVMALER_CACHENAME)
@@ -132,11 +132,11 @@ public class EnvController {
 	}
 
 
-	@ApiOperation(value = "Sammenlign", notes = "Dette kallet returnerer brevpakkeversjonen for den gitte brevpakken i det gitte miljøet.")
+	@Operation(summary = "Sammenlign", description = "Dette kallet returnerer brevpakkeversjonen for den gitte brevpakken i det gitte miljøet.")
 	@ApiResponses(value = {
-			@ApiResponse(code = 200, message = "OK"),
-			@ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(code = 500, message = "Teknisk feil, miljø eller brevpakke finnes ikke")
+			@ApiResponse(responseCode = "200", description = "OK"),
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil, miljø eller brevpakke finnes ikke")
 	})
 	@GetMapping(value = "/brevpakkeversjon/{brevpakke}/{env}")
 	@ResponseBody

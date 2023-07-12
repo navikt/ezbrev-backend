@@ -1,9 +1,9 @@
 package no.nav.ezbrev.controller;
 
 
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
@@ -61,11 +61,11 @@ public class XMLController {
 
 	}
 
-	@ApiOperation(value = "Brevdata", notes = "Dette kallet tar inn brevdataiden for å finne tilhørende png-sider.")
+	@Operation(summary = "Brevdata", description = "Dette kallet tar inn brevdataiden for å finne tilhørende png-sider.")
 	@ApiResponses(value = {
-			@ApiResponse(code = 200, message = "OK"),
-			@ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(code = 500, message = "Teknisk feil")
+			@ApiResponse(responseCode = "200", description = "OK"),
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil")
 	})
 	@GetMapping(value = "/getbrevdatabyid/{brevdataID}")
 	@ResponseBody

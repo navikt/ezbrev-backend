@@ -1,8 +1,8 @@
 package no.nav.ezbrev.controller;
 
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.multienv.Environment;
@@ -61,12 +61,12 @@ public class GodkjennController {
 		this.godkjennService = godkjennService;
 	}
 
-	@ApiOperation(value = "Godkjenn", notes = "Dette kallet tar inn et godkjenn-objekt og returnerer en respons med en melding om" +
+	@Operation(summary = "Godkjenn", description = "Dette kallet tar inn et godkjenn-objekt og returnerer en respons med en melding om" +
 			"resultatet av godkjenningen.")
 	@ApiResponses(value = {
-			@ApiResponse(code = 200, message = "OK"),
-			@ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(code = 500, message = "Teknisk feil")
+			@ApiResponse(responseCode = "200", description = "OK"),
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil")
 	})
 	@PostMapping(value = "/brevdata/godkjenn")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "godkjenn"}, percentiles = {0.5, 0.95})
@@ -97,11 +97,11 @@ public class GodkjennController {
 
 	}
 
-	@ApiOperation(value = "Hent godkjent", notes = "Dette kallet tar inn brevdataiden for å finne tilhørende godkjente pdf.")
+	@Operation(summary = "Hent godkjent", description = "Dette kallet tar inn brevdataiden for å finne tilhørende godkjente pdf.")
 	@ApiResponses(value = {
-			@ApiResponse(code = 200, message = "OK"),
-			@ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(code = 500, message = "Teknisk feil")
+			@ApiResponse(responseCode = "200", description = "OK"),
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil")
 	})
 	@GetMapping(value = "/brevdata/hentLastGodkjent/{brevdataId}")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "hentLastGodkjent"}, percentiles = {0.5, 0.95})
