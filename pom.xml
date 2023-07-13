@@ -193,9 +193,8 @@
 			<!-- Tjenestespesifikasjoner -->
 			<dependency>
 				<groupId>no.nav.tjenester</groupId>
-				<artifactId>nav-dokumentproduksjon-v3-tjenestespesifikasjon</artifactId>
-				<version>3.3.0</version>
-				<classifier>jaxws</classifier>
+				<artifactId>dok-nav-dokumentproduksjon-v3-tjenestespesifikasjon</artifactId>
+				<version>17-28cdad3</version>
 			</dependency>
 			<dependency>
 				<groupId>no.nav.tjenester.brevogarkiv</groupId>

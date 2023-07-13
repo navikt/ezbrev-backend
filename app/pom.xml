@@ -86,8 +86,7 @@
 
 		<dependency>
 			<groupId>no.nav.tjenester</groupId>
-			<artifactId>nav-dokumentproduksjon-v3-tjenestespesifikasjon</artifactId>
-			<classifier>jaxws</classifier>
+			<artifactId>dok-nav-dokumentproduksjon-v3-tjenestespesifikasjon</artifactId>
 		</dependency>
 
 
