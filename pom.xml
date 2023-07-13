@@ -54,7 +54,7 @@
 
 		<jbossxacml.version>2.0.9.Final</jbossxacml.version>
 
-		<wss4j.version>2.2.1</wss4j.version>
+		<wss4j.version>2.4.1</wss4j.version>
 		<picketbox.version>4.0.14.Final</picketbox.version>
 		<maven-resources-plugin.version>3.1.0</maven-resources-plugin.version>
 	</properties>
