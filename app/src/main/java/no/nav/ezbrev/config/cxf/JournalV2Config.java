@@ -17,12 +17,12 @@ public class JournalV2Config {
 	private String ENDPOINT_URL = "https://wasapp-TEMPLATE_ENV.adeo.no/joark/Journal/v2";
 	private final ServiceuserAlias serviceuserAlias;
 
-	private final DokumentproduksjonInfoV1Timeouts timeouts;
+	private final JournalV2Timouts timeouts;
 
 	private final NavAppCertAlias navAppCertAlias;
 	private final STSConfig stsConfig;
 
-	public JournalV2Config(ServiceuserAlias serviceuserAlias, DokumentproduksjonInfoV1Timeouts timeouts, NavAppCertAlias navAppCertAlias, STSConfig stsConfig) {
+	public JournalV2Config(ServiceuserAlias serviceuserAlias, JournalV2Timouts timeouts, NavAppCertAlias navAppCertAlias, STSConfig stsConfig) {
 		this.serviceuserAlias = serviceuserAlias;
 		this.timeouts = timeouts;
 		this.navAppCertAlias = navAppCertAlias;

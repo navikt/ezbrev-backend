@@ -197,12 +197,6 @@
 				<version>17-28cdad3</version>
 			</dependency>
 			<dependency>
-				<groupId>no.nav.tjenester.brevogarkiv</groupId>
-				<artifactId>dokumentproduksjoninfo-tjenestespesifikasjon</artifactId>
-				<version>2.1.0</version>
-				<classifier>jaxws</classifier>
-			</dependency>
-			<dependency>
 				<groupId>no.nav.tjenester</groupId>
 				<artifactId>nav-journal-v2-tjenestespesifikasjon</artifactId>
 				<version>1.0.3</version>

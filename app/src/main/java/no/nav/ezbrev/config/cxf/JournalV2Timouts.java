@@ -12,16 +12,15 @@ import javax.xml.namespace.QName;
 import java.util.HashMap;
 import java.util.Map;
 
-import static no.nav.tjeneste.domene.brevogarkiv.dokumentproduksjoninfo.v1.DokumentproduksjonInfoV1_Service.SERVICE;
 
-/**
- * @author Joakim Bjørnstad, Jbit AS
- */
 @Setter
 @ToString
 @Slf4j
 @Configuration
 public class JournalV2Timouts {
+	// FIXME er dette egentlig riktig? appen hadde dokumentprouksjonsinfo som dependency kun for en konstant med disse verdiene, men den brukes jo i journalV2-integrasjonen, blir ikke dette feil?
+	public static final QName SERVICE = new QName("http://nav.no/tjeneste/domene/brevogarkiv/dokumentproduksjoninfo/v1/", "DokumentproduksjonInfo_v1");
+
 	@Value("${dokprod.ArkiverDokumentproduksjon_v1.defaultreceivetimeoutms:#{null}}")
 	@Getter
 	private Long defaultReceiveTimeoutms;
