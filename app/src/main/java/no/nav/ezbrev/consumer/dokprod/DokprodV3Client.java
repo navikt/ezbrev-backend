@@ -3,7 +3,6 @@ package no.nav.ezbrev.consumer.dokprod;
 import no.nav.ezbrev.config.sts.STSConfig;
 import no.nav.ezbrev.consumer.AbstractVersionedClient;
 import no.nav.ezbrev.service.fasit.DokprodVersion;
-import no.nav.ezbrev.service.fasit.WebVersion;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.DokumentproduksjonV3;
 import org.apache.cxf.Bus;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
@@ -42,7 +41,7 @@ public class DokprodV3Client extends AbstractVersionedClient<DokumentproduksjonV
 	}
 
 	@Override
-	protected WebVersion getVersion() {
+	protected DokprodVersion getVersion() {
 		return DokprodVersion.V3;
 	}
 }

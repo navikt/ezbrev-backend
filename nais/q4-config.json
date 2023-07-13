@@ -1,6 +1,6 @@
 {
   "DOKUMENTPRODUKSJONV2_URL": "https://dokprod-q4.nais.preprod.local/dokprod/ws/dokumentproduksjon/v2",
-  "DOKUMENTTYPEINFO_V4_URL": "https://app-q4.adeo.no/dokkat/rest/dokumenttypeinfo/v4",
+  "DOKUMENTTYPEINFO_V4_URL": "https://dokmet-q4.dev.intern.nav.no/rest/dokumenttypeinfo/",
   "JOURNAL_V2_URL": "https://wasapp-q4.adeo.no/joark/Journal/v2",
   "SECURITYTOKENSERVICE_URL": "https://sts-q4.preprod.local/SecurityTokenServiceProvider/",
   "JOURNALV3_URL": "https://dokarkiv-q4.nais.preprod.local/services/journal/v3",

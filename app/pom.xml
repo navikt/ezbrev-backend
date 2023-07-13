@@ -75,8 +75,8 @@
 
 		<!-- Api -->
 		<dependency>
-			<groupId>no.nav.dokkat</groupId>
-			<artifactId>dokkat-api</artifactId>
+			<groupId>no.nav.dokmet</groupId>
+			<artifactId>api</artifactId>
 		</dependency>
 
 		<dependency>

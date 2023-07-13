@@ -5,9 +5,7 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
-import no.nav.ezbrev.service.fasit.DokkatVersion;
 import no.nav.ezbrev.service.fasit.DokprodVersion;
-import no.nav.ezbrev.service.fasit.WebVersion;
 import org.slf4j.MDC;
 
 import java.util.concurrent.TimeUnit;
@@ -46,18 +44,12 @@ public abstract class AbstractVersionedClient<T> extends AbstractWebserviceClien
 
 	protected String getWebservice(String env) {
 		MDC.put(MDCConstants.CONSUMER_ID, "getWebservice");
-		WebVersion version = getVersion();
+		DokprodVersion version = getVersion();
 		try {
-			if (version instanceof DokkatVersion) {
-				log.info(String.format("%s har moattt kall til å hente DOKKAT webservice  med env=%s og DokkatVersion=%s",
-						MDC.get(MDCConstants.CONSUMER_ID), env, version));
-				String dokkatWebservice = fasitConsumer.getDokkatWebservice(env, (DokkatVersion) version);
-				log.info("Dokkat webservice return url med {}", dokkatWebservice);
-				return dokkatWebservice;
-			} else if (version instanceof DokprodVersion) {
+			if (version != null) {
 				log.info(String.format("%s har moattt kall til å hente DOKPROD webservice  med env=%s og DokprodVersion=%s",
 						MDC.get(MDCConstants.CONSUMER_ID), env, version));
-				return fasitConsumer.getDokprodWebservice(env, (DokprodVersion) version);
+				return fasitConsumer.getDokprodWebservice(env, version);
 			}
 		} catch (IllegalStateException e) {
 			log.warn(String.format("%s Fant ingen webservise for env:%s, version= %s",
@@ -69,6 +61,6 @@ public abstract class AbstractVersionedClient<T> extends AbstractWebserviceClien
 		return null;
 	}
 
-	protected abstract WebVersion getVersion();
+	protected abstract DokprodVersion getVersion();
 
 }
