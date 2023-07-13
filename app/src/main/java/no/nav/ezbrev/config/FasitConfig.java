@@ -3,7 +3,6 @@ package no.nav.ezbrev.config;
 import no.nav.brevogarkiv.common.fasit.FasitClient;
 import no.nav.brevogarkiv.common.fasit.FasitUtils;
 import no.nav.ezbrev.config.alias.FasitProperties;
-import no.nav.ezbrev.consumer.dokprod.DokprodV2Client;
 import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
 import no.nav.ezbrev.consumer.metaforce.MetawriteClient;
 import org.springframework.context.annotation.Bean;
@@ -20,11 +19,6 @@ public class FasitConfig {
     @Bean
     public DokprodV3Client dokprodV3Client() {
         return new DokprodV3Client();
-    }
-
-    @Bean
-    public DokprodV2Client dokprodV2Client() {
-        return new DokprodV2Client();
     }
 
     @Bean

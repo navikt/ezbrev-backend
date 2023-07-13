@@ -5,6 +5,8 @@ import no.nav.brevogarkiv.common.fasit.FasitClient;
 import no.nav.ezbrev.service.fasit.DokprodVersion;
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
+
 /**
  * @author Andreas Skomedal, Visma Consulting.
  */
@@ -27,17 +29,8 @@ public class FasitConsumer {
 		return client.getApplication(env, application).getDatasource(dataSourceName);
 	}
 
-	public String getDokprodWebservice(String env, DokprodVersion dokprodVersion) {
-		switch (dokprodVersion) {
-			case V1:
-				return DOKPROD_PRE_URL + env + DOKPROD_POST_URL + "v1";
-			case V2:
-				return DOKPROD_PRE_URL + env + DOKPROD_POST_URL + "v2";
-			case V3:
-				return DOKPROD_PRE_URL + env + DOKPROD_POST_URL + "v3";
-			default:
-				throw new IllegalStateException(IMPOSSIBLE);
-		}
+	public String getDokprodWebservice(String env) {
+		return DOKPROD_PRE_URL + env + DOKPROD_POST_URL + "v3";
 	}
 
 	public String getDokmetRest(String env) {
