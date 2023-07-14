@@ -8,7 +8,6 @@ import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.config.sts.STSConfig;
 import no.nav.ezbrev.consumer.AbstractWebserviceClient;
 import no.nav.ezbrev.consumer.VersionedClient;
-import no.nav.ezbrev.service.fasit.DokprodVersion;
 import no.nav.tjeneste.virksomhet.dokumentproduksjon.v3.DokumentproduksjonV3;
 import org.apache.cxf.Bus;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
@@ -74,13 +73,13 @@ public class DokprodV3Client extends AbstractWebserviceClient<Dokumentproduksjon
 	protected String getWebservice(String env) {
 		MDC.put(MDCConstants.CONSUMER_ID, "getWebservice");
 		try {
-			log.info("{} har moattt kall til å hente DOKPROD webservice  med env={}",
+			log.info("{} har mottatt kall til å hente DOKPROD webservice  med env={}",
 					MDC.get(MDCConstants.CONSUMER_ID), env);
 			return fasitConsumer.getDokprodWebservice(env);
 		} catch (IllegalStateException e) {
-			log.warn("{} Fant ingen webservise for env: {}",
+			log.warn("{} Fant ingen webservice for env: {}",
 					MDC.get(MDCConstants.CONSUMER_ID), env);
-			throw new IllegalStateException(String.format("%s Fant ingen webservise for env:%s",
+			throw new IllegalStateException(String.format("%s Fant ingen webservice for env:%s",
 					MDC.get(MDCConstants.CONSUMER_ID), env));
 		}
 	}
