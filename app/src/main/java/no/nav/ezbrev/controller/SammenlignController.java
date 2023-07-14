@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
+import no.nav.ezbrev.consumer.multienv.Environment;
 import no.nav.ezbrev.consumer.hentdokument.HentDokumentConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.to.Bestill;
@@ -15,7 +16,6 @@ import no.nav.ezbrev.domain.to.Sammenlign;
 import no.nav.ezbrev.domain.to.SammenlignReply;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
-import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.pdf.service.SammenlignService;
 import no.nav.ezbrev.repository.BrevdataRepository;
@@ -62,8 +62,7 @@ public class SammenlignController {
 	public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign) throws Exception{
 		log.info("EzBRev har mottat kall for å sammenligne brev");
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "sammenlign");
-		String env = sammenlign.getEnv();
-		EzbrevAssert.hasText(env, "Miljø ikke spesifisert.");
+		Environment env = EzbrevAssert.getEnv(sammenlign.getEnv());
 		BestillResponse response;
 		if (sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null) {
 			String xml = sammenlign.getXmlData() != null ? sammenlign.getXmlData() :
@@ -95,11 +94,12 @@ public class SammenlignController {
 	public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody Sammenlign sammenlign) throws Exception {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "sammenlignPercentage");
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
+		Environment miljo = EzbrevAssert.getEnv(sammenlign.getEnv());
 		BestillResponse response;
 		if (brevdata.isPresent()) {
 			log.info(String.format("%s har mottat a kall til å sammenlign brev dokument med brevdataId=%s",
 					MDC.get(MDCConstants.MDC_REQUEST_ID), brevdata.get().getBrevdataId()));
-			response = dokprodConsumer.bestill(env, Bestill.builder()
+			response = dokprodConsumer.bestill(miljo, Bestill.builder()
 					.xml(brevdata.get().getXmlInnhold())
 					.brevmal(sammenlign.getBrevmal())
 					.rediger(false)

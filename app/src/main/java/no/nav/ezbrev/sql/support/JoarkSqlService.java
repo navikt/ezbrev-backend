@@ -2,7 +2,8 @@ package no.nav.ezbrev.sql.support;
 
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.consumer.fasit.FasitConsumer;
+import no.nav.ezbrev.consumer.multienv.Environment;
+import no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup;
 import no.nav.ezbrev.sql.BestillingXmlService;
 import no.nav.ezbrev.sql.to.XmlResult;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,11 +13,8 @@ import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Sql service aimed at Joark
- *
- * @author Andreas Skomedal, Visma Consulting.
- */
+import static no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup.Datasources.JOARK;
+
 @Service
 @Slf4j
 public class JoarkSqlService extends AbstractEnvIndependentSqlService implements BestillingXmlService {
@@ -38,24 +36,24 @@ public class JoarkSqlService extends AbstractEnvIndependentSqlService implements
 			"WHERE f.k_variant_format = 'BREVBESTILLING' ";
 
 
-	public JoarkSqlService(FasitConsumer fasitConsumer) {
-		super(fasitConsumer);
+	public JoarkSqlService(MultiEnvironmenServiceLookup multiEnvironmenServiceLookup) {
+		super(multiEnvironmenServiceLookup);
 	}
 
 	@Override
-	public XmlResult getXmlForJpId(Long jpid, String env) {
+	public XmlResult getXmlForJpId(Long jpid, Environment env) {
 		List<Map<String, Object>> maps = getJdbcTemplate(env).queryForList(BASE_QUERY + " AND j.JOURNALPOST_ID = ?", jpid);
 		return mapToXmlResult(maps);
 	}
 
 	@Override
-	public XmlResult getXmlForDokId(Long dokid, String env) {
+	public XmlResult getXmlForDokId(Long dokid, Environment env) {
 		List<Map<String, Object>> maps = getJdbcTemplate(env).queryForList(BASE_QUERY + " AND di.DOKUMENT_INFO_ID = ?", dokid);
 		return mapToXmlResult(maps);
 	}
 
 	@Override
-	public XmlResult getXmlForMottakerId(String mottakerId, String env) {
+	public XmlResult getXmlForMottakerId(String mottakerId, Environment env) {
 		JdbcTemplate jdbcTemplate = getJdbcTemplate(env);
 		List<Map<String, Object>> maps = jdbcTemplate.queryForList(BASE_QUERY + " AND b.BRUKER_ID = ?" +
 				" AND di.DATO_OPPRETTET >= sysdate - 14", mottakerId);
@@ -63,18 +61,13 @@ public class JoarkSqlService extends AbstractEnvIndependentSqlService implements
 	}
 
 	@Override
-	public void ping(String env) {
+	public void ping(Environment env) {
 		getJdbcTemplate(env).queryForObject("SELECT COUNT(1) FROM T_BATCH_JOB_INSTANCE", BigInteger.class);
 	}
 
 	@Override
-	protected String applicationName() {
-		return "joark";
-	}
-
-	@Override
-	protected String dataSourceName() {
-		return "JoarkDS";
+	protected MultiEnvironmenServiceLookup.Datasources dataSourceName() {
+		return JOARK;
 	}
 
 	@Override

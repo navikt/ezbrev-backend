@@ -2,12 +2,11 @@ package no.nav.ezbrev.consumer.metaforce;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
+import no.nav.ezbrev.consumer.multienv.Environment;
 import org.datacontract.schemas._2004._07.metaforce_common.InitInstanceReturn;
 import org.datacontract.schemas._2004._07.metaforce_common.InstanceReturn;
 import org.datacontract.schemas._2004._07.metaforce_common.InstanceStatus;
 import org.datacontract.schemas._2004._07.metaforce_common.UpdateDocReturn;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 import se.metaforce.services.MWLoadInArchive;
@@ -15,9 +14,6 @@ import se.metaforce.services.MWLoadInArchive;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * @author Andreas Skomedal, Visma Consulting.
- */
 @Slf4j
 @Component
 public class MetawriteConsumer {
@@ -33,7 +29,7 @@ public class MetawriteConsumer {
 		this.client = client;
 	}
 
-	public void finalizeMetaforceDocument(String env, String url) {
+	public void finalizeMetaforceDocument(Environment env, String url) {
 		MDC.put(MDCConstants.CONSUMER_ID, "finalizeMetaforceDocument");
 		String leaseId = mapLeaseUrlToId(url);
 		log.info(String.format("%s : Finalize document i env=%s med leaseId=%s og url=%s", MDC.get(MDCConstants.CONSUMER_ID), env, leaseId, url));
@@ -60,11 +56,6 @@ public class MetawriteConsumer {
 			throw new RuntimeException(String.format("cannot parse metaforce url. url=%s", url));
 		}
 		return matcher.group(1);
-	}
-
-	public String mapUriToEnv(String metaforceURI, String env) {
-		String id = mapLeaseUrlToId(metaforceURI);
-		return metaforceURI.replace(id, String.format("%s ConfigSuffix=%s", id, env));
 	}
 
 }

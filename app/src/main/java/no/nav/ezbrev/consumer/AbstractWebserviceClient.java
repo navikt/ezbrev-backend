@@ -3,29 +3,24 @@ package no.nav.ezbrev.consumer;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import no.nav.ezbrev.consumer.fasit.FasitConsumer;
+import no.nav.ezbrev.consumer.multienv.Environment;
+import no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup;
 
 import javax.inject.Inject;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Common superclass for WebserviceClients.
- * Contains logic for lazyloading and caching environment specific clients.
- *
- * @author Andreas Skomedal, Visma Consulting.
- */
 public abstract class AbstractWebserviceClient<T> {
 
 	protected static final int TIMEOUT_MINUTES = 10;
 
 	@Inject
-	protected FasitConsumer fasitConsumer;
+	protected MultiEnvironmenServiceLookup multiEnvironmenServiceLookup;
 
-	private LoadingCache<String, T> clients = CacheBuilder.newBuilder()
+	private LoadingCache<Environment, T> clients = CacheBuilder.newBuilder()
 			.expireAfterWrite(TIMEOUT_MINUTES, TimeUnit.MINUTES)
-			.build(new CacheLoader<String, T>() {
+			.build(new CacheLoader<>() {
 				@Override
-				public T load(String env) throws Exception {
+				public T load(Environment env) throws Exception {
 					return createClient(env);
 				}
 			});
@@ -37,9 +32,9 @@ public abstract class AbstractWebserviceClient<T> {
 	 * @return the client for given environment
 	 * @throws Exception to avoid ugly code
 	 */
-	protected abstract T createClient(String env) throws Exception;
+	protected abstract T createClient(Environment env) throws Exception;
 
-	public T getClient(String env) {
+	public T getClient(Environment env) {
 		return clients.getUnchecked(env);
 	}
 }

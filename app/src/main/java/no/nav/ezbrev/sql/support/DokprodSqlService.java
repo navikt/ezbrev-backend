@@ -2,7 +2,8 @@ package no.nav.ezbrev.sql.support;
 
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.consumer.fasit.FasitConsumer;
+import no.nav.ezbrev.consumer.multienv.Environment;
+import no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup;
 import no.nav.ezbrev.sql.BestillingXmlService;
 import no.nav.ezbrev.sql.to.XmlResult;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,11 +13,8 @@ import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Sql service aimed at Dokprod
- *
- * @author Andreas Skomedal, Visma Consulting.
- */
+import static no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup.Datasources.DOKPROD;
+
 @Service
 @Slf4j
 public class DokprodSqlService extends AbstractEnvIndependentSqlService implements BestillingXmlService {
@@ -33,24 +31,24 @@ public class DokprodSqlService extends AbstractEnvIndependentSqlService implemen
 			"LEFT JOIN FORSENDELSE f ON f.FORSENDELSE_ID = d.FORSENDELSE_ID " +
 			"LEFT JOIN FORSENDELSE_INFO fi ON fi.FORSENDELSE_INFO_ID = f.FORSENDELSE_INFO_ID ";
 
-	public DokprodSqlService(FasitConsumer fasitConsumer) {
-		super(fasitConsumer);
+	public DokprodSqlService(MultiEnvironmenServiceLookup multiEnvironmenServiceLookup) {
+		super(multiEnvironmenServiceLookup);
 	}
 
 	@Override
-	public XmlResult getXmlForJpId(Long jpid, String env) {
+	public XmlResult getXmlForJpId(Long jpid, Environment env) {
 		List<Map<String, Object>> maps = getJdbcTemplate(env).queryForList(BASE_QUERY + " WHERE f.JOURNALPOST_ID = ?", jpid);
 		return mapToXmlResult(maps);
 	}
 
 	@Override
-	public XmlResult getXmlForDokId(Long dokid, String env) {
+	public XmlResult getXmlForDokId(Long dokid, Environment env) {
 		List<Map<String, Object>> maps = getJdbcTemplate(env).queryForList(BASE_QUERY + " WHERE d.DOKUMENT_INFO_ID = ?", dokid);
 		return mapToXmlResult(maps);
 	}
 
 	@Override
-	public XmlResult getXmlForMottakerId(String mottakerId, String env) {
+	public XmlResult getXmlForMottakerId(String mottakerId, Environment env) {
 		JdbcTemplate jdbcTemplate = getJdbcTemplate(env);
 		List<Map<String, Object>> maps = jdbcTemplate.queryForList(BASE_QUERY + " WHERE fi.MOTTAKER_ID = ?" +
 				" AND bd.OPPRETTET_DATO >= sysdate - 14", mottakerId);
@@ -58,18 +56,13 @@ public class DokprodSqlService extends AbstractEnvIndependentSqlService implemen
 	}
 
 	@Override
-	public void ping(String env) {
+	public void ping(Environment env) {
 		getJdbcTemplate(env).queryForObject("SELECT COUNT(1) FROM FORSENDELSE", BigInteger.class);
 	}
 
 	@Override
-	protected String applicationName() {
-		return "dokprod";
-	}
-
-	@Override
-	protected String dataSourceName() {
-		return "DokprodDS";
+	protected MultiEnvironmenServiceLookup.Datasources dataSourceName() {
+		return DOKPROD;
 	}
 
 	@Override

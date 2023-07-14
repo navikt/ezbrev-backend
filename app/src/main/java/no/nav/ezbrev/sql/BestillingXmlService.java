@@ -1,18 +1,16 @@
 package no.nav.ezbrev.sql;
 
 
+import no.nav.ezbrev.consumer.multienv.Environment;
 import no.nav.ezbrev.sql.to.XmlResult;
 
-/**
- * @author Andreas Skomedal, Visma Consulting.
- */
 public interface BestillingXmlService {
 
-	XmlResult getXmlForJpId(Long jpid, String env);
+	XmlResult getXmlForJpId(Long jpid, Environment env);
 
-	XmlResult getXmlForDokId(Long dokid, String env);
+	XmlResult getXmlForDokId(Long dokid, Environment env);
 
-	XmlResult getXmlForMottakerId(String mottakerId, String env);
+	XmlResult getXmlForMottakerId(String mottakerId, Environment env);
 
-	void ping(String env);
+	void ping(Environment env);
 }

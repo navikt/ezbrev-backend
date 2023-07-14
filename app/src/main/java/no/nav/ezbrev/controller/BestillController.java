@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
+import no.nav.ezbrev.consumer.multienv.Environment;
 import no.nav.ezbrev.consumer.hentdokument.HentDokumentConsumer;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Mask;
@@ -75,7 +76,8 @@ public class BestillController {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "hentBrev");
 		log.info(String.format("%s har mottat kall til å hente brev for dokument med journalpostId=%s, dokumentId=%s og env=%s",
 				MDC.get(MDCConstants.CONSUMER_ID), journalpostId, dokumentId, env));
-		BestillResponse bestillResponse = hentDokumentConsumer.getDokument(journalpostId, dokumentId, env);
+		Environment miljo = EzbrevAssert.getEnv(env);
+		BestillResponse bestillResponse = hentDokumentConsumer.getDokument(journalpostId, dokumentId, miljo);
 		log.info(String.format("%s har hentet brev med env=%s,journalpostId=%s og dokumentId=%s ",
 				MDC.get(MDCConstants.MDC_REQUEST_ID), env, journalpostId, dokumentId));
 		return bestillResponse;
@@ -93,13 +95,14 @@ public class BestillController {
 	public @ResponseBody
 	BestillResponse bestill(@PathVariable("env") String env, @RequestBody Bestill bestill) throws Exception {
 
+		MDC.put(MDCConstants.MDC_REQUEST_ID, "bestill");
 		EzbrevAssert.hasText(bestill.getBrevmal(), "mangler brevmal");
 		EzbrevAssert.hasText(bestill.getXml(), "mangler xml");
-		MDC.put(MDCConstants.MDC_REQUEST_ID, "bestill");
+		Environment miljo = EzbrevAssert.getEnv(env);
 		try {
 			log.info(String.format("%s har mottat kall til å bestille dokument på env=%s med journalpostId=%s, brevmal=%s",
 					MDC.get(MDCConstants.MDC_REQUEST_ID), env, bestill.getJournalpostId(), bestill.getBrevmal()));
-			BestillResponse bestillResponse = dokprodConsumer.bestill(env, bestill);
+			BestillResponse bestillResponse = dokprodConsumer.bestill(miljo, bestill);
 			log.info(String.format("%s har bestilt dokument fra dokprod i env=%s med journalpostId=%s og brevmal=%s",
 					MDC.get(MDCConstants.MDC_REQUEST_ID), env, bestill.getJournalpostId(), bestill.getBrevmal()));
 			return bestillResponse;
@@ -132,6 +135,7 @@ public class BestillController {
 	JournalPostDokumentInfo bestillUtenDokument(@PathVariable("env") String env,
 												@PathVariable("brevdataId") Long brevdataId,
 												@RequestBody Bestill bestill) throws Exception{
+		Environment miljo = EzbrevAssert.getEnv(env);
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "bestillUtenDokument");
 		log.info(String.format("%s har mottat kall til å bestille brevdata uten dokument med brevdataId=%s", MDC
@@ -141,7 +145,7 @@ public class BestillController {
 		}
 
 		log.info(String.format("%s har produsert brev med brevdataId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), brevdataId));
-		return dokprodConsumer.produserBrev(bestill, env);
+		return dokprodConsumer.produserBrev(bestill, miljo);
 	}
 
 	@ApiOperation(value = "Bestill", notes = "Dette kallet tar inn en bestilling for et brev som skal produseres og gjør kall mot Dokprod for å " +

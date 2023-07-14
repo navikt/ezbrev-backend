@@ -1,8 +1,7 @@
 package no.nav.ezbrev;
 
 import io.micrometer.core.instrument.MeterRegistry;
-import no.nav.ezbrev.config.alias.DokprodV2Alias;
-import no.nav.ezbrev.config.alias.FasitProperties;
+import no.nav.ezbrev.config.EnvironmentServiceLookupConfig;
 import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.config.alias.ServiceuserTAlias;
@@ -14,15 +13,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.retry.annotation.EnableRetry;
 
-/**
- * @author Ugur Alpay Cenar, Visma Consulting.
- */
 @EnableConfigurationProperties({
 		ServiceuserAlias.class,
         ServiceuserTAlias.class,
-		DokprodV2Alias.class,
 		NavAppCertAlias.class,
-		FasitProperties.class
+		EnvironmentServiceLookupConfig.class
 })
 
 @Configuration

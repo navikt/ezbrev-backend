@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
+import no.nav.ezbrev.consumer.multienv.Environment;
 import no.nav.ezbrev.consumer.hentdokument.HentDokumentConsumer;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
 import no.nav.ezbrev.domain.objects.Brevdata;
@@ -73,8 +74,9 @@ public class GodkjennController {
 	GodkjennResponse godkjenn(@RequestBody Godkjenn godkjenn) throws EzbrevFunctionalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "godkjenn");
 		assertGodkjenHasNecessaryAttributes(godkjenn);
+		Environment env = EzbrevAssert.getEnv(godkjenn.getEnv());
 		BestillResponse response = hentDokumentConsumer.getDokument(godkjenn.getJournalpostId(),
-				godkjenn.getDokumentInfoId(), godkjenn.getEnv());
+				godkjenn.getDokumentInfoId(), env);
 		try {
 			log.info(String.format("%s har mottat kall til å godkjenne brevdata med journalpostId=%s, dokumentinfoId=%s og env=%s ", MDC
 					.get(MDCConstants.MDC_REQUEST_ID), godkjenn.getJournalpostId(), godkjenn.getDokumentInfoId(), godkjenn.getEnv()));

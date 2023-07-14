@@ -3,9 +3,12 @@ package no.nav.ezbrev.selftest;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.cxf.JournalV2Config;
 import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
-import no.nav.ezbrev.consumer.fasit.FasitConsumer;
+import no.nav.ezbrev.consumer.multienv.Environment;
+import no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup;
 import no.nav.ezbrev.consumer.metaforce.MetawriteClient;
 import no.nav.ezbrev.controller.EnvController;
+import no.nav.ezbrev.exception.EzbrevAssert;
+import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.selftest.support.AbstractSelftest;
 import no.nav.ezbrev.selftest.support.SelftestResponse;
 import no.nav.ezbrev.selftest.test.EzbrevDsSelfTest;
@@ -48,20 +51,20 @@ public class SelftestController {
 	private JoarkSqlService joarkSqlService;
 	private DokprodSqlService dokprodSqlService;
 	private EnvController envController;
-	private FasitConsumer fasitConsumer;
+	private MultiEnvironmenServiceLookup multiEnvironmenServiceLookup;
 	private JournalV2Config journalV2Config;
 
 
 	public SelftestController(EzbrevDsSelfTest ezbrevDsSelfTest, DokprodV3Client dokprodV3Client, MetawriteClient metawriteClient,
 							  JoarkSqlService joarkSqlService, DokprodSqlService dokprodSqlService, EnvController envController,
-							  FasitConsumer fasitConsumer, JournalV2Config journalV2Config) {
+							  MultiEnvironmenServiceLookup multiEnvironmenServiceLookup, JournalV2Config journalV2Config) {
 		this.ezbrevDsSelfTest = ezbrevDsSelfTest;
 		this.dokprodV3Client = dokprodV3Client;
 		this.metawriteClient = metawriteClient;
 		this.joarkSqlService = joarkSqlService;
 		this.dokprodSqlService = dokprodSqlService;
 		this.envController = envController;
-		this.fasitConsumer = fasitConsumer;
+		this.multiEnvironmenServiceLookup = multiEnvironmenServiceLookup;
 		this.journalV2Config = journalV2Config;
 	}
 
@@ -84,8 +87,8 @@ public class SelftestController {
 	 */
 	@ResponseBody
 	@RequestMapping(value = "/selftest/{env}", produces = MediaType.APPLICATION_JSON_VALUE)
-	public SelftestResponse selftest(HttpServletResponse httpServletResponse, @PathVariable("env") String env) {
-		SelftestResponse response = performSelftest(env);
+	public SelftestResponse selftest(HttpServletResponse httpServletResponse, @PathVariable("env") String env) throws EzbrevFunctionalException {
+		SelftestResponse response = performSelftest(EzbrevAssert.getEnv(env));
 		if (response.isError()) {
 			httpServletResponse.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
 		}
@@ -106,7 +109,7 @@ public class SelftestController {
 		return performSelftest(null);
 	}
 
-	private SelftestResponse performSelftest(String env) {
+	private SelftestResponse performSelftest(Environment env) {
 		SelftestResponse response = new SelftestResponse();
 
 		response.setApplication("Ezbrev");
@@ -127,7 +130,7 @@ public class SelftestController {
 		return response;
 	}
 
-	private void addEnvSpecific(SelftestResponse response, final String env) {
+	private void addEnvSpecific(SelftestResponse response, final Environment env) {
 		response.addCheck(new AbstractSelftest("dokprod Dokumentproduksjon_v3", env) {
 			@Override
 			protected void doCheck() {
@@ -137,7 +140,7 @@ public class SelftestController {
 		response.addCheck(new AbstractSelftest("dokmet dokumenttypeinfo", env) {
 			@Override
 			protected void doCheck() throws Exception {
-				fasitConsumer.getDokmetRest(env);
+				multiEnvironmenServiceLookup.getDokmetRest(env);
 				envController.getEnvs();
 			}
 		}.check());
@@ -145,7 +148,7 @@ public class SelftestController {
 		response.addCheck(new AbstractSelftest("dokmet DokumentkatalogAdmin", env) {
 			@Override
 			protected void doCheck() throws Exception {
-				envController.getBrevmaler(env);
+				envController.getBrevmaler(env.name());
 			}
 		}.check());
 		response.addCheck(new AbstractSelftest("metaforce IMetaWriteService", env) {

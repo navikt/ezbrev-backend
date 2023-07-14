@@ -2,6 +2,7 @@ package no.nav.ezbrev.config.rest;
 
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.config.alias.ServiceuserTAlias;
+import no.nav.ezbrev.consumer.multienv.Environment;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -40,8 +41,8 @@ public class RestTemplateConfig {
 	@Bean
 	public Map<String, RestTemplate> restTemplateMap(RestTemplate restTemplate_t, RestTemplate restTemplate_q) {
 		Map<String, RestTemplate> map = new HashMap<>();
-		map.put("t", restTemplate_t);
-		map.put("q", restTemplate_q);
+		map.put(Environment.T0.getEnvClass(), restTemplate_t);
+		map.put(Environment.Q0.getEnvClass(), restTemplate_q);
 		return map;
 	}
 
