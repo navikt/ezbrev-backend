@@ -3,7 +3,7 @@ package no.nav.ezbrev.sql.support;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.multienv.Environment;
-import no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup;
+import no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup;
 import no.nav.ezbrev.sql.BestillingXmlService;
 import no.nav.ezbrev.sql.to.XmlResult;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,7 +13,7 @@ import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
 
-import static no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup.Datasources.DOKPROD;
+import static no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup.Datasources.DOKPROD;
 
 @Service
 @Slf4j
@@ -31,8 +31,8 @@ public class DokprodSqlService extends AbstractEnvIndependentSqlService implemen
 			"LEFT JOIN FORSENDELSE f ON f.FORSENDELSE_ID = d.FORSENDELSE_ID " +
 			"LEFT JOIN FORSENDELSE_INFO fi ON fi.FORSENDELSE_INFO_ID = f.FORSENDELSE_INFO_ID ";
 
-	public DokprodSqlService(MultiEnvironmenServiceLookup multiEnvironmenServiceLookup) {
-		super(multiEnvironmenServiceLookup);
+	public DokprodSqlService(MultiEnvironmentServiceLookup multiEnvironmentServiceLookup) {
+		super(multiEnvironmentServiceLookup);
 	}
 
 	@Override
@@ -61,7 +61,7 @@ public class DokprodSqlService extends AbstractEnvIndependentSqlService implemen
 	}
 
 	@Override
-	protected MultiEnvironmenServiceLookup.Datasources dataSourceName() {
+	protected MultiEnvironmentServiceLookup.Datasources dataSourceName() {
 		return DOKPROD;
 	}
 

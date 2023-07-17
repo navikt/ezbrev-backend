@@ -3,7 +3,7 @@ package no.nav.ezbrev.sql.support;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.consumer.multienv.Environment;
-import no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup;
+import no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup;
 import no.nav.ezbrev.sql.BestillingXmlService;
 import no.nav.ezbrev.sql.to.XmlResult;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,7 +13,7 @@ import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
 
-import static no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup.Datasources.JOARK;
+import static no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup.Datasources.JOARK;
 
 @Service
 @Slf4j
@@ -36,8 +36,8 @@ public class JoarkSqlService extends AbstractEnvIndependentSqlService implements
 			"WHERE f.k_variant_format = 'BREVBESTILLING' ";
 
 
-	public JoarkSqlService(MultiEnvironmenServiceLookup multiEnvironmenServiceLookup) {
-		super(multiEnvironmenServiceLookup);
+	public JoarkSqlService(MultiEnvironmentServiceLookup multiEnvironmentServiceLookup) {
+		super(multiEnvironmentServiceLookup);
 	}
 
 	@Override
@@ -66,7 +66,7 @@ public class JoarkSqlService extends AbstractEnvIndependentSqlService implements
 	}
 
 	@Override
-	protected MultiEnvironmenServiceLookup.Datasources dataSourceName() {
+	protected MultiEnvironmentServiceLookup.Datasources dataSourceName() {
 		return JOARK;
 	}
 

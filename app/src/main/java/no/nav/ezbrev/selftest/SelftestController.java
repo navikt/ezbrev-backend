@@ -4,7 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.cxf.JournalV2Config;
 import no.nav.ezbrev.consumer.dokprod.DokprodV3Client;
 import no.nav.ezbrev.consumer.multienv.Environment;
-import no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup;
+import no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup;
 import no.nav.ezbrev.consumer.metaforce.MetawriteClient;
 import no.nav.ezbrev.controller.EnvController;
 import no.nav.ezbrev.exception.EzbrevAssert;
@@ -51,20 +51,20 @@ public class SelftestController {
 	private JoarkSqlService joarkSqlService;
 	private DokprodSqlService dokprodSqlService;
 	private EnvController envController;
-	private MultiEnvironmenServiceLookup multiEnvironmenServiceLookup;
+	private MultiEnvironmentServiceLookup multiEnvironmentServiceLookup;
 	private JournalV2Config journalV2Config;
 
 
 	public SelftestController(EzbrevDsSelfTest ezbrevDsSelfTest, DokprodV3Client dokprodV3Client, MetawriteClient metawriteClient,
 							  JoarkSqlService joarkSqlService, DokprodSqlService dokprodSqlService, EnvController envController,
-							  MultiEnvironmenServiceLookup multiEnvironmenServiceLookup, JournalV2Config journalV2Config) {
+							  MultiEnvironmentServiceLookup multiEnvironmentServiceLookup, JournalV2Config journalV2Config) {
 		this.ezbrevDsSelfTest = ezbrevDsSelfTest;
 		this.dokprodV3Client = dokprodV3Client;
 		this.metawriteClient = metawriteClient;
 		this.joarkSqlService = joarkSqlService;
 		this.dokprodSqlService = dokprodSqlService;
 		this.envController = envController;
-		this.multiEnvironmenServiceLookup = multiEnvironmenServiceLookup;
+		this.multiEnvironmentServiceLookup = multiEnvironmentServiceLookup;
 		this.journalV2Config = journalV2Config;
 	}
 
@@ -140,7 +140,7 @@ public class SelftestController {
 		response.addCheck(new AbstractSelftest("dokmet dokumenttypeinfo", env) {
 			@Override
 			protected void doCheck() throws Exception {
-				multiEnvironmenServiceLookup.getDokmetRest(env);
+				multiEnvironmentServiceLookup.getDokmetRest(env);
 				envController.getEnvs();
 			}
 		}.check());

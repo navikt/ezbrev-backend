@@ -8,10 +8,10 @@ import org.springframework.stereotype.Component;
 
 @Component
 @Slf4j
-public class MultiEnvironmenServiceLookup {
+public class MultiEnvironmentServiceLookup {
 
 	public final EnvironmentServiceLookupConfig environmentServiceLookupConfig;
-	public MultiEnvironmenServiceLookup(EnvironmentServiceLookupConfig client) {
+	public MultiEnvironmentServiceLookup(EnvironmentServiceLookupConfig client) {
 		this.environmentServiceLookupConfig = client;
 	}
 

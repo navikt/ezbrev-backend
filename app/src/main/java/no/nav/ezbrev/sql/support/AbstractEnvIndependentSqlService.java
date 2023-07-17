@@ -7,7 +7,7 @@ import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.DatasourceConfig;
 import no.nav.ezbrev.consumer.multienv.Environment;
-import no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup;
+import no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup;
 import no.nav.ezbrev.sql.to.XmlResult;
 import no.nav.ezbrev.util.ToUtils;
 import oracle.jdbc.pool.OracleDataSource;
@@ -29,13 +29,13 @@ public abstract class AbstractEnvIndependentSqlService {
 
 	private final LoadingCache<Environment, JdbcTemplate> templateCache;
 
-	public AbstractEnvIndependentSqlService(MultiEnvironmenServiceLookup multiEnvironmenServiceLookup) {
+	public AbstractEnvIndependentSqlService(MultiEnvironmentServiceLookup multiEnvironmentServiceLookup) {
 		templateCache = CacheBuilder.newBuilder()
 				.expireAfterWrite(60, TimeUnit.MINUTES)
 				.build(new CacheLoader<>() {
 					@Override
 					public JdbcTemplate load(Environment key) throws Exception {
-						DatasourceConfig datasource = multiEnvironmenServiceLookup.findDataSourceForEnv(dataSourceName(), key);
+						DatasourceConfig datasource = multiEnvironmentServiceLookup.findDataSourceForEnv(dataSourceName(), key);
 						OracleDataSource ds = new OracleDataSource();
 						ds.setUser(datasource.username());
 						ds.setPassword(datasource.password());
@@ -110,7 +110,7 @@ public abstract class AbstractEnvIndependentSqlService {
 		}
 	}
 
-	protected abstract MultiEnvironmenServiceLookup.Datasources dataSourceName();
+	protected abstract MultiEnvironmentServiceLookup.Datasources dataSourceName();
 
 	protected abstract String mottakerColumn();
 

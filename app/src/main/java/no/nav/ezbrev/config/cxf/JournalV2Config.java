@@ -4,7 +4,7 @@ import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.config.sts.STSConfig;
 import no.nav.ezbrev.consumer.multienv.Environment;
-import no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup;
+import no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup;
 import no.nav.tjeneste.virksomhet.journal.v2.binding.JournalV2;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
 import org.apache.cxf.ws.addressing.WSAddressingFeature;
@@ -16,7 +16,7 @@ import java.util.Collections;
 @Component
 public class JournalV2Config {
 
-	private final MultiEnvironmenServiceLookup multiEnvironmenServiceLookup;
+	private final MultiEnvironmentServiceLookup multiEnvironmentServiceLookup;
 	private final ServiceuserAlias serviceuserAlias;
 
 	private final JournalV2Timouts timeouts;
@@ -24,8 +24,8 @@ public class JournalV2Config {
 	private final NavAppCertAlias navAppCertAlias;
 	private final STSConfig stsConfig;
 
-	public JournalV2Config(MultiEnvironmenServiceLookup multiEnvironmenServiceLookup, ServiceuserAlias serviceuserAlias, JournalV2Timouts timeouts, NavAppCertAlias navAppCertAlias, STSConfig stsConfig) {
-		this.multiEnvironmenServiceLookup = multiEnvironmenServiceLookup;
+	public JournalV2Config(MultiEnvironmentServiceLookup multiEnvironmentServiceLookup, ServiceuserAlias serviceuserAlias, JournalV2Timouts timeouts, NavAppCertAlias navAppCertAlias, STSConfig stsConfig) {
+		this.multiEnvironmentServiceLookup = multiEnvironmentServiceLookup;
 		this.serviceuserAlias = serviceuserAlias;
 		this.timeouts = timeouts;
 		this.navAppCertAlias = navAppCertAlias;
@@ -34,7 +34,7 @@ public class JournalV2Config {
 
 	public JournalV2 getJournalV2(Environment env) {
 
-		String endpointUrl = multiEnvironmenServiceLookup.getJournalV2Uri(env);
+		String endpointUrl = multiEnvironmentServiceLookup.getJournalV2Uri(env);
 
 		navAppCertAlias.postConstruct();
 		JaxWsProxyFactoryBean clientFactory = new JaxWsProxyFactoryBean();

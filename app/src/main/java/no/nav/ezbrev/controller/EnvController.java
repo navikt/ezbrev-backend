@@ -7,7 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.dokkat.DokumentkatalogAdminRestConsumer;
 import no.nav.ezbrev.consumer.multienv.Environment;
-import no.nav.ezbrev.consumer.multienv.MultiEnvironmenServiceLookup;
+import no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup;
 import no.nav.ezbrev.domain.to.BrevpakkeVersion;
 import no.nav.ezbrev.domain.to.DokkatTo;
 import no.nav.ezbrev.domain.to.DokumenttypeInfoToInternal;
@@ -32,7 +32,6 @@ import org.springframework.web.client.RestTemplate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -47,14 +46,14 @@ public class EnvController {
 	private static final String VERA_VERSION_URL = "https://vera.intern.nav.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=%s&environment=%s";
 
 	private final DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
-	private final MultiEnvironmenServiceLookup multiEnvironmenServiceLookup;
-	private final Map<String, RestTemplate> restTemplateMap;
+	private final MultiEnvironmentServiceLookup multiEnvironmentServiceLookup;
+	private final RestTemplate restTemplate;
 
 
-	public EnvController(DokumentkatalogAdminRestConsumer dokumentkatalogAdmin, MultiEnvironmenServiceLookup multiEnvironmenServiceLookup, Map<String, RestTemplate> restTemplateMap) {
+	public EnvController(DokumentkatalogAdminRestConsumer dokumentkatalogAdmin, MultiEnvironmentServiceLookup multiEnvironmentServiceLookup, RestTemplate restTemplate) {
 		this.dokumentkatalogAdmin = dokumentkatalogAdmin;
-		this.multiEnvironmenServiceLookup = multiEnvironmenServiceLookup;
-		this.restTemplateMap = restTemplateMap;
+		this.multiEnvironmentServiceLookup = multiEnvironmentServiceLookup;
+		this.restTemplate = restTemplate;
 	}
 
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}/{env}")
@@ -103,8 +102,8 @@ public class EnvController {
 		Environment miljo = EzbrevAssert.getEnv(env);
 		try {
 			log.info(String.format("%s har mottat kall til å hente brevmaler FrontEnd info med env=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env));
-			List<DokkatTo> dokumentTypeInfo = Arrays.asList(Objects.requireNonNull(restTemplateMap.get("restTemplate_" + miljo.getEnvClass())
-					.getForObject(multiEnvironmenServiceLookup.getDokmetRest(miljo), DokkatTo[].class)));
+			List<DokkatTo> dokumentTypeInfo = Arrays.asList(Objects.requireNonNull(
+					restTemplate.getForObject(multiEnvironmentServiceLookup.getDokmetRest(miljo), DokkatTo[].class)));
 			ArrayList<InfoFrontend> brevmaler = new ArrayList<>();
 			dokumentTypeInfo.stream()
 					.filter(x -> x.getDokumentProduksjonsInfo() != null)
@@ -146,12 +145,11 @@ public class EnvController {
 	public BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke,
 												@PathVariable("env") String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "getBrevpakkeVersion");
-		Environment miljo = EzbrevAssert.getEnv(env);
 		log.info(String.format("%s har mottat a kall til å hente Brevpakke versjon med brevpakke=%s og env=%s", MDC
 				.get(MDCConstants.MDC_REQUEST_ID), brevpakke, env));
 		String brevpakkeNavn = getBrevpakkeNavn(brevpakke, env);
-		List<BrevpakkeVersion> versions = Arrays.asList(Objects.requireNonNull(restTemplateMap.get("restTemplate_" + miljo.getEnvClass())
-				.getForObject(String.format(VERA_VERSION_URL, brevpakkeNavn, env), BrevpakkeVersion[].class)));
+		List<BrevpakkeVersion> versions = Arrays.asList(Objects.requireNonNull(
+				restTemplate.getForObject(String.format(VERA_VERSION_URL, brevpakkeNavn, env), BrevpakkeVersion[].class)));
 		Assert.isTrue(versions.size() == 1, "Fant ikke brevpakkeversjon");
 		return BrevpakkeVersion.builder().version(versions.get(0).getVersion()).build();
 	}

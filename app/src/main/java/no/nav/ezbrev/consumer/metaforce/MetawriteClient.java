@@ -23,7 +23,7 @@ public class MetawriteClient extends AbstractWebserviceClient<IMetaWriteService>
 		MDC.put(MDCConstants.CONSUMER_ID, "createClient");
 		MetaWriteInteractOnlineProcess service = new MetaWriteInteractOnlineProcess(new ClassPathResource(WSDL).getURL());
 		IMetaWriteService port = service.getMetaWriteServiceBinding();
-		((BindingProvider) port).getRequestContext().put(BindingProvider.ENDPOINT_ADDRESS_PROPERTY, multiEnvironmenServiceLookup.getMetaforceMetawriteUrl(env));
+		((BindingProvider) port).getRequestContext().put(BindingProvider.ENDPOINT_ADDRESS_PROPERTY, multiEnvironmentServiceLookup.getMetaforceMetawriteUrl(env));
 
 		Client client = ClientProxy.getClient(port);
 		client.getInInterceptors().add(new MetaforceErrorInterceptor());
