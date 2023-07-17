@@ -16,7 +16,8 @@
   "MIN_REPLICAS": 1,
   "MAX_REPLICAS": 2,
   "INGRESSES": [
-    "https://ezbrev-backend-q4.nais.preprod.local"
+    "https://ezbrev-backend-q4.dev.intern.nav.no",
+    "https://ezbrev-backend.dev.intern.nav.no"
   ],
 
   "Q0_DOKUMENTTYPEINFO_URI": "https://dokmet.dev.intern.nav.no/rest/dokumenttypeinfo/",
