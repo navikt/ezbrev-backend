@@ -1,10 +1,6 @@
 {
-  "DOKUMENTPRODUKSJONV2_URL": "https://dokprod-q4.nais.preprod.local/dokprod/ws/dokumentproduksjon/v2",
-  "DOKUMENTTYPEINFO_V4_URL": "https://dokmet-q4.dev.intern.nav.no/rest/dokumenttypeinfo/",
-  "JOURNAL_V2_URL": "https://wasapp-q4.adeo.no/joark/Journal/v2",
   "SECURITYTOKENSERVICE_URL": "https://sts-q4.preprod.local/SecurityTokenServiceProvider/",
-  "JOURNALV3_URL": "https://dokarkiv-q4.nais.preprod.local/services/journal/v3",
-  "SPRING_DATASOURCE_URL": "jdbc:oracle:thin:@a01dbfl042.adeo.no:1521/nsb_q4",
+  "EZBREV_DS_URL": "jdbc:oracle:thin:@a01dbfl042.adeo.no:1521/nsb_q4",
   "LDAP_USERBASEDN": "ou=NAV,ou=BusinessUnits,dc=preprod,dc=local",
   "LDAP_SERVICEUSERBASEDN": "ou=ServiceAccounts,dc=preprod,dc=local",
   "LDAP_DOMAIN": "PREPROD.LOCAL",
@@ -20,6 +16,59 @@
   "MIN_REPLICAS": 1,
   "MAX_REPLICAS": 2,
   "INGRESSES": [
-    "https://ezbrev-backend-q4.nais.preprod.local"
-  ]
+    "https://ezbrev-backend-q4.dev.intern.nav.no",
+    "https://ezbrev-backend.dev.intern.nav.no"
+  ],
+  "ACCESS_POLICY_INBOUND_RULES": [
+    {
+      "app": "ezbrev-frontend-q4",
+      "namespace": "teamdokumenthandtering",
+      "cluster": "dev-fss"
+    }
+  ],
+
+  "Q0_DOKUMENTTYPEINFO_URI": "https://dokmet.dev.intern.nav.no/rest/dokumenttypeinfo/",
+  "Q0_JOURNAL_V2_URI": "https://wasapp-q0.adeo.no/joark/Journal/v2",
+  "Q0_DOKUMENTPRODUKSJON_URI": "https://dokprod-q0.dev.intern.nav.no/dokprod/ws/dokumentproduksjon/v3",
+  "Q0_METAFORCE_URI": "https://app-q0.adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService",
+  "Q0_DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl032.adeo.no:1521/dokprod_q0",
+  "Q0_JOARKDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl032.adeo.no:1521/joark_q0",
+  "Q0_JOARKDS_CREDENTIALS": "/oracle/data/dev/creds/joark_q0-user",
+  "Q0_DOKPRODDS_CREDENTIALS": "/oracle/data/dev/creds/dokprod_q0-user",
+
+  "Q1_DOKUMENTTYPEINFO_URI": "https://dokmet-q1.dev.intern.nav.no/rest/dokumenttypeinfo/",
+  "Q1_JOURNAL_V2_URI": "https://wasapp-q1.adeo.no/joark/Journal/v2",
+  "Q1_DOKUMENTPRODUKSJON_URI": "https://dokprod-q1.dev.intern.nav.no/dokprod/ws/dokumentproduksjon/v3",
+  "Q1_METAFORCE_URI": "https://app-q1.adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService",
+  "Q1_DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl033.adeo.no:1521/dokprod_q1",
+  "Q1_JOARKDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl032.adeo.no:1521/joark_q1",
+  "Q1_JOARKDS_CREDENTIALS": "/oracle/data/dev/creds/joark_q1-user",
+  "Q1_DOKPRODDS_CREDENTIALS": "/oracle/data/dev/creds/dokprod_q1-user",
+
+  "Q2_DOKUMENTTYPEINFO_URI": "https://dokmet.dev.intern.nav.no/rest/dokumenttypeinfo/",
+  "Q2_JOURNAL_V2_URI": "https://wasapp-q2.adeo.no/joark/Journal/v2",
+  "Q2_DOKUMENTPRODUKSJON_URI": "https://dokprod-q2.dev.intern.nav.no/dokprod/ws/dokumentproduksjon/v3",
+  "Q2_METAFORCE_URI": "https://app-q2.adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService",
+  "Q2_DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl042.adeo.no:1521/dokprod_q2",
+  "Q2_JOARKDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl033.adeo.no:1521/joark_q2",
+  "Q2_JOARKDS_CREDENTIALS": "/oracle/data/dev/creds/joark_q2-user",
+  "Q2_DOKPRODDS_CREDENTIALS": "/oracle/data/dev/creds/dokprod_q2-user",
+
+  "Q4_DOKUMENTTYPEINFO_URI": "https://dokmet.dev.intern.nav.no/rest/dokumenttypeinfo/",
+  "Q4_JOURNAL_V2_URI": "https://wasapp-q4.adeo.no/joark/Journal/v2",
+  "Q4_DOKUMENTPRODUKSJON_URI": "https://dokprod-q4.dev.intern.nav.no/dokprod/ws/dokumentproduksjon/v3",
+  "Q4_METAFORCE_URI": "https://app-q4.adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService",
+  "Q4_DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl042.adeo.no:1521/dokprod_q4",
+  "Q4_JOARKDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl033.adeo.no:1521/joark_q4",
+  "Q4_JOARKDS_CREDENTIALS": "/oracle/data/dev/creds/joark_q4-user",
+  "Q4_DOKPRODDS_CREDENTIALS": "/oracle/data/dev/creds/dokprod_q4-user",
+
+  "Q5_DOKUMENTTYPEINFO_URI": "https://dokmet.dev.intern.nav.no/rest/dokumenttypeinfo/",
+  "Q5_JOURNAL_V2_URI": "https://wasapp-q5.adeo.no/joark/Journal/v2",
+  "Q5_DOKUMENTPRODUKSJON_URI": "https://dokprod-q5.dev.intern.nav.no/dokprod/ws/dokumentproduksjon/v3",
+  "Q5_METAFORCE_URI": "https://app-q5.adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService",
+  "Q5_DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl032.adeo.no:1521/dokprod_q5",
+  "Q5_JOARKDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl032.adeo.no:1521/joark_q5",
+  "Q5_JOARKDS_CREDENTIALS": "/oracle/data/dev/creds/joark_q5-user",
+  "Q5_DOKPRODDS_CREDENTIALS": "/oracle/data/dev/creds/dokprod_q5-user"
 }

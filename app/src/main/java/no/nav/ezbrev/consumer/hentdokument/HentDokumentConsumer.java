@@ -2,6 +2,7 @@ package no.nav.ezbrev.consumer.hentdokument;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.cxf.JournalV2Config;
+import no.nav.ezbrev.consumer.multienv.Environment;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.tjeneste.virksomhet.journal.v2.binding.HentDokumentDokumentIkkeFunnet;
@@ -23,7 +24,7 @@ public class HentDokumentConsumer {
 		this.journalV2Config = journalV2Config;
 	}
 
-	public BestillResponse getDokument(String journalpostId, String dokumentId, String env) throws EzbrevFunctionalException {
+	public BestillResponse getDokument(String journalpostId, String dokumentId, Environment env) throws EzbrevFunctionalException {
 
 		JournalV2 journalV2 = journalV2Config.getJournalV2(env);
 		HentDokumentRequest request = new HentDokumentRequest();

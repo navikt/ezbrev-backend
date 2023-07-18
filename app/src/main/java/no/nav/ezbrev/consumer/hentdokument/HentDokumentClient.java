@@ -1,6 +1,7 @@
 package no.nav.ezbrev.consumer.hentdokument;
 
 import lombok.extern.slf4j.Slf4j;
+import no.nav.ezbrev.consumer.multienv.Environment;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.JournalPostDokumentInfo;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
@@ -23,7 +24,7 @@ public class HentDokumentClient {
 
 	@Retryable(include = {EzbrevFunctionalException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500, multiplier = 1))
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "hentRedigerbartDokument"}, percentiles = {0.5, 0.95})
-	public BestillResponse hentRedigerbartDokument(JournalPostDokumentInfo journalPostDokumentInfo, String env) throws EzbrevFunctionalException {
+	public BestillResponse hentRedigerbartDokument(JournalPostDokumentInfo journalPostDokumentInfo, Environment env) throws EzbrevFunctionalException {
 		return hentDokumentConsumer.getDokument(journalPostDokumentInfo.getJournalpostId(),
 				journalPostDokumentInfo.getDokumentId(), env);
 	}

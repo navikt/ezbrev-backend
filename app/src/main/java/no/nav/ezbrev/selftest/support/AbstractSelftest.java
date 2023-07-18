@@ -1,17 +1,17 @@
 package no.nav.ezbrev.selftest.support;
 
 import com.google.common.base.Throwables;
+import no.nav.ezbrev.consumer.multienv.Environment;
 import org.springframework.util.StopWatch;
 
-/**
- * Abstract selftest that produces {@link SelftestCheck}
- *
- * @author Andreas Skomedal, Visma Consulting.
- */
 public abstract class AbstractSelftest {
 
 	private String name;
 	private String description;
+
+	public AbstractSelftest(String name, Environment env) {
+		this(name, env.name());
+	}
 
 	public AbstractSelftest(String name, String description) {
 		this.name = name;

@@ -3,6 +3,7 @@ package no.nav.ezbrev.consumer.dokprod;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.dokkat.DokumentkatalogAdminRestConsumer;
+import no.nav.ezbrev.consumer.multienv.Environment;
 import no.nav.ezbrev.consumer.hentdokument.HentDokumentClient;
 import no.nav.ezbrev.consumer.metaforce.MetawriteConsumer;
 import no.nav.ezbrev.domain.to.Bestill;
@@ -73,7 +74,7 @@ public class DokprodConsumer {
 	}
 
 
-	public BestillResponse bestill(String env, Bestill bestill) throws Exception {
+	public BestillResponse bestill(Environment env, Bestill bestill) throws Exception {
 		MDC.put(MDCConstants.CONSUMER_ID, "bestill");
 		if (bestill.isRediger()) {
 			if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
@@ -83,7 +84,7 @@ public class DokprodConsumer {
 				return BestillResponse.builder()
 						.journalpostId(redigerbartDokumentResponse.getJournalpostId())
 						.dokumentInfoId(redigerbartDokumentResponse.getDokumentId())
-						.metawriteUri(fixURI(redigerbartDokumentResponse.getMetaforceURI(), env))
+						.metawriteUri(fixURI(redigerbartDokumentResponse.getMetaforceURI(), env.name()))
 						.build();
 			} else {
 				log.warn(String.format("%s feilet, Brevmalen er ikke redigerbar", MDC.get(MDCConstants.CONSUMER_ID)));
@@ -99,15 +100,15 @@ public class DokprodConsumer {
 		}
 	}
 
-	private boolean brevmalIsRedigerbar(String brevmal, String env) throws EzbrevFunctionalException, EzbrevTechnicalException {
+	private boolean brevmalIsRedigerbar(String brevmal, Environment env) throws EzbrevFunctionalException, EzbrevTechnicalException {
 		return dokumentkatalogAdmin.getDokumenttypeInfo(brevmal, env).getRedigerbarMalId() != null;
 	}
 
-	private boolean brevmalIsVedlegg(String brevmal, String env) throws EzbrevFunctionalException, EzbrevTechnicalException {
+	private boolean brevmalIsVedlegg(String brevmal, Environment env) throws EzbrevFunctionalException, EzbrevTechnicalException {
 		return dokumentkatalogAdmin.getDokumenttypeInfo(brevmal, env).isVedlegg();
 	}
 
-	public JournalPostDokumentInfo produserBrev(Bestill bestill, String env) throws Exception {
+	public JournalPostDokumentInfo produserBrev(Bestill bestill, Environment env) throws Exception {
 
 		MDC.put(MDCConstants.CONSUMER_ID, "produserBrev");
 		if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
@@ -132,7 +133,7 @@ public class DokprodConsumer {
 	}
 
 
-	private ProduserIkkeredigerbartDokumentResponse bestillIkkeRedigertbart(String env, Bestill bestill, boolean ferdigstillForsendelse)
+	private ProduserIkkeredigerbartDokumentResponse bestillIkkeRedigertbart(Environment env, Bestill bestill, boolean ferdigstillForsendelse)
 			throws Exception {
 		ProduserIkkeredigerbartDokumentRequest request = new ProduserIkkeredigerbartDokumentRequest();
 		request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser()
@@ -168,7 +169,7 @@ public class DokprodConsumer {
 		}
 	}
 
-	private ProduserRedigerbartDokumentResponse bestillRedigertbart(String env, Bestill bestill) throws Exception {
+	private ProduserRedigerbartDokumentResponse bestillRedigertbart(Environment env, Bestill bestill) throws Exception {
 		ProduserRedigerbartDokumentRequest request = new ProduserRedigerbartDokumentRequest();
 		request.setDokumentbestillingsinformasjon(createBestillingsInformasjon(createPerson(User.getUser()
 				.getDisplayName()), bestill.getBrevmal(), true));
@@ -203,7 +204,7 @@ public class DokprodConsumer {
 		}
 	}
 
-	private JournalPostDokumentInfo prodIkkeRedVedlegg(String env, Bestill bestill) throws Exception {
+	private JournalPostDokumentInfo prodIkkeRedVedlegg(Environment env, Bestill bestill) throws Exception {
 		ProduserIkkeredigerbartVedleggRequest request = new ProduserIkkeredigerbartVedleggRequest();
 		request.setDokumentTypeId(bestill.getBrevmal());
 		request.setJournalpostId(bestill.getJournalpostId());

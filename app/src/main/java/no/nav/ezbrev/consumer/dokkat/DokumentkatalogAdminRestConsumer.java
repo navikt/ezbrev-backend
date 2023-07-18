@@ -5,7 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import no.nav.dokmet.api.tkat020.DistribusjonInfoTo;
 import no.nav.dokmet.api.tkat020.DokumentProduksjonsInfoTo;
 import no.nav.dokmet.api.tkat020.DokumenttypeInfoTo;
-import no.nav.ezbrev.consumer.fasit.FasitConsumer;
+import no.nav.ezbrev.consumer.multienv.Environment;
+import no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup;
 import no.nav.ezbrev.domain.to.DokumenttypeInfoToInternal;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
@@ -18,28 +19,23 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.Map;
-
 import static no.nav.ezbrev.config.cache.CacheConstants.TKAT020_CACHE;
 
-/**
- * @author Ugur Alpay Cenar, Visma Consulting.
- */
 @Slf4j
 @Component
 public class DokumentkatalogAdminRestConsumer {
 
 
-	private final Map<String, RestTemplate> restTemplateMap;
+	private final RestTemplate restTemplate;
 
-	private final FasitConsumer fasitConsumer;
+	private final MultiEnvironmentServiceLookup multiEnvironmentServiceLookup;
 
 
 	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
 
-	public DokumentkatalogAdminRestConsumer(Map<String, RestTemplate> restTemplateMap, FasitConsumer fasitConsumer) {
-		this.restTemplateMap = restTemplateMap;
-		this.fasitConsumer = fasitConsumer;
+	public DokumentkatalogAdminRestConsumer(RestTemplate restTemplate, MultiEnvironmentServiceLookup multiEnvironmentServiceLookup) {
+		this.restTemplate = restTemplate;
+		this.multiEnvironmentServiceLookup = multiEnvironmentServiceLookup;
 
 	}
 
@@ -53,11 +49,10 @@ public class DokumentkatalogAdminRestConsumer {
 	@Cacheable(value = TKAT020_CACHE)
 	@Retryable(include = EzbrevTechnicalException.class, maxAttempts = 3, backoff = @Backoff(delay = 200, multiplier = 2), exceptionExpression = EXCEPTION_EXPRESSION_STRING)
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getDokumenttypeInfo"}, percentiles = {0.5, 0.95})
-	public DokumenttypeInfoToInternal getDokumenttypeInfo(final String dokumenttypeId, String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
-
+	public DokumenttypeInfoToInternal getDokumenttypeInfo(final String dokumenttypeId, Environment env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		try {
-			String dokumenttypeInfoUrl = fasitConsumer.getDokmetRest(env);
-			DokumenttypeInfoTo response = restTemplateMap.get("restTemplate_" + env.charAt(0)).getForObject(dokumenttypeInfoUrl + "/" + dokumenttypeId, DokumenttypeInfoTo.class);
+			String dokumenttypeInfoUrl = multiEnvironmentServiceLookup.getDokmetRest(env);
+			DokumenttypeInfoTo response = restTemplate.getForObject(dokumenttypeInfoUrl + "/" + dokumenttypeId, DokumenttypeInfoTo.class);
 			return mapResponse(response);
 		} catch (HttpClientErrorException e) {
 			throw new EzbrevFunctionalException(String.format("TKAT020 feilet med statusKode=%s. Fant ingen dokumenttypeInfo med dokumenttypeId=%s. FeilMelding=%s", e

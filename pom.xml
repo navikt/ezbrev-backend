@@ -238,11 +238,6 @@
 				<artifactId>image-comparison</artifactId>
 				<version>3.1.1</version>
 			</dependency>
-			<dependency>
-				<groupId>no.nav.brevogarkiv</groupId>
-				<artifactId>common-util-fasit</artifactId>
-				<version>1.5.10</version>
-			</dependency>
 
 			<!-- Test dependencies -->
 

@@ -6,11 +6,13 @@ import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.dokkat.DokumentkatalogAdminRestConsumer;
-import no.nav.ezbrev.consumer.fasit.FasitConsumer;
+import no.nav.ezbrev.consumer.multienv.Environment;
+import no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup;
 import no.nav.ezbrev.domain.to.BrevpakkeVersion;
 import no.nav.ezbrev.domain.to.DokkatTo;
 import no.nav.ezbrev.domain.to.DokumenttypeInfoToInternal;
 import no.nav.ezbrev.domain.to.InfoFrontend;
+import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.monitor.Monitor;
@@ -30,33 +32,28 @@ import org.springframework.web.client.RestTemplate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
 
-/**
- * @author Ugur Alpay Cenar, Visma Consulting.
- */
 @RestController
 @RequestMapping("rest")
 @Slf4j
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-q4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend.dev.intern.nav.no", "https://ezbrev-frontend-q4.dev.intern.nav.no", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class EnvController {
 
-	private static final List<String> environments = Arrays.asList("q0", "q1", "q2", "q4", "q5", "t0", "t2", "t4"); // Dokprod sine miljø
 	private static final String VERA_VERSION_URL = "https://vera.intern.nav.no/api/v1/deploylog?onlyLatest=true&filterUndeployed=true&application=%s&environment=%s";
 
 	private final DokumentkatalogAdminRestConsumer dokumentkatalogAdmin;
-	private final FasitConsumer fasitConsumer;
-	private final Map<String, RestTemplate> restTemplateMap;
+	private final MultiEnvironmentServiceLookup multiEnvironmentServiceLookup;
+	private final RestTemplate restTemplate;
 
 
-	public EnvController(DokumentkatalogAdminRestConsumer dokumentkatalogAdmin, FasitConsumer fasitConsumer, Map<String, RestTemplate> restTemplateMap) {
+	public EnvController(DokumentkatalogAdminRestConsumer dokumentkatalogAdmin, MultiEnvironmentServiceLookup multiEnvironmentServiceLookup, RestTemplate restTemplate) {
 		this.dokumentkatalogAdmin = dokumentkatalogAdmin;
-		this.fasitConsumer = fasitConsumer;
-		this.restTemplateMap = restTemplateMap;
+		this.multiEnvironmentServiceLookup = multiEnvironmentServiceLookup;
+		this.restTemplate = restTemplate;
 	}
 
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}/{env}")
@@ -66,7 +63,7 @@ public class EnvController {
 														  @PathVariable String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "getDokumenttypeInfo");
 		log.info(String.format("%s har mottat kall om å hente env for dokument med dokumenttypeid=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), dokumenttypeid));
-		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid, env);
+		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid, EzbrevAssert.getEnv(env));
 
 	}
 
@@ -81,8 +78,8 @@ public class EnvController {
 	public List<String> getEnvs() throws EzbrevTechnicalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "getEnvs");
 		try {
-			log.info(String.format("%s returnerer listen over tilgjengelige miljøer: " + environments, MDC.get(MDCConstants.MDC_REQUEST_ID)));
-			return environments;
+			log.info(String.format("%s returnerer listen over tilgjengelige miljøer: " + Environment.environmentsForDisplay, MDC.get(MDCConstants.MDC_REQUEST_ID)));
+			return Environment.environmentsForDisplay;
 		} catch (RestClientException e) {
 			log.warn(String.format("%s Reast Client Exception med feilmelding=%s",
 					MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
@@ -99,13 +96,14 @@ public class EnvController {
 	@Cacheable(BREVMALER_CACHENAME)
 	@ResponseBody
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevmaler"}, percentiles = {0.5, 0.95})
-	public List<InfoFrontend> getBrevmaler(@PathVariable("env") String env) throws EzbrevTechnicalException {
+	public List<InfoFrontend> getBrevmaler(@PathVariable("env") String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "getBrevmaler");
+		Environment miljo = EzbrevAssert.getEnv(env);
 		try {
 			log.info(String.format("%s har mottat kall til å hente brevmaler FrontEnd info med env=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env));
-			List<DokkatTo> dokumentTypeInfo = Arrays.asList(Objects.requireNonNull(restTemplateMap.get("restTemplate_" + env.charAt(0))
-					.getForObject(fasitConsumer.getDokmetRest(env), DokkatTo[].class)));
+			List<DokkatTo> dokumentTypeInfo = Arrays.asList(Objects.requireNonNull(
+					restTemplate.getForObject(multiEnvironmentServiceLookup.getDokmetRest(miljo), DokkatTo[].class)));
 			ArrayList<InfoFrontend> brevmaler = new ArrayList<>();
 			dokumentTypeInfo.stream()
 					.filter(x -> x.getDokumentProduksjonsInfo() != null)
@@ -145,18 +143,18 @@ public class EnvController {
 	@ResponseBody
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevpakkeVersion"}, percentiles = {0.5, 0.95})
 	public BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke,
-												@PathVariable("env") String env) throws EzbrevTechnicalException {
+												@PathVariable("env") String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "getBrevpakkeVersion");
 		log.info(String.format("%s har mottat a kall til å hente Brevpakke versjon med brevpakke=%s og env=%s", MDC
 				.get(MDCConstants.MDC_REQUEST_ID), brevpakke, env));
 		String brevpakkeNavn = getBrevpakkeNavn(brevpakke, env);
-		List<BrevpakkeVersion> versions = Arrays.asList(Objects.requireNonNull(restTemplateMap.get("restTemplate_" + env.charAt(0))
-				.getForObject(String.format(VERA_VERSION_URL, brevpakkeNavn, env), BrevpakkeVersion[].class)));
+		List<BrevpakkeVersion> versions = Arrays.asList(Objects.requireNonNull(
+				restTemplate.getForObject(String.format(VERA_VERSION_URL, brevpakkeNavn, env), BrevpakkeVersion[].class)));
 		Assert.isTrue(versions.size() == 1, "Fant ikke brevpakkeversjon");
 		return BrevpakkeVersion.builder().version(versions.get(0).getVersion()).build();
 	}
 
-	private String getBrevpakkeNavn(String brevpakke, String env) throws EzbrevTechnicalException {
+	private String getBrevpakkeNavn(String brevpakke, String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 
 		for (InfoFrontend brevmal : getBrevmaler(env)) {
 			if (brevmal.getBrevPakke().equals(brevpakke)) {

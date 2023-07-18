@@ -5,9 +5,9 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
-import lombok.extern.slf4j.XSlf4j;
-import no.nav.brevogarkiv.common.fasit.FasitClient;
-import no.nav.ezbrev.consumer.fasit.FasitConsumer;
+import no.nav.ezbrev.config.DatasourceConfig;
+import no.nav.ezbrev.consumer.multienv.Environment;
+import no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup;
 import no.nav.ezbrev.sql.to.XmlResult;
 import no.nav.ezbrev.util.ToUtils;
 import oracle.jdbc.pool.OracleDataSource;
@@ -23,34 +23,27 @@ import java.util.concurrent.TimeUnit;
 
 import static java.util.Collections.sort;
 
-/**
- * Abstract Class containing shared logic for Sql Services
- *
- * @author Andreas Skomedal, Visma Consulting.
- */
 @Slf4j
 public abstract class AbstractEnvIndependentSqlService {
 
 
-	private final FasitConsumer fasitConsumer;
+	private final LoadingCache<Environment, JdbcTemplate> templateCache;
 
-	public AbstractEnvIndependentSqlService(FasitConsumer fasitConsumer) {
-		this.fasitConsumer = fasitConsumer;
+	public AbstractEnvIndependentSqlService(MultiEnvironmentServiceLookup multiEnvironmentServiceLookup) {
+		templateCache = CacheBuilder.newBuilder()
+				.expireAfterWrite(60, TimeUnit.MINUTES)
+				.build(new CacheLoader<>() {
+					@Override
+					public JdbcTemplate load(Environment key) throws Exception {
+						DatasourceConfig datasource = multiEnvironmentServiceLookup.findDataSourceForEnv(dataSourceName(), key);
+						OracleDataSource ds = new OracleDataSource();
+						ds.setUser(datasource.username());
+						ds.setPassword(datasource.password());
+						ds.setURL(datasource.jdbcUrl());
+						return new JdbcTemplate(ds);
+					}
+				});
 	}
-
-	private LoadingCache<String, JdbcTemplate> templateCache = CacheBuilder.newBuilder()
-			.expireAfterWrite(60, TimeUnit.MINUTES)
-			.build(new CacheLoader<String, JdbcTemplate>() {
-				@Override
-				public JdbcTemplate load(String key) throws Exception {
-					FasitClient.Datasource datasource = fasitConsumer.findDataSourceForEnv(applicationName(), dataSourceName(), key);
-					OracleDataSource ds = new OracleDataSource();
-					ds.setUser(datasource.getUser());
-					ds.setPassword(datasource.getPwd());
-					ds.setURL(datasource.getUrl());
-					return new JdbcTemplate(ds);
-				}
-			});
 
 	protected XmlResult mapToXmlResult(List<Map<String, Object>> maps) {
 		if (maps.isEmpty()) {
@@ -108,7 +101,7 @@ public abstract class AbstractEnvIndependentSqlService {
 	}
 
 
-	protected JdbcTemplate getJdbcTemplate(String env) {
+	protected JdbcTemplate getJdbcTemplate(Environment env) {
 		try {
 			return templateCache.get(env);
 		} catch (ExecutionException e) {
@@ -117,9 +110,7 @@ public abstract class AbstractEnvIndependentSqlService {
 		}
 	}
 
-	protected abstract String applicationName();
-
-	protected abstract String dataSourceName();
+	protected abstract MultiEnvironmentServiceLookup.Datasources dataSourceName();
 
 	protected abstract String mottakerColumn();
 

@@ -2,7 +2,9 @@ package no.nav.ezbrev.controller;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
+import no.nav.ezbrev.consumer.multienv.Environment;
 import no.nav.ezbrev.domain.kode.Brevsystem;
+import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.sql.BestillingXmlService;
@@ -23,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/rest/inspect")
 @Slf4j
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend-q4.nais.preprod.local", "http://127.0.0.1:3000"}, allowCredentials = "true")
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend.dev.intern.nav.no", "https://ezbrev-frontend-q4.dev.intern.nav.no", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class XMLInspeksjonController {
 	private final BestillingXmlDelegatorService bestillingXmlDelegatorService;
 
@@ -39,7 +41,7 @@ public class XMLInspeksjonController {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "xmlForJpid");
 		try {
 			log.info(String.format("%s har hentet XML i env=%s med journalpostId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env, journalpostId));
-			return getForSystem(brevsystem).getXmlForJpId(journalpostId, env);
+			return getForSystem(brevsystem).getXmlForJpId(journalpostId, EzbrevAssert.getEnv(env.toUpperCase()));
 		} catch (Exception e) {
 			log.warn(String.format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, Brevsystem=%s journalpostId=%s, feilmedling=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env, journalpostId, brevsystem.toString(), e.getMessage()), e);
 			throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på henting av XML. Se Kibana for mer informasjon", e);
@@ -54,7 +56,7 @@ public class XMLInspeksjonController {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "xmlForDokId");
 		try {
 			log.info(String.format("%s har hentet XML i env=%s med dokumentInfoId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env, dokumentInfoId));
-			return getForSystem(brevsystem).getXmlForDokId(dokumentInfoId, env);
+			return getForSystem(brevsystem).getXmlForDokId(dokumentInfoId, EzbrevAssert.getEnv(env.toUpperCase()));
 		} catch (Exception e) {
 			log.warn(String.format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, dokumentInfoId=%s, feilmedling=%s",
 					MDC.get(MDCConstants.MDC_REQUEST_ID), env, dokumentInfoId, e.getMessage()));
@@ -72,7 +74,7 @@ public class XMLInspeksjonController {
 		try {
 
 			log.info(String.format("%s har mottat kall til å hente  XML i env=%s med mottakerId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env, mottakerId));
-			XmlResult xmlResult = getForSystem(brevsystem).getXmlForMottakerId(mottakerId, env);
+			XmlResult xmlResult = getForSystem(brevsystem).getXmlForMottakerId(mottakerId, EzbrevAssert.getEnv(env.toUpperCase()));
 			xmlResult.getJournalposts().forEach(item -> {
 				for (XmlResult.Dokument dok : item.getDokuments()) {
 					dok.setXml(null);
@@ -97,7 +99,7 @@ public class XMLInspeksjonController {
 
 		try {
 			log.info(String.format("%s henter XML i env=%s med mottakerId=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env, mottakerId));
-			return getForSystem(brevsystem).getXmlForMottakerId(mottakerId, env);
+			return getForSystem(brevsystem).getXmlForMottakerId(mottakerId, EzbrevAssert.getEnv(env.toUpperCase()));
 		} catch (Exception e) {
 			log.warn(String.format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, mottakerId=%s, brevsystem=%s, feilmedling=%s",
 					MDC.get(MDCConstants.MDC_REQUEST_ID), env, mottakerId, brevsystem.toString(), e.getMessage()));
