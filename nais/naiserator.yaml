@@ -9,8 +9,6 @@ spec:
   env:
     - name: DOKUMENTTYPEINFO_V4_URL
       value: "{{DOKUMENTTYPEINFO_V4_URL}}"
-    - name: JOURNAL_V2_URL
-      value: {{JOURNAL_V2_URL}}
     - name: SPRING_DATASOURCE_URL
       value: {{ EZBREV_DS_URL }}
     - name: SECURITYTOKENSERVICE_URL
@@ -27,60 +25,70 @@ spec:
       value: {{ LDAP_URL }}
     - name: ENVIRONMENTS_Q0_DOKUMENTTYPEINFO_URI
       value: {{ Q0_DOKUMENTTYPEINFO_URI }}
-    - name: ENVIRONMENTS_Q0_JOURNAL_V2_URI
-      value: {{ Q0_JOURNAL_V2_URI }}
     - name: ENVIRONMENTS_Q0_DOKUMENTPRODUKSJON_URI
       value: {{ Q0_DOKUMENTPRODUKSJON_URI }}
     - name: ENVIRONMENTS_Q0_METAFORCE_URI
       value: {{ Q0_METAFORCE_URI }}
+    - name: ENVIRONMENTS_Q0_SAF_URI
+      value: {{ Q0_SAF_URI }}
+    - name: ENVIRONMENTS_Q0_SAF_OAUTH_SCOPE
+      value: {{ Q0_SAF_OAUTH_SCOPE }}
     - name: ENVIRONMENTS_Q0_DOKPRODDS_JDBCURL
       value: {{ Q0_DOKPRODDS_JDBCURL }}
     - name: ENVIRONMENTS_Q0_JOARKDS_JDBCURL
       value: {{ Q0_JOARKDS_JDBCURL }}
     - name: ENVIRONMENTS_Q1_DOKUMENTTYPEINFO_URI
       value: {{ Q1_DOKUMENTTYPEINFO_URI }}
-    - name: ENVIRONMENTS_Q1_JOURNAL_V2_URI
-      value: {{ Q1_JOURNAL_V2_URI }}
     - name: ENVIRONMENTS_Q1_DOKUMENTPRODUKSJON_URI
       value: {{ Q1_DOKUMENTPRODUKSJON_URI }}
     - name: ENVIRONMENTS_Q1_METAFORCE_URI
       value: {{ Q1_METAFORCE_URI }}
+    - name: ENVIRONMENTS_Q1_SAF_URI
+      value: {{ Q1_SAF_URI }}
+    - name: ENVIRONMENTS_Q1_SAF_OAUTH_SCOPE
+      value: {{ Q1_SAF_OAUTH_SCOPE }}
     - name: ENVIRONMENTS_Q1_DOKPRODDS_JDBCURL
       value: {{ Q1_DOKPRODDS_JDBCURL }}
     - name: ENVIRONMENTS_Q1_JOARKDS_JDBCURL
       value: {{ Q1_JOARKDS_JDBCURL }}
     - name: ENVIRONMENTS_Q2_DOKUMENTTYPEINFO_URI
       value: {{ Q2_DOKUMENTTYPEINFO_URI }}
-    - name: ENVIRONMENTS_Q2_JOURNAL_V2_URI
-      value: {{ Q2_JOURNAL_V2_URI }}
     - name: ENVIRONMENTS_Q2_DOKUMENTPRODUKSJON_URI
       value: {{ Q2_DOKUMENTPRODUKSJON_URI }}
     - name: ENVIRONMENTS_Q2_METAFORCE_URI
       value: {{ Q2_METAFORCE_URI }}
+    - name: ENVIRONMENTS_Q2_SAF_URI
+      value: {{ Q2_SAF_URI }}
+    - name: ENVIRONMENTS_Q2_SAF_OAUTH_SCOPE
+      value: {{ Q2_SAF_OAUTH_SCOPE }}
     - name: ENVIRONMENTS_Q2_DOKPRODDS_JDBCURL
       value: {{ Q2_DOKPRODDS_JDBCURL }}
     - name: ENVIRONMENTS_Q2_JOARKDS_JDBCURL
       value: {{ Q2_JOARKDS_JDBCURL }}
     - name: ENVIRONMENTS_Q4_DOKUMENTTYPEINFO_URI
       value: {{ Q4_DOKUMENTTYPEINFO_URI }}
-    - name: ENVIRONMENTS_Q4_JOURNAL_V2_URI
-      value: {{ Q4_JOURNAL_V2_URI }}
     - name: ENVIRONMENTS_Q4_DOKUMENTPRODUKSJON_URI
       value: {{ Q4_DOKUMENTPRODUKSJON_URI }}
     - name: ENVIRONMENTS_Q4_METAFORCE_URI
       value: {{ Q4_METAFORCE_URI }}
+    - name: ENVIRONMENTS_Q4_SAF_URI
+      value: {{ Q4_SAF_URI }}
+    - name: ENVIRONMENTS_Q4_SAF_OAUTH_SCOPE
+      value: {{ Q4_SAF_OAUTH_SCOPE }}
     - name: ENVIRONMENTS_Q4_DOKPRODDS_JDBCURL
       value: {{ Q4_DOKPRODDS_JDBCURL }}
     - name: ENVIRONMENTS_Q4_JOARKDS_JDBCURL
       value: {{ Q4_JOARKDS_JDBCURL }}
     - name: ENVIRONMENTS_Q5_DOKUMENTTYPEINFO_URI
       value: {{ Q5_DOKUMENTTYPEINFO_URI }}
-    - name: ENVIRONMENTS_Q5_JOURNAL_V2_URI
-      value: {{ Q5_JOURNAL_V2_URI }}
     - name: ENVIRONMENTS_Q5_DOKUMENTPRODUKSJON_URI
       value: {{ Q5_DOKUMENTPRODUKSJON_URI }}
     - name: ENVIRONMENTS_Q5_METAFORCE_URI
       value: {{ Q5_METAFORCE_URI }}
+    - name: ENVIRONMENTS_Q5_SAF_URI
+      value: {{ Q5_SAF_URI }}
+    - name: ENVIRONMENTS_Q5_SAF_OAUTH_SCOPE
+      value: {{ Q5_SAF_OAUTH_SCOPE }}
     - name: ENVIRONMENTS_Q5_DOKPRODDS_JDBCURL
       value: {{ Q5_DOKPRODDS_JDBCURL }}
     - name: ENVIRONMENTS_Q5_JOARKDS_JDBCURL
@@ -125,6 +133,9 @@ spec:
          namespace: {{namespace}}
          cluster: {{cluster}}
     {{/each}}
+  azure:
+    application:
+      enabled: true
   vault:
     enabled: true
     paths:
