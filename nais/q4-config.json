@@ -19,6 +19,13 @@
     "https://ezbrev-backend-q4.dev.intern.nav.no",
     "https://ezbrev-backend.dev.intern.nav.no"
   ],
+  "ACCESS_POLICY_INBOUND_RULES": [
+    {
+      "app": "ezbrev-frontend-q4",
+      "namespace": "teamdokumenthandtering",
+      "cluster": "dev-fss"
+    }
+  ],
 
   "Q0_DOKUMENTTYPEINFO_URI": "https://dokmet.dev.intern.nav.no/rest/dokumenttypeinfo/",
   "Q0_JOURNAL_V2_URI": "https://wasapp-q0.adeo.no/joark/Journal/v2",

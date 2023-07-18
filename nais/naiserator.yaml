@@ -117,6 +117,14 @@ spec:
     requests:
       cpu: 60m
       memory: 1024Mi
+  accessPolicy:
+    inbound:
+      rules:
+    {{#each ACCESS_POLICY_INBOUND_RULES}}
+       - application: {{app}}
+         namespace: {{namespace}}
+         cluster: {{cluster}}
+    {{/each}}
   vault:
     enabled: true
     paths:
