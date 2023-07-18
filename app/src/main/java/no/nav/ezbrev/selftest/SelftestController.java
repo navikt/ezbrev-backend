@@ -9,7 +9,6 @@ import no.nav.ezbrev.controller.EnvController;
 import no.nav.ezbrev.selftest.support.AbstractSelftest;
 import no.nav.ezbrev.selftest.support.SelftestResponse;
 import no.nav.ezbrev.selftest.test.EzbrevDsSelfTest;
-import no.nav.ezbrev.service.fasit.DokkatVersion;
 import no.nav.ezbrev.sql.support.DokprodSqlService;
 import no.nav.ezbrev.sql.support.JoarkSqlService;
 import org.springframework.beans.factory.annotation.Value;
@@ -135,15 +134,15 @@ public class SelftestController {
 				dokprodV3Client.getClient(env).ping();
 			}
 		}.check());
-		response.addCheck(new AbstractSelftest("dokkat V4", env) {
+		response.addCheck(new AbstractSelftest("dokmet dokumenttypeinfo", env) {
 			@Override
 			protected void doCheck() throws Exception {
-				fasitConsumer.getDokkatRest(env, DokkatVersion.V4);
+				fasitConsumer.getDokmetRest(env);
 				envController.getEnvs();
 			}
 		}.check());
 
-		response.addCheck(new AbstractSelftest("dokkat DokumentkatalogAdmin", env) {
+		response.addCheck(new AbstractSelftest("dokmet DokumentkatalogAdmin", env) {
 			@Override
 			protected void doCheck() throws Exception {
 				envController.getBrevmaler(env);

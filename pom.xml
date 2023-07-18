@@ -46,7 +46,7 @@
 		<resilience4j.version>0.11.0</resilience4j.version>
 		<cxf.version>3.6.1</cxf.version>
 		<wiremock-standalone.version>2.15.0</wiremock-standalone.version>
-		<dokkat-api>10.0.2</dokkat-api>
+		<dokmet-api>18-d5623ee</dokmet-api>
 		<swagger.version>2.8.0</swagger.version>
 		<h2.version>1.4.197</h2.version>
 		<oracle.version>12.2.0.1</oracle.version>
@@ -125,9 +125,9 @@
 			</dependency>
 			<!-- Api -->
 			<dependency>
-				<groupId>no.nav.dokkat</groupId>
-				<artifactId>dokkat-api</artifactId>
-				<version>${dokkat-api}</version>
+				<groupId>no.nav.dokmet</groupId>
+				<artifactId>api</artifactId>
+				<version>${dokmet-api}</version>
 			</dependency>
 
 			<!--Spring retry-->
@@ -193,32 +193,13 @@
 			<!-- Tjenestespesifikasjoner -->
 			<dependency>
 				<groupId>no.nav.tjenester</groupId>
-				<artifactId>nav-dokumentproduksjon-v3-tjenestespesifikasjon</artifactId>
-				<version>3.3.0</version>
-				<classifier>jaxws</classifier>
-			</dependency>
-			<dependency>
-				<groupId>no.nav.tjenester.fim</groupId>
-				<artifactId>nav-fim-dokumentproduksjon-v2-tjenestespesifikasjon</artifactId>
-				<version>2.1.7</version>
-				<classifier>jaxws</classifier>
-			</dependency>
-			<dependency>
-				<groupId>no.nav.tjenester.brevogarkiv</groupId>
-				<artifactId>dokumentproduksjoninfo-tjenestespesifikasjon</artifactId>
-				<version>2.1.0</version>
-				<classifier>jaxws</classifier>
+				<artifactId>dok-nav-dokumentproduksjon-v3-tjenestespesifikasjon</artifactId>
+				<version>17-28cdad3</version>
 			</dependency>
 			<dependency>
 				<groupId>no.nav.tjenester</groupId>
 				<artifactId>nav-journal-v2-tjenestespesifikasjon</artifactId>
 				<version>1.0.3</version>
-				<classifier>jaxws</classifier>
-			</dependency>
-			<dependency>
-				<groupId>no.nav.tjenester</groupId>
-				<artifactId>nav-journal-v3-tjenestespesifikasjon</artifactId>
-				<version>3.1.4</version>
 				<classifier>jaxws</classifier>
 			</dependency>
 			<dependency>

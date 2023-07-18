@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class DokumenttypeInfoTo {
+public class DokumenttypeInfoToInternal {
 	private static final String ARKIVSYSTEM_JOARK = "JOARK";
 
 	private String dokumenttypeId;

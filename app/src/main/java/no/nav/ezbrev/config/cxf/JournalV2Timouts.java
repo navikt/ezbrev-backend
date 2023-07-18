@@ -12,16 +12,14 @@ import javax.xml.namespace.QName;
 import java.util.HashMap;
 import java.util.Map;
 
-import static no.nav.tjeneste.domene.brevogarkiv.dokumentproduksjoninfo.v1.DokumentproduksjonInfoV1_Service.SERVICE;
 
-/**
- * @author Joakim Bjørnstad, Jbit AS
- */
 @Setter
 @ToString
 @Slf4j
 @Configuration
 public class JournalV2Timouts {
+	public static final String DUMMY_NAMESPACE_URI = "dummy";
+
 	@Value("${dokprod.ArkiverDokumentproduksjon_v1.defaultreceivetimeoutms:#{null}}")
 	@Getter
 	private Long defaultReceiveTimeoutms;
@@ -61,17 +59,17 @@ public class JournalV2Timouts {
 
 	public Map<QName, Long> getOperationsTimeouts() {
 		Map<QName, Long> map = new HashMap<>();
-		map.put(new QName(SERVICE.getNamespaceURI(), "oppdaterJournalpostArkiverDokument"), oppdaterJournalpostArkiverDokumentReceivetimeoutms);
-		map.put(new QName(SERVICE.getNamespaceURI(), "fjernFerdigstiltDokument"), fjernFerdigstiltDokumentReceivetimeoutms);
-		map.put(new QName(SERVICE.getNamespaceURI(), "settDatoSendt"), settDatoSendtReceivetimeoutms);
-		map.put(new QName(SERVICE.getNamespaceURI(), "opprettJournalpostArkiverDokument"), opprettJournalpostArkiverDokumentReceivetimeoutms);
-		map.put(new QName(SERVICE.getNamespaceURI(), "ferdigstillJournalpost"), ferdigstillJournalpostReceivetimeoutms);
-		map.put(new QName(SERVICE.getNamespaceURI(), "avbrytJournalpost"), avbrytJournalpostReceivetimeoutms);
-		map.put(new QName(SERVICE.getNamespaceURI(), "arkiverVedlegg"), arkiverVedleggReceivetimeoutms);
-		map.put(new QName(SERVICE.getNamespaceURI(), "opprettJournalpost"), opprettJournalpostReceivetimeoutms);
-		map.put(new QName(SERVICE.getNamespaceURI(), "knyttDokumentTilJournalpostSomVedlegg"), knyttDokumentTilJournalpostSomVedleggReceivetimeoutms);
-		map.put(new QName(SERVICE.getNamespaceURI(), "avbrytVedlegg"), avbrytVedleggReceivetimeoutms);
-		map.put(new QName(SERVICE.getNamespaceURI(), "ping"), pingReceivetimeoutms);
+		map.put(new QName(DUMMY_NAMESPACE_URI, "oppdaterJournalpostArkiverDokument"), oppdaterJournalpostArkiverDokumentReceivetimeoutms);
+		map.put(new QName(DUMMY_NAMESPACE_URI, "fjernFerdigstiltDokument"), fjernFerdigstiltDokumentReceivetimeoutms);
+		map.put(new QName(DUMMY_NAMESPACE_URI, "settDatoSendt"), settDatoSendtReceivetimeoutms);
+		map.put(new QName(DUMMY_NAMESPACE_URI, "opprettJournalpostArkiverDokument"), opprettJournalpostArkiverDokumentReceivetimeoutms);
+		map.put(new QName(DUMMY_NAMESPACE_URI, "ferdigstillJournalpost"), ferdigstillJournalpostReceivetimeoutms);
+		map.put(new QName(DUMMY_NAMESPACE_URI, "avbrytJournalpost"), avbrytJournalpostReceivetimeoutms);
+		map.put(new QName(DUMMY_NAMESPACE_URI, "arkiverVedlegg"), arkiverVedleggReceivetimeoutms);
+		map.put(new QName(DUMMY_NAMESPACE_URI, "opprettJournalpost"), opprettJournalpostReceivetimeoutms);
+		map.put(new QName(DUMMY_NAMESPACE_URI, "knyttDokumentTilJournalpostSomVedlegg"), knyttDokumentTilJournalpostSomVedleggReceivetimeoutms);
+		map.put(new QName(DUMMY_NAMESPACE_URI, "avbrytVedlegg"), avbrytVedleggReceivetimeoutms);
+		map.put(new QName(DUMMY_NAMESPACE_URI, "ping"), pingReceivetimeoutms);
 		return map;
 	}
 

@@ -75,8 +75,8 @@
 
 		<!-- Api -->
 		<dependency>
-			<groupId>no.nav.dokkat</groupId>
-			<artifactId>dokkat-api</artifactId>
+			<groupId>no.nav.dokmet</groupId>
+			<artifactId>api</artifactId>
 		</dependency>
 
 		<dependency>
@@ -86,8 +86,7 @@
 
 		<dependency>
 			<groupId>no.nav.tjenester</groupId>
-			<artifactId>nav-dokumentproduksjon-v3-tjenestespesifikasjon</artifactId>
-			<classifier>jaxws</classifier>
+			<artifactId>dok-nav-dokumentproduksjon-v3-tjenestespesifikasjon</artifactId>
 		</dependency>
 
 
@@ -157,23 +156,8 @@
 
 		<!--Tjenestespesifikasjoner -->
 		<dependency>
-			<groupId>no.nav.tjenester.fim</groupId>
-			<artifactId>nav-fim-dokumentproduksjon-v2-tjenestespesifikasjon</artifactId>
-			<classifier>jaxws</classifier>
-		</dependency>
-		<dependency>
-			<groupId>no.nav.tjenester.brevogarkiv</groupId>
-			<artifactId>dokumentproduksjoninfo-tjenestespesifikasjon</artifactId>
-			<classifier>jaxws</classifier>
-		</dependency>
-		<dependency>
 			<groupId>no.nav.tjenester</groupId>
 			<artifactId>nav-journal-v2-tjenestespesifikasjon</artifactId>
-			<classifier>jaxws</classifier>
-		</dependency>
-		<dependency>
-			<groupId>no.nav.tjenester</groupId>
-			<artifactId>nav-journal-v3-tjenestespesifikasjon</artifactId>
 			<classifier>jaxws</classifier>
 		</dependency>
 

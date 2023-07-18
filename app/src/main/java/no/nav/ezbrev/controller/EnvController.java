@@ -7,15 +7,13 @@ import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.dokkat.DokumentkatalogAdminRestConsumer;
 import no.nav.ezbrev.consumer.fasit.FasitConsumer;
-import no.nav.ezbrev.domain.to.AppInfo;
 import no.nav.ezbrev.domain.to.BrevpakkeVersion;
 import no.nav.ezbrev.domain.to.DokkatTo;
-import no.nav.ezbrev.domain.to.DokumenttypeInfoTo;
+import no.nav.ezbrev.domain.to.DokumenttypeInfoToInternal;
 import no.nav.ezbrev.domain.to.InfoFrontend;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import no.nav.ezbrev.monitor.Monitor;
-import no.nav.ezbrev.service.fasit.DokkatVersion;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.MDC;
 import org.springframework.cache.annotation.Cacheable;
@@ -64,8 +62,8 @@ public class EnvController {
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}/{env}")
 	@ResponseBody
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getDokumenttypeInfo"}, percentiles = {0.5, 0.95})
-	public DokumenttypeInfoTo getDokumenttypeInfo(@PathVariable String dokumenttypeid,
-												  @PathVariable String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
+	public DokumenttypeInfoToInternal getDokumenttypeInfo(@PathVariable String dokumenttypeid,
+														  @PathVariable String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "getDokumenttypeInfo");
 		log.info(String.format("%s har mottat kall om å hente env for dokument med dokumenttypeid=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), dokumenttypeid));
 		return dokumentkatalogAdmin.getDokumenttypeInfo(dokumenttypeid, env);
@@ -107,7 +105,7 @@ public class EnvController {
 		try {
 			log.info(String.format("%s har mottat kall til å hente brevmaler FrontEnd info med env=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), env));
 			List<DokkatTo> dokumentTypeInfo = Arrays.asList(Objects.requireNonNull(restTemplateMap.get("restTemplate_" + env.charAt(0))
-					.getForObject(fasitConsumer.getDokkatRest(env, DokkatVersion.V4), DokkatTo[].class)));
+					.getForObject(fasitConsumer.getDokmetRest(env), DokkatTo[].class)));
 			ArrayList<InfoFrontend> brevmaler = new ArrayList<>();
 			dokumentTypeInfo.stream()
 					.filter(x -> x.getDokumentProduksjonsInfo() != null)
