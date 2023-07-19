@@ -6,6 +6,7 @@ import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.config.alias.ServiceuserTAlias;
 import no.nav.ezbrev.monitor.DokMonitoringAspect;
+import no.nav.ezbrev.config.oidc.AzureProperties;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -17,6 +18,7 @@ import org.springframework.retry.annotation.EnableRetry;
 		ServiceuserAlias.class,
         ServiceuserTAlias.class,
 		NavAppCertAlias.class,
+		AzureProperties.class,
 		EnvironmentServiceLookupConfig.class
 })
 

@@ -6,6 +6,7 @@ public record EnvironmentConfig (
 		String metaforceUri,
 		DatasourceConfig dokprodDS,
 		DatasourceConfig joarkDS,
-		String journalV2Uri
+		String safOauthScope,
+		String safUri
 ) {
 }

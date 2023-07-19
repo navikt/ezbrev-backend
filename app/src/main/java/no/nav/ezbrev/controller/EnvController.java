@@ -77,14 +77,8 @@ public class EnvController {
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getEnvs"}, percentiles = {0.5, 0.95})
 	public List<String> getEnvs() throws EzbrevTechnicalException {
 		MDC.put(MDCConstants.MDC_REQUEST_ID, "getEnvs");
-		try {
-			log.info(String.format("%s returnerer listen over tilgjengelige miljøer: " + Environment.environmentsForDisplay, MDC.get(MDCConstants.MDC_REQUEST_ID)));
-			return Environment.environmentsForDisplay;
-		} catch (RestClientException e) {
-			log.warn(String.format("%s Reast Client Exception med feilmelding=%s",
-					MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()));
-			throw new EzbrevTechnicalException(String.format("%s feilet med feilmeldinng=%s", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage()), e);
-		}
+	    log.info(String.format("%s returnerer listen over tilgjengelige miljøer: " + Environment.environmentsForDisplay, MDC.get(MDCConstants.MDC_REQUEST_ID)));
+		return Environment.environmentsForDisplay;
 	}
 
 	@ApiOperation(value = "Sammenlign", notes = "Dette kallet returnerer alle brevmalene som er tilgjengelig for det gitte miljøet.")

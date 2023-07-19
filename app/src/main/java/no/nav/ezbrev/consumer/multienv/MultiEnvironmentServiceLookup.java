@@ -6,6 +6,8 @@ import no.nav.ezbrev.config.EnvironmentConfig;
 import no.nav.ezbrev.config.EnvironmentServiceLookupConfig;
 import org.springframework.stereotype.Component;
 
+import static no.nav.ezbrev.config.oidc.AzureProperties.CLIENT_REGISTRATION_SAF;
+
 @Component
 @Slf4j
 public class MultiEnvironmentServiceLookup {
@@ -42,8 +44,16 @@ public class MultiEnvironmentServiceLookup {
 		return getEnvironment(env).metaforceUri();
 	}
 
-	public String getJournalV2Uri(Environment env) {
-		return getEnvironment(env).journalV2Uri();
+	public String getSafUri(Environment environment) {
+		return getEnvironment(environment).safUri();
+	}
+
+	public static String getRegistrationIdForEnv(Environment env) {
+		return getRegistrationIdForEnv(env.name().toLowerCase());
+	}
+
+	public static String getRegistrationIdForEnv(String env) {
+		return CLIENT_REGISTRATION_SAF + "_" + env;
 	}
 
 	public enum Datasources {
