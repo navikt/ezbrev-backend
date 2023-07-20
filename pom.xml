@@ -51,6 +51,7 @@
 		<h2.version>1.4.197</h2.version>
 		<oracle.version>12.2.0.1</oracle.version>
 		<pdfbox.version>2.0.24</pdfbox.version>
+		<dok-legacy-tjenestespesifikasjoner.version>18-7494d06</dok-legacy-tjenestespesifikasjoner.version>
 
 		<jbossxacml.version>2.0.9.Final</jbossxacml.version>
 
@@ -109,7 +110,17 @@
 			<dependency>
 				<groupId>no.nav.tjenester.metaforce</groupId>
 				<artifactId>metaforce-metawrite-service-tjenestespesifikasjon</artifactId>
-				<version>7.2.1-alpha007</version>
+				<version>${dok-legacy-tjenestespesifikasjoner.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.jvnet.jaxb2_commons</groupId>
+				<artifactId>jaxb2-basics</artifactId>
+				<version>0.13.1</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.commons</groupId>
+				<artifactId>commons-lang3</artifactId>
+				<version>3.2.1</version>
 			</dependency>
 
 			<dependency>

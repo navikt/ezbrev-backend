@@ -5,11 +5,11 @@ COPY export-vault-secrets.sh /init-scripts/10-export-vault-secrets.sh
 
 USER root
 
-RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get autoclean
-RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install ghostscript -y
-RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get install imagemagick -y
+RUN apt-get autoclean
+RUN apt-get install ghostscript -y
+RUN apt-get install imagemagick -y
 
-RUN http_proxy='http://webproxy-utvikler.nav.no:8088' apt-get clean
+RUN apt-get clean
 
 RUN mkdir /tmp/shell_workdir
 
