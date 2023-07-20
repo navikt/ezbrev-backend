@@ -141,16 +141,8 @@ spec:
     paths:
       - kvPath: {{ SRVEZBREV }}
         mountPath: "/secrets/serviceuser/srvezbrev"
-      - kvPath: {{ SRVEZBREVT }}
-        mountPath: "/secrets/serviceuser/srvezbrev-t"
-      - kvPath: {{ SRVEZBREV-FASIT }}
-        mountPath: "/secrets/serviceuser/srvezbrev-fasit"
       - kvPath: {{ EZBREVDS }}
         mountPath: /var/run/secrets/nais.io/EzbrevDS
-      - kvPath: {{ LDAP }}
-        mountPath: "/var/run/secrets/nais.io/ldap"
-      - kvPath: {{ EZBREVCERT }}
-        mountPath: /var/run/secrets/nais.io/certificate/srvezbrev
       - kvPath: {{ Q0_JOARKDS_CREDENTIALS }}
         mountPath: '/secrets/environments/q0/joarkDS'
       - kvPath: {{ Q1_JOARKDS_CREDENTIALS }}
