@@ -2,9 +2,7 @@ package no.nav.ezbrev;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import no.nav.ezbrev.config.EnvironmentServiceLookupConfig;
-import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
-import no.nav.ezbrev.config.alias.ServiceuserTAlias;
 import no.nav.ezbrev.monitor.DokMonitoringAspect;
 import no.nav.ezbrev.config.oidc.AzureProperties;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -16,8 +14,6 @@ import org.springframework.retry.annotation.EnableRetry;
 
 @EnableConfigurationProperties({
 		ServiceuserAlias.class,
-        ServiceuserTAlias.class,
-		NavAppCertAlias.class,
 		AzureProperties.class,
 		EnvironmentServiceLookupConfig.class
 })

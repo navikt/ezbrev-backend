@@ -13,86 +13,22 @@ spec:
       value: {{ EZBREV_DS_URL }}
     - name: SECURITYTOKENSERVICE_URL
       value: {{ SECURITYTOKENSERVICE_URL }}
-    - name: LDAP_USERBASEDN
-      value: {{ LDAP_USERBASEDN }}
-    - name: LDAP_SERVICEUSERBASEDN
-      value: {{ LDAP_SERVICEUSERBASEDN }}
-    - name: LDAP_DOMAIN
-      value: {{ LDAP_DOMAIN }}
-    - name: LDAP_BASEDN
-      value: {{ LDAP_BASEDN }}
-    - name: LDAP_URL
-      value: {{ LDAP_URL }}
-    - name: ENVIRONMENTS_Q0_DOKUMENTTYPEINFO_URI
-      value: {{ Q0_DOKUMENTTYPEINFO_URI }}
-    - name: ENVIRONMENTS_Q0_DOKUMENTPRODUKSJON_URI
-      value: {{ Q0_DOKUMENTPRODUKSJON_URI }}
-    - name: ENVIRONMENTS_Q0_METAFORCE_URI
-      value: {{ Q0_METAFORCE_URI }}
-    - name: ENVIRONMENTS_Q0_SAF_URI
-      value: {{ Q0_SAF_URI }}
-    - name: ENVIRONMENTS_Q0_SAF_OAUTH_SCOPE
-      value: {{ Q0_SAF_OAUTH_SCOPE }}
-    - name: ENVIRONMENTS_Q0_DOKPRODDS_JDBCURL
-      value: {{ Q0_DOKPRODDS_JDBCURL }}
-    - name: ENVIRONMENTS_Q0_JOARKDS_JDBCURL
-      value: {{ Q0_JOARKDS_JDBCURL }}
-    - name: ENVIRONMENTS_Q1_DOKUMENTTYPEINFO_URI
-      value: {{ Q1_DOKUMENTTYPEINFO_URI }}
-    - name: ENVIRONMENTS_Q1_DOKUMENTPRODUKSJON_URI
-      value: {{ Q1_DOKUMENTPRODUKSJON_URI }}
-    - name: ENVIRONMENTS_Q1_METAFORCE_URI
-      value: {{ Q1_METAFORCE_URI }}
-    - name: ENVIRONMENTS_Q1_SAF_URI
-      value: {{ Q1_SAF_URI }}
-    - name: ENVIRONMENTS_Q1_SAF_OAUTH_SCOPE
-      value: {{ Q1_SAF_OAUTH_SCOPE }}
-    - name: ENVIRONMENTS_Q1_DOKPRODDS_JDBCURL
-      value: {{ Q1_DOKPRODDS_JDBCURL }}
-    - name: ENVIRONMENTS_Q1_JOARKDS_JDBCURL
-      value: {{ Q1_JOARKDS_JDBCURL }}
-    - name: ENVIRONMENTS_Q2_DOKUMENTTYPEINFO_URI
-      value: {{ Q2_DOKUMENTTYPEINFO_URI }}
-    - name: ENVIRONMENTS_Q2_DOKUMENTPRODUKSJON_URI
-      value: {{ Q2_DOKUMENTPRODUKSJON_URI }}
-    - name: ENVIRONMENTS_Q2_METAFORCE_URI
-      value: {{ Q2_METAFORCE_URI }}
-    - name: ENVIRONMENTS_Q2_SAF_URI
-      value: {{ Q2_SAF_URI }}
-    - name: ENVIRONMENTS_Q2_SAF_OAUTH_SCOPE
-      value: {{ Q2_SAF_OAUTH_SCOPE }}
-    - name: ENVIRONMENTS_Q2_DOKPRODDS_JDBCURL
-      value: {{ Q2_DOKPRODDS_JDBCURL }}
-    - name: ENVIRONMENTS_Q2_JOARKDS_JDBCURL
-      value: {{ Q2_JOARKDS_JDBCURL }}
-    - name: ENVIRONMENTS_Q4_DOKUMENTTYPEINFO_URI
-      value: {{ Q4_DOKUMENTTYPEINFO_URI }}
-    - name: ENVIRONMENTS_Q4_DOKUMENTPRODUKSJON_URI
-      value: {{ Q4_DOKUMENTPRODUKSJON_URI }}
-    - name: ENVIRONMENTS_Q4_METAFORCE_URI
-      value: {{ Q4_METAFORCE_URI }}
-    - name: ENVIRONMENTS_Q4_SAF_URI
-      value: {{ Q4_SAF_URI }}
-    - name: ENVIRONMENTS_Q4_SAF_OAUTH_SCOPE
-      value: {{ Q4_SAF_OAUTH_SCOPE }}
-    - name: ENVIRONMENTS_Q4_DOKPRODDS_JDBCURL
-      value: {{ Q4_DOKPRODDS_JDBCURL }}
-    - name: ENVIRONMENTS_Q4_JOARKDS_JDBCURL
-      value: {{ Q4_JOARKDS_JDBCURL }}
-    - name: ENVIRONMENTS_Q5_DOKUMENTTYPEINFO_URI
-      value: {{ Q5_DOKUMENTTYPEINFO_URI }}
-    - name: ENVIRONMENTS_Q5_DOKUMENTPRODUKSJON_URI
-      value: {{ Q5_DOKUMENTPRODUKSJON_URI }}
-    - name: ENVIRONMENTS_Q5_METAFORCE_URI
-      value: {{ Q5_METAFORCE_URI }}
-    - name: ENVIRONMENTS_Q5_SAF_URI
-      value: {{ Q5_SAF_URI }}
-    - name: ENVIRONMENTS_Q5_SAF_OAUTH_SCOPE
-      value: {{ Q5_SAF_OAUTH_SCOPE }}
-    - name: ENVIRONMENTS_Q5_DOKPRODDS_JDBCURL
-      value: {{ Q5_DOKPRODDS_JDBCURL }}
-    - name: ENVIRONMENTS_Q5_JOARKDS_JDBCURL
-      value: {{ Q5_JOARKDS_JDBCURL }}
+    {{#each ENVIRONMENT_CONFIGS}}
+    - name: ENVIRONMENTS_{{ENVIRONMENT}}_DOKUMENTTYPEINFO_URI
+      value: {{ DOKUMENTTYPEINFO_URI }}
+    - name: ENVIRONMENTS_{{ENVIRONMENT}}_DOKUMENTPRODUKSJON_URI
+      value: {{ DOKUMENTPRODUKSJON_URI }}
+    - name: ENVIRONMENTS_{{ENVIRONMENT}}_METAFORCE_URI
+      value: {{ METAFORCE_URI }}
+    - name: ENVIRONMENTS_{{ENVIRONMENT}}_SAF_URI
+      value: {{ SAF_URI }}
+    - name: ENVIRONMENTS_{{ENVIRONMENT}}_SAF_OAUTH_SCOPE
+      value: {{ SAF_OAUTH_SCOPE }}
+    - name: ENVIRONMENTS_{{ENVIRONMENT}}_DOKPRODDS_JDBCURL
+      value: {{ DOKPRODDS_JDBCURL }}
+    - name: ENVIRONMENTS_{{ENVIRONMENT}}_JOARKDS_JDBCURL
+      value: {{ JOARKDS_JDBCURL }}
+    {{/each}}
   image: {{ image }}
   ingresses:
     {{#each INGRESSES}}
@@ -141,34 +77,11 @@ spec:
     paths:
       - kvPath: {{ SRVEZBREV }}
         mountPath: "/secrets/serviceuser/srvezbrev"
-      - kvPath: {{ SRVEZBREVT }}
-        mountPath: "/secrets/serviceuser/srvezbrev-t"
-      - kvPath: {{ SRVEZBREV-FASIT }}
-        mountPath: "/secrets/serviceuser/srvezbrev-fasit"
       - kvPath: {{ EZBREVDS }}
         mountPath: /var/run/secrets/nais.io/EzbrevDS
-      - kvPath: {{ LDAP }}
-        mountPath: "/var/run/secrets/nais.io/ldap"
-      - kvPath: {{ EZBREVCERT }}
-        mountPath: /var/run/secrets/nais.io/certificate/srvezbrev
-      - kvPath: {{ Q0_JOARKDS_CREDENTIALS }}
-        mountPath: '/secrets/environments/q0/joarkDS'
-      - kvPath: {{ Q1_JOARKDS_CREDENTIALS }}
-        mountPath: '/secrets/environments/q1/joarkDS'
-      - kvPath: {{ Q2_JOARKDS_CREDENTIALS }}
-        mountPath: '/secrets/environments/q2/joarkDS'
-      - kvPath: {{ Q4_JOARKDS_CREDENTIALS }}
-        mountPath: '/secrets/environments/q4/joarkDS'
-      - kvPath: {{ Q5_JOARKDS_CREDENTIALS }}
-        mountPath: '/secrets/environments/q5/joarkDS'
-      - kvPath: {{ Q0_DOKPRODDS_CREDENTIALS }}
-        mountPath: '/secrets/environments/q0/dokprodDS'
-      - kvPath: {{ Q1_DOKPRODDS_CREDENTIALS }}
-        mountPath: '/secrets/environments/q1/dokprodDS'
-      - kvPath: {{ Q2_DOKPRODDS_CREDENTIALS }}
-        mountPath: '/secrets/environments/q2/dokprodDS'
-      - kvPath: {{ Q4_DOKPRODDS_CREDENTIALS }}
-        mountPath: '/secrets/environments/q4/dokprodDS'
-      - kvPath: {{ Q5_DOKPRODDS_CREDENTIALS }}
-        mountPath: '/secrets/environments/q5/dokprodDS'
-
+    {{#each ENVIRONMENT_CONFIGS}}
+      - kvPath: {{ JOARKDS_CREDENTIALS }}
+        mountPath: "/secrets/environments/{{ENVIRONMENT}}/joarkDS"
+      - kvPath: {{ DOKPRODDS_CREDENTIALS }}
+        mountPath: "/secrets/environments/{{ENVIRONMENT}}/dokprodDS"
+    {{/each}}

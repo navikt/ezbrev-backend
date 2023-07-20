@@ -11,7 +11,6 @@
 
 	<modules>
 		<module>app</module>
-		<module>modig</module>
 	</modules>
 
 	<parent>
@@ -62,30 +61,6 @@
 
 	<dependencyManagement>
 		<dependencies>
-			<dependency>
-				<groupId>no.nav.ezbrev</groupId>
-				<artifactId>modig</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-
-			<!-- Modig -->
-			<dependency>
-				<groupId>org.apache.wss4j</groupId>
-				<artifactId>wss4j-ws-security-common</artifactId>
-				<version>${wss4j.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.picketbox</groupId>
-				<artifactId>picketbox</artifactId>
-				<version>${picketbox.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.apache.wss4j</groupId>
-				<artifactId>wss4j-ws-security-dom</artifactId>
-				<version>${wss4j.version}</version>
-			</dependency>
-
-			<!--CXF dependencies-->
 			<dependency>
 				<groupId>org.flywaydb</groupId>
 				<artifactId>flyway-core</artifactId>
