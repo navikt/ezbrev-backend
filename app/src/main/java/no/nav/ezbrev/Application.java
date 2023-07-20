@@ -13,8 +13,6 @@ import org.springframework.context.annotation.Import;
 public class Application {
 
 	public static void main(String[] args) {
-		System.setProperty("no.nav.modig.core.context.subjectHandlerImplementationClass",
-				no.nav.modig.core.context.JbossSubjectHandler.class.getName());
 		SpringApplication.run(Application.class, args);
 	}
 

@@ -2,7 +2,6 @@ package no.nav.ezbrev;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import no.nav.ezbrev.config.EnvironmentServiceLookupConfig;
-import no.nav.ezbrev.config.alias.NavAppCertAlias;
 import no.nav.ezbrev.config.alias.ServiceuserAlias;
 import no.nav.ezbrev.monitor.DokMonitoringAspect;
 import no.nav.ezbrev.config.oidc.AzureProperties;

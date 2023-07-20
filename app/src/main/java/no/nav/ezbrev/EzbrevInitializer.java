@@ -2,7 +2,6 @@ package no.nav.ezbrev;
 
 import no.nav.ezbrev.domain.Constants;
 import no.nav.ezbrev.security.internal.User;
-import no.nav.modig.testcertificates.TestCertificates;
 import org.slf4j.MDC;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
@@ -37,7 +36,6 @@ public class EzbrevInitializer extends SpringBootServletInitializer {
 	@Override
 	public void onStartup(ServletContext servletContext) throws ServletException {
 		super.onStartup(servletContext);
-		TestCertificates.setupKeyAndTrustStore();
 	}
 
 	@Bean
