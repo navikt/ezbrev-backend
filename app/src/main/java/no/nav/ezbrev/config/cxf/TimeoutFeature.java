@@ -7,18 +7,10 @@ import org.apache.cxf.transport.Conduit;
 import org.apache.cxf.transport.http.HTTPConduit;
 import org.apache.cxf.transports.http.configuration.HTTPClientPolicy;
 
-/**
- * Timeoutfeature for å konfigurer timeout på cxf-klient
- *
- * @author Paul Magne Lunde, Visma Consulting
- */
 public class TimeoutFeature extends AbstractFeature {
 
-	public static final int DEFAULT_RECEIVE_TIMEOUT = 10000;
-	public static final int DEFAULT_CONNECTION_TIMEOUT = 10000;
-
-	private int receiveTimeout = DEFAULT_RECEIVE_TIMEOUT;
-	private int connectionTimeout = DEFAULT_CONNECTION_TIMEOUT;
+	private final int receiveTimeout;
+	private final int connectionTimeout;
 
 
 	public TimeoutFeature(int receiveTimeout, int connectionTimeout) {
@@ -29,8 +21,7 @@ public class TimeoutFeature extends AbstractFeature {
 	@Override
 	public void initialize(Client client, Bus bus) {
 		Conduit conduit = client.getConduit();
-		if (conduit instanceof HTTPConduit) {
-			HTTPConduit httpConduit = (HTTPConduit) conduit;
+		if (conduit instanceof HTTPConduit httpConduit) {
 			if (httpConduit.getClient() == null) {
 				HTTPClientPolicy policy = new HTTPClientPolicy();
 				policy.setReceiveTimeout(receiveTimeout);
