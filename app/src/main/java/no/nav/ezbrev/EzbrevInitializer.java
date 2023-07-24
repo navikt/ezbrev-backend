@@ -14,19 +14,17 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
 
-import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
  * Bootstrap for Servlet 3.0+ configuration
  * <p>
  * Main webapp entry point. Replaces web.xml
- *
- * @author Andreas Skomedal, Visma Consulting
  */
 @Configuration
 @EnableAutoConfiguration
@@ -39,8 +37,8 @@ public class EzbrevInitializer extends SpringBootServletInitializer {
 	}
 
 	@Bean
-	public WebMvcConfigurerAdapter dispatcherServletConfigurer() {
-		return new WebMvcConfigurerAdapter() {
+	public WebMvcConfigurer dispatcherServletConfigurer() {
+		return new WebMvcConfigurer() {
 			@Override
 			public void addResourceHandlers(ResourceHandlerRegistry registry) {
 				// static content for react

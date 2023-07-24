@@ -1,5 +1,6 @@
 package no.nav.ezbrev.consumer.metaforce;
 
+import jakarta.xml.ws.BindingProvider;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.AbstractWebserviceClient;
@@ -11,7 +12,6 @@ import org.springframework.core.io.ClassPathResource;
 import se.metaforce.services.IMetaWriteService;
 import se.metaforce.services.MetaWriteInteractOnlineProcess;
 
-import javax.xml.ws.BindingProvider;
 import java.io.IOException;
 
 @Slf4j

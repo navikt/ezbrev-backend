@@ -25,9 +25,6 @@ import javax.sql.DataSource;
 import java.sql.SQLException;
 import java.util.Properties;
 
-/**
- * @author Ugur Alpay Cenar, Visma Consulting.
- */
 @EntityScan(basePackages = {
 		"no.nav.ezbrev.domain.kode",
 		"no.nav.ezbrev.domain.objects"
@@ -73,8 +70,6 @@ public class RepositoryConfig {
 				new FluentConfiguration()
 						.baselineOnMigrate(true)
 						.table("schema_version")
-						.outOfOrder(true)
-						.validateOnMigrate(false)
 						.dataSource(dataSource)
 		);
 	}

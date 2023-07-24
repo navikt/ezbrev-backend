@@ -1,6 +1,7 @@
 package no.nav.ezbrev.controller;
 
 import io.swagger.annotations.ApiOperation;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.domain.objects.Brevdata;
@@ -19,9 +20,7 @@ import no.nav.ezbrev.repository.DokumentVariantRepository;
 import no.nav.ezbrev.repository.DokumentmalRepository;
 import no.nav.ezbrev.repository.FilinfoRepository;
 import no.nav.ezbrev.repository.MaskRepository;
-import no.nav.ezbrev.security.internal.ApplicationRole;
 import no.nav.ezbrev.security.internal.SecureAdmin;
-import no.nav.ezbrev.security.internal.User;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -36,7 +35,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

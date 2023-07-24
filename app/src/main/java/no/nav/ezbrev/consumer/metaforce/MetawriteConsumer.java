@@ -43,11 +43,17 @@ public class MetawriteConsumer {
 
 		log.info(String.format("%s brevmal:%s, malfil:%s", MDC.get(MDCConstants.CONSUMER_ID), brevmal, malfil));
 
-		UpdateDocReturn loadInArchive = client.getClient(env).mwLoadInArchive(malfil, brevmal, EMPTY_STRING, new MWLoadInArchive.Data().withAny(data), null, instanceId, leaseId);
+		UpdateDocReturn loadInArchive = client.getClient(env).mwLoadInArchive(malfil, brevmal, EMPTY_STRING, getWrappedData(data), null, instanceId, leaseId);
 		Integer jobID = loadInArchive.getJobID();
 		Integer docID = loadInArchive.getDocID();
 
 		client.getClient(env).mwFinalizeInstance(InstanceStatus.END_APPROVED, leaseId, instanceId, USER_ID, EMPTY_STRING, EMPTY_STRING, jobID, docID);
+	}
+
+	private static MWLoadInArchive.Data getWrappedData(Object data) {
+		MWLoadInArchive.Data dataWrapper = new MWLoadInArchive.Data();
+		dataWrapper.setAny(data);
+		return dataWrapper;
 	}
 
 	String mapLeaseUrlToId(String url) {
