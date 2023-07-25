@@ -77,7 +77,6 @@ public class SelftestController {
 		SelftestResponse response = performSelftest();
 		if (response.isError()) {
 			log.warn(String.format("Server feilet applicationNavn=%s feilmelding=%s. ", response.getApplication(), HttpServletResponse.SC_INTERNAL_SERVER_ERROR));
-			httpServletResponse.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
 		}
 		return response;
 	}
@@ -88,11 +87,7 @@ public class SelftestController {
 	@ResponseBody
 	@RequestMapping(value = "/selftest/{env}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public SelftestResponse selftest(HttpServletResponse httpServletResponse, @PathVariable("env") String env) throws EzbrevFunctionalException {
-		SelftestResponse response = performSelftest(EzbrevAssert.getEnv(env));
-		if (response.isError()) {
-			httpServletResponse.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-		}
-		return response;
+		return performSelftest(EzbrevAssert.getEnv(env));
 	}
 
 	/**
