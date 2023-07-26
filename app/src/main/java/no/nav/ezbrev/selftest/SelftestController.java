@@ -139,6 +139,12 @@ public class SelftestController {
 				metawriteClient.getClient(env).mwGetInfoAndFonts("Arena");
 			}
 		}.check());
+		response.addCheck(new AbstractSelftest("Vera", "vera") {
+			@Override
+			protected void doCheck() throws Exception {
+				envController.lastVeraStatusForEnv(env);
+			}
+		}.check());
 		response.addCheck(new AbstractSelftest("hentDokument, Saf", env) {
 			@Override
 			protected void doCheck() throws EzbrevFunctionalException {
