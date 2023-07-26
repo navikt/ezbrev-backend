@@ -106,9 +106,9 @@ public class DokMonitoringAspect {
 
 	private void logException(Exception e) {
 		if(isFunctionalException(e) ){
-			log.warn(String.format("%s  %s", MDC.get(MDCConstants.MDC_REQUEST_ID),e.getMessage()));
+			log.warn("{}  {}", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage(), e);
 		} else {
-			log.error(String.format("%s   %s",MDC.get(MDCConstants.MDC_REQUEST_ID),e.getMessage()));
+			log.error("{}  {}", MDC.get(MDCConstants.MDC_REQUEST_ID), e.getMessage(), e);
 		}
 	}
 
