@@ -101,7 +101,7 @@ public class SafHentDokumentConsumer implements HentDokumentConsumer {
 
 	public void lastSafStatusForEnv(Environment environment) throws EzbrevFunctionalException {
 		if (this.safFailed.getOrDefault(environment, false)) {
-			throw new EzbrevFunctionalException("earlier call to saf has failed");
+			throw new EzbrevFunctionalException("previous call to saf failed");
 		}
 	}
 
