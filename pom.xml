@@ -40,15 +40,11 @@
 
 		<spring.parent.version>3.1.1</spring.parent.version>
 
-		<!-- <retry.version>1.2.2.RELEASE</retry.version> -->
-		<!-- <javax.servlet-api.version>3.1.0</javax.servlet-api.version> -->
 		<prometheus.version>0.3.0</prometheus.version>
 		<resilience4j.version>0.11.0</resilience4j.version>
 		<cxf.version>4.0.2</cxf.version>
 		<wiremock-standalone.version>2.27.2</wiremock-standalone.version>
 		<javax.inject.version>1</javax.inject.version>
-		<!-- <caffeine.version>2.6.2</caffeine.version> -->
-		<!-- <h2.version>1.4.197</h2.version> -->
 		<basicjaxb.version>2.1.0</basicjaxb.version>
 		<httpclient.version>4.5.13</httpclient.version>
 		<swagger.version>2.8.0</swagger.version>
@@ -63,6 +59,7 @@
 
 		<dokmet-api>18-d5623ee</dokmet-api>
 		<dok-legacy-tjenestespesifikasjoner.version>19-495cd1a</dok-legacy-tjenestespesifikasjoner.version>
+		<joda-time.version>2.12.5</joda-time.version>
 
 		<spring-cloud-contract-wiremock.version>4.0.4</spring-cloud-contract-wiremock.version>
 		<mockito-junit-jupiter.version>5.4.0</mockito-junit-jupiter.version>
@@ -199,6 +196,11 @@
 				<groupId>org.patrodyne.jvnet</groupId>
 				<artifactId>hisrc-basicjaxb-runtime</artifactId>
 				<version>${basicjaxb.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>joda-time</groupId>
+				<artifactId>joda-time</artifactId>
+				<version>${joda-time.version}</version>
 			</dependency>
 
 			<dependency>

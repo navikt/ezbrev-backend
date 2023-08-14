@@ -87,6 +87,10 @@
 			<groupId>no.nav.tjenester</groupId>
 			<artifactId>dok-nav-dokumentproduksjon-v3-tjenestespesifikasjon</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>joda-time</groupId>
+			<artifactId>joda-time</artifactId>
+		</dependency>
 
 
 		<!--Spring retry-->
