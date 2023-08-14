@@ -16,14 +16,16 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import no.nav.ezbrev.domain.auxillary.AbstractDomainObject;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
 import org.hibernate.annotations.BatchSize;
 
 
-@Data
+@Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
