@@ -6,6 +6,7 @@ import no.nav.ezbrev.config.mdc.MDCConstants;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.core.AutoConfigureCache;
 import org.springframework.boot.test.autoconfigure.data.ldap.AutoConfigureDataLdap;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -36,12 +37,12 @@ import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
 @Transactional
 public class AbstractEzbrevBakendITest {
 
-	@Inject
+	@Autowired
 	protected TestRestTemplate testRestTemplate;
 
 
 
-	@Inject
+	@Autowired
 	protected CacheManager cacheManager;
 	private String CALL_ID = UUID.randomUUID().toString();
 

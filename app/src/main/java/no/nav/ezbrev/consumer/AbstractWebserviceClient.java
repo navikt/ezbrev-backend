@@ -5,15 +5,15 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import no.nav.ezbrev.consumer.multienv.Environment;
 import no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup;
+import org.springframework.beans.factory.annotation.Autowired;
 
-import javax.inject.Inject;
 import java.util.concurrent.TimeUnit;
 
 public abstract class AbstractWebserviceClient<T> {
 
 	protected static final int TIMEOUT_MINUTES = 10;
 
-	@Inject
+	@Autowired
 	protected MultiEnvironmentServiceLookup multiEnvironmentServiceLookup;
 
 	private LoadingCache<Environment, T> clients = CacheBuilder.newBuilder()

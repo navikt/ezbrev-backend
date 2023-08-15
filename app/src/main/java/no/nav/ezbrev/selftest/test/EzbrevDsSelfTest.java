@@ -3,16 +3,13 @@ package no.nav.ezbrev.selftest.test;
 import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.selftest.support.AbstractSelftest;
 
-import javax.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 
-/**
- * @author Andreas Skomedal, Visma Consulting.
- */
 @Transactional
 public class EzbrevDsSelfTest extends AbstractSelftest {
 
-	@Inject
+	@Autowired
 	private BrevpakkeRepository repository;
 
 	public EzbrevDsSelfTest() {
