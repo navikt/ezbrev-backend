@@ -4,7 +4,7 @@ import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.selftest.support.AbstractSelftest;
 
 import javax.inject.Inject;
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 
 /**
  * @author Andreas Skomedal, Visma Consulting.

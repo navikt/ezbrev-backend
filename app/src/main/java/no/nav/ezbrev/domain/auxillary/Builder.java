@@ -3,14 +3,13 @@ package no.nav.ezbrev.domain.auxillary;
 import no.nav.ezbrev.domain.Constants;
 import org.slf4j.MDC;
 
-import javax.persistence.EntityManager;
+import jakarta.persistence.EntityManager;
 
 
 /**
  * Base class for builders.
  *
  * @param <T> The type to build.
- * @author Thomas Eugen Bjørge, Visma Consulting
  */
 public abstract class Builder<T extends AbstractDomainObject> {
 	private ChangeStamp changeStamp;

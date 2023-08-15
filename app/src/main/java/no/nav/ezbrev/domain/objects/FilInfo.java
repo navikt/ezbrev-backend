@@ -2,6 +2,18 @@ package no.nav.ezbrev.domain.objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,11 +22,6 @@ import no.nav.ezbrev.domain.auxillary.AbstractDomainObject;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
 import org.hibernate.annotations.BatchSize;
 
-import javax.persistence.*;
-
-/**
- * @author Andreas Skomedal, Visma Consulting.
- */
 
 @Data
 @Builder

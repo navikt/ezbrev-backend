@@ -2,7 +2,6 @@ package no.nav.ezbrev.consumer.metaforce;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.exception.MetaforceException;
-import org.apache.cxf.interceptor.Fault;
 import org.apache.cxf.message.Message;
 import org.apache.cxf.phase.AbstractPhaseInterceptor;
 import org.apache.cxf.phase.Phase;

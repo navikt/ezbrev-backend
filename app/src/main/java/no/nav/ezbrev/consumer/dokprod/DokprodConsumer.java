@@ -1,5 +1,6 @@
 package no.nav.ezbrev.consumer.dokprod;
 
+import jakarta.xml.ws.soap.SOAPFaultException;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.dokkat.DokumentkatalogAdminRestConsumer;
@@ -44,7 +45,6 @@ import org.xml.sax.SAXParseException;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.ws.soap.SOAPFaultException;
 import java.io.StringReader;
 
 @Slf4j

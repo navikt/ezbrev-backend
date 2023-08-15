@@ -2,17 +2,15 @@ package no.nav.ezbrev.exception;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
-/**
- * @author Ugur Alpay Cenar, Visma Consulting.
- */
 @ResponseStatus(value = HttpStatus.INTERNAL_SERVER_ERROR)
 @Getter
 public class EzbrevTechnicalException extends Exception {
 
 	private String shortDescription = this.getClass().getSimpleName();
-	private HttpStatus httpStatus = HttpStatus.OK;
+	private HttpStatusCode httpStatus = HttpStatus.OK;
 
 	public EzbrevTechnicalException() {
 	}
@@ -30,13 +28,13 @@ public class EzbrevTechnicalException extends Exception {
 		super(message, cause);
 	}
 
-	public EzbrevTechnicalException(String message, Throwable cause, String shortDescription, HttpStatus httpStatus) {
+	public EzbrevTechnicalException(String message, Throwable cause, String shortDescription, HttpStatusCode httpStatus) {
 		super(message, cause);
 		this.shortDescription = shortDescription;
 		this.httpStatus = httpStatus;
 	}
 
-	public EzbrevTechnicalException(String message, Throwable cause, HttpStatus httpStatus) {
+	public EzbrevTechnicalException(String message, Throwable cause, HttpStatusCode httpStatus) {
 		super(message, cause);
 		this.httpStatus = httpStatus;
 	}
