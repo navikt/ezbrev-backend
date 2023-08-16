@@ -45,7 +45,7 @@ public class SafHentDokumentConsumer implements HentDokumentConsumer {
 	public BestillResponse getDokument(String journalpostId, String dokumentInfoId, String variantFormat, Environment environment) throws EzbrevFunctionalException {
 		try {
 			byte[] dokument = webClient.get()
-					.uri(multiEnvironmentServiceLookup.getSafUri(environment) + "/{journalpostId}/{dokumentInfoId}/{variantFormat}",
+					.uri(multiEnvironmentServiceLookup.getSafUri(environment) + "/hentdokument/{journalpostId}/{dokumentInfoId}/{variantFormat}",
 							journalpostId, dokumentInfoId, variantFormat)
 					.attributes(getOAuth2AuthorizedClient(environment))
 					.retrieve()
