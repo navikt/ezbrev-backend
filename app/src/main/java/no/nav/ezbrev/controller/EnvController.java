@@ -1,6 +1,7 @@
 package no.nav.ezbrev.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
@@ -73,7 +74,7 @@ public class EnvController {
 	@Operation(summary = "Env", description = "Dette kallet returnerer alle tilgjengelige miljøer.")
 	@ApiResponses(value = {
 			@ApiResponse(responseCode = "200", description = "OK"),
-			@ApiResponse(responseCode = "500", description = "Teknisk feil")
+			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@GetMapping(value = "/env")
 	@ResponseBody
@@ -87,7 +88,7 @@ public class EnvController {
 	@Operation(summary = "Sammenlign", description = "Dette kallet returnerer alle brevmalene som er tilgjengelig for det gitte miljøet.")
 	@ApiResponses(value = {
 			@ApiResponse(responseCode = "200", description = "OK"),
-			@ApiResponse(responseCode = "500", description = "Teknisk feil, miljøet finnes ikke")
+			@ApiResponse(responseCode = "500", description = "Teknisk feil, miljøet finnes ikke", content = @Content )
 	})
 	@GetMapping(value = "brevmaler/{env}")
 	@Cacheable(BREVMALER_CACHENAME)
@@ -135,8 +136,8 @@ public class EnvController {
 	@Operation(summary = "Sammenlign", description = "Dette kallet returnerer brevpakkeversjonen for den gitte brevpakken i det gitte miljøet.")
 	@ApiResponses(value = {
 			@ApiResponse(responseCode = "200", description = "OK"),
-			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(responseCode = "500", description = "Teknisk feil, miljø eller brevpakke finnes ikke")
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene.", content = @Content),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil, miljø eller brevpakke finnes ikke", content = @Content )
 	})
 	@GetMapping(value = "/brevpakkeversjon/{brevpakke}/{env}")
 	@ResponseBody

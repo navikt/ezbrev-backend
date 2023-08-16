@@ -1,6 +1,7 @@
 package no.nav.ezbrev.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
@@ -65,8 +66,8 @@ public class GodkjennController {
 			"resultatet av godkjenningen.")
 	@ApiResponses(value = {
 			@ApiResponse(responseCode = "200", description = "OK"),
-			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(responseCode = "500", description = "Teknisk feil")
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene.", content = @Content),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@PostMapping(value = "/brevdata/godkjenn")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "godkjenn"}, percentiles = {0.5, 0.95})
@@ -100,8 +101,8 @@ public class GodkjennController {
 	@Operation(summary = "Hent godkjent", description = "Dette kallet tar inn brevdataiden for å finne tilhørende godkjente pdf.")
 	@ApiResponses(value = {
 			@ApiResponse(responseCode = "200", description = "OK"),
-			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(responseCode = "500", description = "Teknisk feil")
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene.", content = @Content ),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@GetMapping(value = "/brevdata/hentLastGodkjent/{brevdataId}")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "hentLastGodkjent"}, percentiles = {0.5, 0.95})

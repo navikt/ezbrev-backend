@@ -42,9 +42,6 @@ public class SelftestController {
 	// Application is up but refusing connections
 	public static final String APPLICATION_DOWN = "application: DOWN";
 
-	@Value("${APP_VERSION}")
-	private String version;
-
 	private final EzbrevDsSelfTest ezbrevDsSelfTest;
 	private final DokprodV3Client dokprodV3Client;
 	private final MetawriteClient metawriteClient;
@@ -108,7 +105,7 @@ public class SelftestController {
 		SelftestResponse response = new SelftestResponse();
 
 		response.setApplication("Ezbrev");
-		response.setVersion(version);
+		response.setVersion("0.0.0");
 		response.setNode(getServerAddress());
 
 		if (env != null) {

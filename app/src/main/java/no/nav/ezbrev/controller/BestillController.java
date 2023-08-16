@@ -1,6 +1,7 @@
 package no.nav.ezbrev.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
@@ -87,8 +88,8 @@ public class BestillController {
 			"produsere brevet. Brevet som blir produsert blir deretter returnert.")
 	@ApiResponses(value = {
 			@ApiResponse(responseCode = "200", description = "OK"),
-			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(responseCode = "500", description = "Teknisk feil")
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene.", content = @Content),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@PostMapping(value = "/bestill/{env}")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "bestill"}, percentiles = {0.5, 0.95})
@@ -127,8 +128,8 @@ public class BestillController {
 			"produsere brevet. Brevdata med gitt id hentes fra databasen. Kun journalpostId og dokumentInfoId returneres.")
 	@ApiResponses(value = {
 			@ApiResponse(responseCode = "200", description = "OK"),
-			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(responseCode = "500", description = "Teknisk feil")
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene.", content = @Content ),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@PostMapping(value = "/bestillutendokument/{env}/{brevdataId}")
 	public @ResponseBody
@@ -151,9 +152,9 @@ public class BestillController {
 	@Operation(summary = "Bestill", description = "Dette kallet tar inn en bestilling for et brev som skal produseres og gjør kall mot Dokprod for å " +
 			"produsere brevet. Brevdata med gitt id hentes fra databasen. Brevet som blir produsert blir deretter returnert.")
 	@ApiResponses(value = {
-			@ApiResponse(responseCode = "200", description = "bOK"),
-			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(responseCode = "500", description = "Teknisk feil")
+			@ApiResponse(responseCode = "200", description = "OK"),
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene.", content = @Content ),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@PostMapping(value = "/bestill/{env}/{brevdataId}")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "bestillBrevdata"}, percentiles = {0.5, 0.95})
@@ -177,8 +178,8 @@ public class BestillController {
 	@Operation(summary = "Hent png", description = "Dette kallet tar inn brevdataiden for å finne tilhørende png-sider med maskering.")
 	@ApiResponses(value = {
 			@ApiResponse(responseCode = "200", description = "OK"),
-			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(responseCode = "500", description = "Teknisk feil")
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene.", content = @Content ),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@GetMapping(value = "/bestill/pngpages/{env}/{brevdataId}")
 	public List<byte[]> pngMaskedPages(@PathVariable("env") String env, @PathVariable("brevdataId") Long brevdataId) throws Exception {
@@ -218,8 +219,8 @@ public class BestillController {
 	@Operation(summary = "Hent masker", description = "Dette kallet tar inn brevdataiden og sidenummeret for å finne tilhørende maskerte side.")
 	@ApiResponses(value = {
 			@ApiResponse(responseCode = "200", description = "OK"),
-			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(responseCode = "500", description = "Teknisk feil")
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene.", content = @Content ),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 
 	@GetMapping(value = "/bestill/masked/{brevdataId}/{page}/{env}")
