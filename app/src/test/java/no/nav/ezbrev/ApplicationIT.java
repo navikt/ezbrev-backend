@@ -8,11 +8,13 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureTestEntityManager;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import jakarta.annotation.Resource;
 import jakarta.transaction.Transactional;
+import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @AutoConfigureTestDatabase
 @AutoConfigureTestEntityManager
 @Transactional
+@ActiveProfiles("test")
 public class ApplicationIT {
 
 	@Autowired
@@ -30,7 +33,8 @@ public class ApplicationIT {
 
 	@Test
 	public void shouldStartApp() {
-		ResponseEntity<String> liveness = testRestTemplate.getForEntity("/internal/isAlive", String.class);
+
+		ResponseEntity<String> liveness = testRestTemplate.getForEntity("/actuator/health/liveness", String.class);
 		assertThat(liveness.getStatusCode()).isEqualTo(HttpStatus.OK);
 		assertThat(liveness.getBody()).contains("UP");
 	}
