@@ -11,6 +11,7 @@ public interface BrevpakkeRepository extends CrudRepository<Brevpakke, Long> {
 
 	Brevpakke findBrevpakkeByBrevpakkeId(Long id);
 
+	@Override
 	List<Brevpakke> findAll();
 
 	void deleteBrevpakkeByBrevpakkeId(Long brevpakkeId);

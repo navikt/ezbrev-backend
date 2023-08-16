@@ -1,8 +1,9 @@
 package no.nav.ezbrev.controller;
 
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
@@ -50,12 +51,12 @@ public class SammenlignController {
 		this.dokprodConsumer = dokprodConsumer;
 	}
 
-	@ApiOperation(value = "Sammenlign", notes = "Dette kallet tar inn en request som spesifiserer hvilket brev som skal sammenlignes med det " +
+	@Operation(summary = "Sammenlign", description = "Dette kallet tar inn en request som spesifiserer hvilket brev som skal sammenlignes med det " +
 			"brevet som liger som godkjent i databasen.")
 	@ApiResponses(value = {
-			@ApiResponse(code = 200, message = "OK"),
-			@ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(code = 500, message = "Teknisk feil")
+			@ApiResponse(responseCode = "200", description = "OK"),
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene.", content = @Content),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@PostMapping(value = "/sammenlign")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "sammenlign"}, percentiles = {0.5, 0.95})
@@ -82,12 +83,12 @@ public class SammenlignController {
 		return sammenlignService.pdfComparator(response.getDocument(), sammenlign);
 	}
 
-	@ApiOperation(value = "Sammenlignprosent", notes = "Dette kallet tar inn en request som spesifiserer hvilket brev som skal sammenlignes med det " +
+	@Operation(summary = "Sammenlignprosent", description = "Dette kallet tar inn en request som spesifiserer hvilket brev som skal sammenlignes med det " +
 			"brevet som liger som godkjent i databasen og returnerer prosentvis likhet mellom de to brevene.")
 	@ApiResponses(value = {
-			@ApiResponse(code = 200, message = "OK"),
-			@ApiResponse(code = 400, message = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene."),
-			@ApiResponse(code = 500, message = "Teknisk feil")
+			@ApiResponse(responseCode = "200", description = "OK"),
+			@ApiResponse(responseCode = "400", description = "Ugyldig input. Denne feilen vil returneres hvis det feil i input verdiene.", content = @Content ),
+			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@PostMapping(value = "/sammenlignprosent/{env}")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "sammenlignPercentage"}, percentiles = {0.5, 0.95})
@@ -97,7 +98,7 @@ public class SammenlignController {
 		Environment miljo = EzbrevAssert.getEnv(sammenlign.getEnv());
 		BestillResponse response;
 		if (brevdata.isPresent()) {
-			log.info(String.format("%s har mottat a kall til å sammenlign brev dokument med brevdataId=%s",
+			log.info(String.format("%s har mottat et kall for å sammenlign brevdokument med brevdataId=%s",
 					MDC.get(MDCConstants.MDC_REQUEST_ID), brevdata.get().getBrevdataId()));
 			response = dokprodConsumer.bestill(miljo, Bestill.builder()
 					.xml(brevdata.get().getXmlInnhold())
@@ -105,7 +106,7 @@ public class SammenlignController {
 					.rediger(false)
 					.build());
 		} else {
-			throw new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%", brevdata.get().getBrevdataId()));
+			throw new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s", brevdata.get().getBrevdataId()));
 		}
 
 		sammenlign = Sammenlign.builder()

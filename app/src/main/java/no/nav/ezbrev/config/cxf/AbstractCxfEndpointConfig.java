@@ -4,26 +4,21 @@ import no.nav.ezbrev.config.sts.STSConfig;
 import org.apache.cxf.Bus;
 import org.apache.cxf.feature.Feature;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 
-import javax.inject.Inject;
 import javax.xml.namespace.QName;
 import java.net.URL;
 import java.util.HashMap;
 
-/**
- * Abstract helper class for Cxf Endpoints
- *
- * @author Andreas Skomedal, Visma Consulting.
- */
 @Configuration
 public abstract class AbstractCxfEndpointConfig {
 	public static final int DEFAULT_TIMEOUT = 30000;
 
-	@Inject
+	@Autowired
 	private Bus bus;
 
-	@Inject
+	@Autowired
 	private STSConfig stsConfig;
 
 	private int receiveTimeout = DEFAULT_TIMEOUT;

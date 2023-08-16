@@ -69,6 +69,7 @@ public class Dokumentvariant extends AbstractDomainObject {
 	@Column(name = "godkjent_miljoe", nullable = false)
 	private String godkjentMiljoe;
 
+	@Builder.Default
 	@Column(name = "er_redigert", nullable = false)
 	private Boolean erRedigert = false;
 }

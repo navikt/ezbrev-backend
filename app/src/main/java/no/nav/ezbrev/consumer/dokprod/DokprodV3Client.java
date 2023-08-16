@@ -10,8 +10,8 @@ import org.apache.cxf.Bus;
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
 import org.apache.cxf.ws.addressing.WSAddressingFeature;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Autowired;
 
-import javax.inject.Inject;
 import javax.xml.namespace.QName;
 
 @Slf4j
@@ -19,10 +19,10 @@ public class DokprodV3Client extends AbstractWebserviceClient<Dokumentproduksjon
 
 	private static final String WSDL = "/wsdl/no/nav/tjeneste/virksomhet/dokumentproduksjon/v3/Binding.wsdl";
 
-	@Inject
+	@Autowired
 	private STSConfig stsConfig;
 
-	@Inject
+	@Autowired
 	private Bus bus;
 
 	@Override
