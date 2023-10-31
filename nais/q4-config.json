@@ -48,7 +48,7 @@
       "DOKUMENTPRODUKSJON_URI": "https://dokprod-q2.dev.intern.nav.no/dokprod/ws/dokumentproduksjon/v3",
       "METAFORCE_URI": "https://app-q2.adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService",
       "SAF_URI": "https://saf-q2.dev.intern.nav.no/rest/",
-      "SAF_OAUTH_SCOPE": "api://dev-fss.teamdokumenthandtering.saf-q2/.default",
+      "SAF_OAUTH_SCOPE": "api://dev-fss.teamdokumenthandtering.saf/.default",
       "DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl042.adeo.no:1521/dokprod_q2",
       "JOARKDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl033.adeo.no:1521/joark_q2",
       "JOARKDS_CREDENTIALS": "/oracle/data/dev/creds/joark_q2-user",
