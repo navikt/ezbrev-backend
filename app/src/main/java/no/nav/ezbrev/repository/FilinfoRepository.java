@@ -12,10 +12,6 @@ import java.util.List;
 public interface FilinfoRepository extends CrudRepository<FilInfo, Long> {
 	List<FilInfo> findAllByDokumentvariant(Dokumentvariant dokumentvariant);
 
-	FilInfo findByFilInfoId(Long filinfoId);
-
-	void deleteByFilInfoId(Long filinfoId);
-
 	void deleteAllByDokumentvariant(Dokumentvariant dokumentvariant);
 
 	@Query(value = "select f.OPPRETTET_AV from FIL_INFO f where f.FIL_INFO_ID=:filInfoId", nativeQuery = true)
