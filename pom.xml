@@ -23,20 +23,20 @@
 		<java.version>17</java.version>
 
 		<cxf-bom.version>4.0.4</cxf-bom.version>
-		<basicjaxb.version>2.1.0</basicjaxb.version>
 		<pdfbox.version>2.0.24</pdfbox.version>
 		<pdfcompare.version>1.1.40</pdfcompare.version>
 		<joda-time.version>2.12.5</joda-time.version>
+		<commons-io.version>2.15.1</commons-io.version>
 		<commons-lang3.version>3.4</commons-lang3.version>
 		<diffutils.version>1.3.0</diffutils.version>
-		<springdoc-openapi.version>2.2.0</springdoc-openapi.version>
+		<springdoc-openapi-starter-webmvc-ui.version>2.4.0</springdoc-openapi-starter-webmvc-ui.version>
 		<logstash-encoder.version>7.4</logstash-encoder.version>
 
 		<dokmet-api>18-d5623ee</dokmet-api>
 		<dok-legacy-tjenestespesifikasjoner.version>19-495cd1a</dok-legacy-tjenestespesifikasjoner.version>
 
 		<!-- Test -->
-		<spring-cloud-contract-wiremock.version>4.0.4</spring-cloud-contract-wiremock.version>
+		<spring-cloud-contract-wiremock.version>4.1.1</spring-cloud-contract-wiremock.version>
 
 		<!-- Plugins -->
 		<maven-toolchains-plugin.version>3.1.0</maven-toolchains-plugin.version>
@@ -56,7 +56,7 @@
 			<dependency>
 				<groupId>org.springdoc</groupId>
 				<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-				<version>${springdoc-openapi.version}</version>
+				<version>${springdoc-openapi-starter-webmvc-ui.version}</version>
 			</dependency>
 
 			<!-- Api -->
@@ -78,9 +78,9 @@
 				<version>${dok-legacy-tjenestespesifikasjoner.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>org.patrodyne.jvnet</groupId>
-				<artifactId>hisrc-basicjaxb-runtime</artifactId>
-				<version>${basicjaxb.version}</version>
+				<groupId>commons-io</groupId>
+				<artifactId>commons-io</artifactId>
+				<version>${commons-io.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>joda-time</groupId>

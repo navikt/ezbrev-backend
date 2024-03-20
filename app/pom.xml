@@ -63,31 +63,29 @@
 			<groupId>no.nav.dokmet</groupId>
 			<artifactId>api</artifactId>
 		</dependency>
-
 		<dependency>
 			<groupId>no.nav.tjenester.metaforce</groupId>
 			<artifactId>metaforce-metawrite-service-tjenestespesifikasjon</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>org.patrodyne.jvnet</groupId>
-			<artifactId>hisrc-basicjaxb-runtime</artifactId>
+			<groupId>no.nav.tjenester</groupId>
+			<artifactId>dok-nav-dokumentproduksjon-v3-tjenestespesifikasjon</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>joda-time</groupId>
+			<artifactId>joda-time</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>commons-io</groupId>
+			<artifactId>commons-io</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
 		</dependency>
 
-		<dependency>
-			<groupId>no.nav.tjenester</groupId>
-			<artifactId>dok-nav-dokumentproduksjon-v3-tjenestespesifikasjon</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>joda-time</groupId>
-			<artifactId>joda-time</artifactId>
-		</dependency>
-
-
-		<!--Spring retry-->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-aop</artifactId>
@@ -96,7 +94,7 @@
 			<groupId>org.springframework.retry</groupId>
 			<artifactId>spring-retry</artifactId>
 		</dependency>
-		<!-- Spring web og security -->
+
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-context-support</artifactId>
