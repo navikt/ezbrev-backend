@@ -16,7 +16,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.1.1</version>
+		<version>3.2.3</version>
 	</parent>
 
 	<properties>
@@ -24,7 +24,6 @@
 
 		<cxf.version>4.0.2</cxf.version>
 		<basicjaxb.version>2.1.0</basicjaxb.version>
-		<oracle.version>12.2.0.1</oracle.version>
 		<pdfbox.version>2.0.24</pdfbox.version>
 		<logstash-encoder.version>7.4</logstash-encoder.version>
 
