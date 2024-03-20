@@ -22,7 +22,7 @@
 	<properties>
 		<java.version>17</java.version>
 
-		<cxf.version>4.0.2</cxf.version>
+		<cxf-bom.version>4.0.4</cxf-bom.version>
 		<basicjaxb.version>2.1.0</basicjaxb.version>
 		<pdfbox.version>2.0.24</pdfbox.version>
 		<logstash-encoder.version>7.4</logstash-encoder.version>
@@ -49,18 +49,10 @@
 		<dependencies>
 			<dependency>
 				<groupId>org.apache.cxf</groupId>
-				<artifactId>cxf-spring-boot-starter-jaxws</artifactId>
-				<version>${cxf.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.apache.cxf</groupId>
-				<artifactId>cxf-rt-ws-security</artifactId>
-				<version>${cxf.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.apache.cxf</groupId>
-				<artifactId>cxf-rt-frontend-jaxws</artifactId>
-				<version>${cxf.version}</version>
+				<artifactId>cxf-bom</artifactId>
+				<version>${cxf-bom.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
 			</dependency>
 
 			<!--Swagger-->
