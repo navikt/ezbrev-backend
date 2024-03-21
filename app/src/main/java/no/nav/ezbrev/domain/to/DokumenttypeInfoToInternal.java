@@ -5,9 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * @author Joakim Bjørnstad, Jbit AS
- */
 @Data
 @Builder
 @NoArgsConstructor
@@ -30,7 +27,4 @@ public class DokumenttypeInfoToInternal {
 	private String portoklasse;
 	private Integer sikkerhetsnivaa;
 
-	public boolean skalDokumentJournalfoeres() {
-		return ARKIVSYSTEM_JOARK.equals(arkivSystem);
-	}
 }

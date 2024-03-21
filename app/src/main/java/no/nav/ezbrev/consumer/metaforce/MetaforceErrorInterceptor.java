@@ -16,8 +16,6 @@ import java.util.List;
 /**
  * Interceptor that throws exceptions if a message is not ok.
  * Simplifies routes consuming metaforce.
- *
- * @author Andreas Skomedal, Visma Consulting.
  */
 @Slf4j
 public class MetaforceErrorInterceptor extends AbstractPhaseInterceptor<Message> {

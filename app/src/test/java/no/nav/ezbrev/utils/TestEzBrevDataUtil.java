@@ -125,7 +125,7 @@ public class TestEzBrevDataUtil {
 
 		Set<String> roles = new HashSet<>();
 
-		return new User("Ana Mairt", "ZS12345", null);
+		return new User("Ana Mairt", "ZS12345");
 	}
 
 

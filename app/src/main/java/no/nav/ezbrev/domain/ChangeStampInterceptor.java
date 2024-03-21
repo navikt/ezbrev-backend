@@ -9,10 +9,10 @@ import org.slf4j.MDC;
 
 import java.io.Serializable;
 
+import static no.nav.ezbrev.domain.Constants.USER_ID;
+
 /**
  * Interceptor that handles domain objects' changestamp.
- *
- * @author Thomas Eugen Bjørge, Visma Consulting
  */
 public class ChangeStampInterceptor extends EmptyInterceptor {
 
@@ -61,7 +61,7 @@ public class ChangeStampInterceptor extends EmptyInterceptor {
 	}
 
 	private static String getUserId() {
-		return MDC.get(Constants.USER_ID);
+		return MDC.get(USER_ID);
 	}
 
 }

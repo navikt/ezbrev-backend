@@ -19,19 +19,11 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-
-/**
- * @author Tsigab Angosom Gebremedhin, NAV.
- */
-
-
 @Component
 @Slf4j
 public class PdfDokumentProdusertService {
 
-
 	public ComparePdfResult comparePdf(byte[] expectedPdfDokument, byte[] actualPdfDokument) throws Exception {
-
 
 		try {
 			File actulaPdfFile = File.createTempFile("actual", ".pdf", null);
@@ -63,7 +55,6 @@ public class PdfDokumentProdusertService {
 			log.warn(String.format("Fant ikke aktual dokument  med feilmelding=%s", e.getMessage()));
 			throw new EzbrevFunctionalException(String.format("Fant ikke dokument med feilmelding=%s", e.getMessage()), e);
 		}
-
 	}
 
 	public List<byte[]> konverterPdfToImage(byte[] inputPdf) throws EzbrevFunctionalException {
@@ -83,6 +74,5 @@ public class PdfDokumentProdusertService {
 			throw new EzbrevFunctionalException(String.format("Fant ikke pdf dokument med  feilmelding=%s ", e.getMessage()), e);
 		}
 	}
-
 
 }

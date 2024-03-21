@@ -38,11 +38,6 @@ import static no.nav.ezbrev.monitor.MetricUtils.isFunctionalException;
 
 /**
  * AspectJ aspect for intercepting types or method annotated with @Monitoring.
- * Changes: Counter for exceptions
- * @author Joakim Bjørnstad, Jbit AS
- *
- * @author David J. M. Karlsen
- * @author Jon Schneider
  */
 @Aspect
 @NonNullApi

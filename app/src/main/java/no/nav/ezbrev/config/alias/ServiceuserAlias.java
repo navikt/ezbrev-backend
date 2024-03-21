@@ -11,9 +11,6 @@ import org.springframework.validation.annotation.Validated;
 
 import jakarta.validation.constraints.NotEmpty;
 
-/**
- * @author Ugur Alpay Cenar, Visma Consulting.
- */
 @Getter
 @Setter
 @ToString

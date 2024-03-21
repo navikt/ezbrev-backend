@@ -1,6 +1,5 @@
 package no.nav.ezbrev.pdf.textdiff;
 
-
 import com.google.common.base.Splitter;
 import difflib.DiffUtils;
 import difflib.Patch;
@@ -17,9 +16,6 @@ import java.util.regex.Pattern;
 
 /**
  * Extract text from PDF and compare texts
- *
- * @author Andreas Berg Skomedal, Visma Consulting.
- * Tsigab Angosom Gebremedhin, NAV.
  */
 @Component
 public class TextComparer {
