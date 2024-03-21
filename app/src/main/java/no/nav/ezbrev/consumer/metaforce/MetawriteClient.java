@@ -14,20 +14,26 @@ import se.metaforce.services.MetaWriteInteractOnlineProcess;
 
 import java.io.IOException;
 
+import static jakarta.xml.ws.BindingProvider.ENDPOINT_ADDRESS_PROPERTY;
+import static java.lang.String.format;
+import static no.nav.ezbrev.config.mdc.MDCConstants.CONSUMER_ID;
+
 @Slf4j
 public class MetawriteClient extends AbstractWebserviceClient<IMetaWriteService> {
 
 	private static final String WSDL = "/metawrite.wsdl";
 
 	protected IMetaWriteService createClient(Environment env) throws IOException {
-		MDC.put(MDCConstants.CONSUMER_ID, "createClient");
+		MDC.put(CONSUMER_ID, "createClient");
+
 		MetaWriteInteractOnlineProcess service = new MetaWriteInteractOnlineProcess(new ClassPathResource(WSDL).getURL());
 		IMetaWriteService port = service.getMetaWriteServiceBinding();
-		((BindingProvider) port).getRequestContext().put(BindingProvider.ENDPOINT_ADDRESS_PROPERTY, multiEnvironmentServiceLookup.getMetaforceMetawriteUrl(env));
+		((BindingProvider) port).getRequestContext().put(ENDPOINT_ADDRESS_PROPERTY, multiEnvironmentServiceLookup.getMetaforceMetawriteUrl(env));
 
 		Client client = ClientProxy.getClient(port);
 		client.getInInterceptors().add(new MetaforceErrorInterceptor());
-		log.info(String.format("%s har hentet client port=%s ", MDC.get(MDCConstants.CONSUMER_ID), port));
+		log.info(format("%s har hentet client port=%s ", MDC.get(CONSUMER_ID), port));
+
 		return port;
 	}
 }
