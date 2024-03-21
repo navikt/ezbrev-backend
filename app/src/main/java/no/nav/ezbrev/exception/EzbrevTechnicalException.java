@@ -12,9 +12,6 @@ public class EzbrevTechnicalException extends Exception {
 	private String shortDescription = this.getClass().getSimpleName();
 	private HttpStatusCode httpStatus = HttpStatus.OK;
 
-	public EzbrevTechnicalException() {
-	}
-
 	public EzbrevTechnicalException(String message, String shortDescription) {
 		super(message);
 		this.shortDescription = shortDescription;
@@ -37,14 +34,5 @@ public class EzbrevTechnicalException extends Exception {
 	public EzbrevTechnicalException(String message, Throwable cause, HttpStatusCode httpStatus) {
 		super(message, cause);
 		this.httpStatus = httpStatus;
-	}
-
-	public EzbrevTechnicalException(Throwable cause) {
-		super(cause);
-	}
-
-	public EzbrevTechnicalException(Throwable cause, String shortDescription) {
-		super(cause);
-		this.shortDescription = shortDescription;
 	}
 }

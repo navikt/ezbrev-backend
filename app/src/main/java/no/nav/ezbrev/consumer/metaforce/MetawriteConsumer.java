@@ -14,6 +14,9 @@ import se.metaforce.services.MWLoadInArchive;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static java.lang.String.format;
+import static no.nav.ezbrev.config.mdc.MDCConstants.CONSUMER_ID;
+
 @Slf4j
 @Component
 public class MetawriteConsumer {
@@ -30,9 +33,10 @@ public class MetawriteConsumer {
 	}
 
 	public void finalizeMetaforceDocument(Environment env, String url) {
-		MDC.put(MDCConstants.CONSUMER_ID, "finalizeMetaforceDocument");
+		MDC.put(CONSUMER_ID, "finalizeMetaforceDocument");
 		String leaseId = mapLeaseUrlToId(url);
-		log.info(String.format("%s : Finalize document i env=%s med leaseId=%s og url=%s", MDC.get(MDCConstants.CONSUMER_ID), env, leaseId, url));
+		log.info(format("%s : Finalize document i env=%s med leaseId=%s og url=%s", MDC.get(CONSUMER_ID), env, leaseId, url));
+
 		InitInstanceReturn leasedInstanceInfo = client.getClient(env).mwGetLeasedInstanceInfo(leaseId);
 		Integer instanceId = leasedInstanceInfo.getInstanceId();
 
@@ -41,7 +45,7 @@ public class MetawriteConsumer {
 		String malfil = instance.getInstance().getMetaLogic();
 		Object data = instance.getInstance().getData().getAny();
 
-		log.info(String.format("%s brevmal:%s, malfil:%s", MDC.get(MDCConstants.CONSUMER_ID), brevmal, malfil));
+		log.info(format("%s brevmal:%s, malfil:%s", MDC.get(CONSUMER_ID), brevmal, malfil));
 
 		UpdateDocReturn loadInArchive = client.getClient(env).mwLoadInArchive(malfil, brevmal, EMPTY_STRING, getWrappedData(data), null, instanceId, leaseId);
 		Integer jobID = loadInArchive.getJobID();
@@ -59,7 +63,7 @@ public class MetawriteConsumer {
 	String mapLeaseUrlToId(String url) {
 		Matcher matcher = PATTERN.matcher(url);
 		if (!matcher.find()) {
-			throw new RuntimeException(String.format("cannot parse metaforce url. url=%s", url));
+			throw new RuntimeException(format("cannot parse metaforce url. url=%s", url));
 		}
 		return matcher.group(1);
 	}

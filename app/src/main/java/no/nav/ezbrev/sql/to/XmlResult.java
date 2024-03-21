@@ -1,6 +1,5 @@
 package no.nav.ezbrev.sql.to;
 
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -11,9 +10,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * @author Andreas Skomedal, Visma Consulting.
- */
 @Setter
 @Getter
 @Builder
@@ -93,17 +89,6 @@ public class XmlResult {
 		public int compareTo(Dokument o) {
 			return o.getDokumentInfoId().compareTo(getDokumentInfoId());
 		}
-	}
-
-
-	public XmlResult mottakerId(String mottakerId) {
-		this.mottakerId = mottakerId;
-		return this;
-	}
-
-	public XmlResult journalposts(List<Journalpost> journalposts) {
-		this.journalposts = journalposts;
-		return this;
 	}
 
 }

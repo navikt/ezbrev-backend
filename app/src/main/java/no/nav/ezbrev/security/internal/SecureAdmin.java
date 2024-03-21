@@ -9,8 +9,6 @@ import java.lang.annotation.Target;
 
 /**
  * Annotation that specifies that a given method requires an authenticated admin
- *
- * @author Andreas Skomedal, Visma Consulting.
  */
 @Target({ElementType.METHOD, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)

@@ -1,6 +1,5 @@
 package no.nav.ezbrev.consumer.dokkat;
 
-
 import lombok.extern.slf4j.Slf4j;
 import no.nav.dokmet.api.tkat020.DistribusjonInfoTo;
 import no.nav.dokmet.api.tkat020.DokumentProduksjonsInfoTo;
@@ -19,24 +18,21 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
+import static java.lang.String.format;
 import static no.nav.ezbrev.config.cache.CacheConstants.TKAT020_CACHE;
 
 @Slf4j
 @Component
 public class DokumentkatalogAdminRestConsumer {
 
+	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
 
 	private final RestTemplate restTemplate;
-
 	private final MultiEnvironmentServiceLookup multiEnvironmentServiceLookup;
-
-
-	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
 
 	public DokumentkatalogAdminRestConsumer(RestTemplate restTemplate, MultiEnvironmentServiceLookup multiEnvironmentServiceLookup) {
 		this.restTemplate = restTemplate;
 		this.multiEnvironmentServiceLookup = multiEnvironmentServiceLookup;
-
 	}
 
 	/**
@@ -47,20 +43,20 @@ public class DokumentkatalogAdminRestConsumer {
 	 * @return DokumenttypeInfoTo
 	 */
 	@Cacheable(value = TKAT020_CACHE)
-	@Retryable(include = EzbrevTechnicalException.class, maxAttempts = 3, backoff = @Backoff(delay = 200, multiplier = 2), exceptionExpression = EXCEPTION_EXPRESSION_STRING)
+	@Retryable(retryFor = EzbrevTechnicalException.class, backoff = @Backoff(delay = 200, multiplier = 2), exceptionExpression = EXCEPTION_EXPRESSION_STRING)
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getDokumenttypeInfo"}, percentiles = {0.5, 0.95})
 	public DokumenttypeInfoToInternal getDokumenttypeInfo(final String dokumenttypeId, Environment env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		try {
 			String dokumenttypeInfoUrl = multiEnvironmentServiceLookup.getDokmetRest(env);
 			DokumenttypeInfoTo response = restTemplate.getForObject(dokumenttypeInfoUrl + "/" + dokumenttypeId, DokumenttypeInfoTo.class);
+
 			return mapResponse(response);
 		} catch (HttpClientErrorException e) {
-			throw new EzbrevFunctionalException(String.format("TKAT020 feilet med statusKode=%s. Fant ingen dokumenttypeInfo med dokumenttypeId=%s. FeilMelding=%s", e
-					.getStatusCode(), dokumenttypeId, e
-					.getResponseBodyAsString()), e, "Dokmet - dokumenttypeInfo ikke funnet", e.getStatusCode());
+			throw new EzbrevFunctionalException(format("TKAT020 feilet funksjonelt med statuskode=%s. Fant ingen dokumenttypeInfo med dokumenttypeId=%s. Feilmelding=%s",
+					e.getStatusCode(), dokumenttypeId, e.getResponseBodyAsString()), e, "Dokmet - dokumenttypeInfo ikke funnet", e.getStatusCode());
 		} catch (HttpServerErrorException e) {
-			throw new EzbrevTechnicalException(String.format("TKAT020 feilet teknisk med statusKode=%s, feilMelding=%s", e.getStatusCode(), e
-					.getResponseBodyAsString()), e, "Dokmet - teknisk feil", e.getStatusCode());
+			throw new EzbrevTechnicalException(format("TKAT020 feilet teknisk med statuskode=%s og feilmelding=%s",
+					e.getStatusCode(), e.getResponseBodyAsString()), e, "Dokmet - teknisk feil", e.getStatusCode());
 		}
 	}
 

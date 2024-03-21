@@ -6,9 +6,6 @@ import java.time.format.DateTimeFormatter;
 import static java.time.format.DateTimeFormatter.ofPattern;
 import static java.util.Locale.forLanguageTag;
 
-/**
- * @author Andreas Skomedal, Visma Consulting.
- */
 public class ToUtils {
 
 	public static final DateTimeFormatter DATETIME_FORMAT = ofPattern("uuuu-MM-dd HH:mm:ss").withLocale(forLanguageTag("nb"));

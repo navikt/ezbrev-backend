@@ -14,9 +14,7 @@ import jakarta.validation.constraints.NotEmpty;
 public record AzureProperties(
 		@NotEmpty String openidConfigTokenEndpoint,
 		@NotEmpty String appClientId,
-		@NotEmpty String appClientSecret,
-		@NotEmpty String appTenantId,
-		@NotEmpty String appWellKnownUrl
+		@NotEmpty String appClientSecret
 ) {
 	public static final String SPRING_DEFAULT_PRINCIPAL = "anonymousUser";
 	public static final String CLIENT_REGISTRATION_SAF = "azure-saf";

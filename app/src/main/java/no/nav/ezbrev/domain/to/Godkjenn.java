@@ -1,6 +1,5 @@
 package no.nav.ezbrev.domain.to;
 
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,9 +9,6 @@ import lombok.Setter;
 
 import java.util.List;
 
-/**
- * @author Andreas Skomedal, Visma Consulting.
- */
 @Data
 @Getter
 @Setter
@@ -20,6 +16,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Godkjenn {
+
 	private Long brevdataId;
 	private String env;
 	private String beskrivelse;

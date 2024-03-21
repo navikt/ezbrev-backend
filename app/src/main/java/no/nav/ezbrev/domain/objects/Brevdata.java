@@ -19,9 +19,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
-/**
- * @author Andreas Skomedal, Visma Consulting.
- */
 @Getter
 @Setter
 @Builder
@@ -42,7 +39,6 @@ public class Brevdata extends AbstractDomainObject {
 	@Column(name = "brevdata_id", updatable = false)
 	private Long brevdataId;
 
-	//@JsonIgnore
 	@ManyToOne
 	@JoinColumn(name = "dokumentmal_id", nullable = false)
 	private Dokumentmal dokumentmal;

@@ -6,8 +6,6 @@ import lombok.Data;
 
 /**
  * Json response for selftest and TO object for thymeleaf page for individual check
- *
- * @author Andreas Skomedal, Visma Consulting.
  */
 @Data
 public class SelftestCheck {
