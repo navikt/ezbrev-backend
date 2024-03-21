@@ -74,7 +74,6 @@ public class SammenlignController {
 		if (sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null) {
 			String xml = sammenlign.getXmlData() != null ? sammenlign.getXmlData() : brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId()).get().getXmlInnhold();
 			EzbrevAssert.notNull(xml, "Finner ikke XML.");
-			log.info("Fant brevdata! Bestiller fra dokprod");
 
 			response = dokprodConsumer.bestill(env, Bestill.builder()
 					.xml(xml)
@@ -85,8 +84,8 @@ public class SammenlignController {
 			response = hentDokumentConsumer.getDokument(sammenlign.getJournalpostId(), sammenlign.getDokumentInfoId(), env);
 		}
 
-		log.info(format("%s har sammelignet to pdf med journalpostId=%s, brevdataId=%s og dokumentInfoId=%s ",
-				MDC.get(MDC_REQUEST_ID), sammenlign.getJournalpostId(), sammenlign.getBrevdataId(), sammenlign.getDokumentInfoId()));
+		log.info("{} har sammelignet to PDF-er med journalpostId={}, brevdataId={} og dokumentInfoId={}",
+				MDC.get(MDC_REQUEST_ID), sammenlign.getJournalpostId(), sammenlign.getBrevdataId(), sammenlign.getDokumentInfoId());
 
 		return sammenlignService.pdfComparator(response.getDocument(), sammenlign);
 	}
@@ -108,8 +107,7 @@ public class SammenlignController {
 		BestillResponse response;
 
 		if (brevdata.isPresent()) {
-			log.info(format("%s har mottatt kall for å sammenligne brevdokument med brevdataId=%s",
-					MDC.get(MDC_REQUEST_ID), brevdata.get().getBrevdataId()));
+			log.info("{} har mottatt kall om å sammenligne brevdokument med brevdataId={}", MDC.get(MDC_REQUEST_ID), brevdata.get().getBrevdataId());
 			response = dokprodConsumer.bestill(miljo, Bestill.builder()
 					.xml(brevdata.get().getXmlInnhold())
 					.brevmal(sammenlign.getBrevmal())

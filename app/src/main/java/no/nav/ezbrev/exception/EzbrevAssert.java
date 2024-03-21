@@ -31,7 +31,7 @@ public class EzbrevAssert {
 	public static Environment getEnv(String env) throws EzbrevFunctionalException {
 		try {
 			return Environment.valueOf(env.toUpperCase());
-		} catch (NullPointerException|IllegalArgumentException e) {
+		} catch (NullPointerException | IllegalArgumentException e) {
 			throw new EzbrevFunctionalException("env=" + env + " er ugyldig", new Exception(), env + " er en ugyldig verdi for miljø", BAD_REQUEST);
 		}
 	}

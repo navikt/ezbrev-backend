@@ -38,12 +38,12 @@ public class XMLInspeksjonController {
 		MDC.put(MDC_REQUEST_ID, "xmlForJpid");
 
 		try {
-			log.info(format("%s har hentet XML i env=%s med journalpostId=%s", MDC.get(MDC_REQUEST_ID), env, journalpostId));
+			log.info("{} har hentet XML i env={} for journalpostId={}", MDC.get(MDC_REQUEST_ID), env, journalpostId);
 			return getForSystem(brevsystem).getXmlForJpId(journalpostId, EzbrevAssert.getEnv(env.toUpperCase()));
 		} catch (Exception e) {
-			log.warn(format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, Brevsystem=%s journalpostId=%s, feilmelding=%s",
-					MDC.get(MDC_REQUEST_ID), env, journalpostId, brevsystem.toString(), e.getMessage()), e);
-			throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på henting av XML. Se Kibana for mer informasjon", e);
+			log.warn("{} En feil har oppstått under henting av XML med env={}, brevsystem={}, journalpostId={}, feilmelding={}",
+					MDC.get(MDC_REQUEST_ID), env, journalpostId, brevsystem.toString(), e.getMessage(), e);
+			throw new EzbrevTechnicalException("Det oppstod en feil under forsøk på henting av XML.", e);
 		}
 	}
 
@@ -55,11 +55,11 @@ public class XMLInspeksjonController {
 		MDC.put(MDC_REQUEST_ID, "xmlForDokId");
 
 		try {
-			log.info(format("%s har hentet XML i env=%s med dokumentInfoId=%s", MDC.get(MDC_REQUEST_ID), env, dokumentInfoId));
+			log.info("{} har hentet XML i env={} med dokumentInfoId={}", MDC.get(MDC_REQUEST_ID), env, dokumentInfoId);
 			return getForSystem(brevsystem).getXmlForDokId(dokumentInfoId, EzbrevAssert.getEnv(env.toUpperCase()));
 		} catch (Exception e) {
-			log.warn(format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, dokumentInfoId=%s, feilmelding=%s",
-					MDC.get(MDC_REQUEST_ID), env, dokumentInfoId, e.getMessage()));
+			log.warn("{} En feil har oppstått under henting av XML med env={}, dokumentInfoId={}, feilmelding={}",
+					MDC.get(MDC_REQUEST_ID), env, dokumentInfoId, e.getMessage());
 			throw new EzbrevTechnicalException(format("%s Det oppstod en feil under forsøk på henting av XML med feilmelding=%s",
 					MDC.get(MDC_REQUEST_ID), e.getMessage()));
 		}
@@ -73,7 +73,7 @@ public class XMLInspeksjonController {
 		MDC.put(MDC_REQUEST_ID, "xmlForMottakerIdHurtig");
 
 		try {
-			log.info(format("%s har mottatt kall til å hente  XML i env=%s med mottakerId=%s", MDC.get(MDC_REQUEST_ID), env, mottakerId));
+			log.info("{} har mottatt kall til å hente  XML i env={} med mottakerId={}", MDC.get(MDC_REQUEST_ID), env, mottakerId);
 
 			XmlResult xmlResult = getForSystem(brevsystem).getXmlForMottakerId(mottakerId, EzbrevAssert.getEnv(env.toUpperCase()));
 			xmlResult.getJournalposts().forEach(item -> {
@@ -81,12 +81,12 @@ public class XMLInspeksjonController {
 					dok.setXml(null);
 				}
 			});
-			log.info(format("%s har hentet XML i env=%s med mottakerId=%s", MDC.get(MDC_REQUEST_ID), env, mottakerId));
+			log.info("{} har hentet XML i env={} med mottakerId={}", MDC.get(MDC_REQUEST_ID), env, mottakerId);
 
 			return xmlResult;
 		} catch (Exception e) {
-			log.warn(format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, mottakerId=%s, feilmelding=%s",
-					MDC.get(MDC_REQUEST_ID), env, mottakerId, e.getMessage()));
+			log.warn("{} En feil har oppstått under henting av XML med env={}, mottakerId={}, feilmelding={}",
+					MDC.get(MDC_REQUEST_ID), env, mottakerId, e.getMessage());
 			throw new EzbrevTechnicalException(format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, mottakerId=%s,  feilmelding=%s",
 					MDC.get(MDC_REQUEST_ID), env, mottakerId, e.getMessage()));
 		}
@@ -100,11 +100,11 @@ public class XMLInspeksjonController {
 		MDC.put(MDC_REQUEST_ID, "xmlForMottakerId");
 
 		try {
-			log.info(format("%s henter XML i env=%s med mottakerId=%s", MDC.get(MDC_REQUEST_ID), env, mottakerId));
+			log.info("{} henter XML i env={} med mottakerId={}", MDC.get(MDC_REQUEST_ID), env, mottakerId);
 			return getForSystem(brevsystem).getXmlForMottakerId(mottakerId, EzbrevAssert.getEnv(env.toUpperCase()));
 		} catch (Exception e) {
-			log.warn(format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, mottakerId=%s, brevsystem=%s, feilmelding=%s",
-					MDC.get(MDC_REQUEST_ID), env, mottakerId, brevsystem.toString(), e.getMessage()));
+			log.warn("{} En feil har oppstått under henting av XML med env={}, mottakerId={}, brevsystem={}, feilmelding={}",
+					MDC.get(MDC_REQUEST_ID), env, mottakerId, brevsystem.toString(), e.getMessage());
 			throw new EzbrevTechnicalException(format("%s Det oppstod en feil under forsøk på henting av XML med env=%s, mottakerId=%s,  feilmelding=%s",
 					MDC.get(MDC_REQUEST_ID), env, mottakerId, e.getMessage()));
 		}
