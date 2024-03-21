@@ -1,29 +1,30 @@
 package no.nav.ezbrev.exception;
 
 import no.nav.ezbrev.consumer.multienv.Environment;
-import org.springframework.http.HttpStatus;
-import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.Collection;
+
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.util.CollectionUtils.isEmpty;
 
 public class EzbrevAssert {
 
 	public static void notNull(Object object, String message) throws EzbrevFunctionalException {
 		if (object == null) {
-			throw new EzbrevFunctionalException(message, new Exception(), message, HttpStatus.BAD_REQUEST);
+			throw new EzbrevFunctionalException(message, new Exception(), message, BAD_REQUEST);
 		}
 	}
 
 	public static void notEmpty(Collection<?> collection, String message) throws EzbrevFunctionalException {
-		if (CollectionUtils.isEmpty(collection)) {
-			throw new EzbrevFunctionalException(message, new Exception(), message, HttpStatus.BAD_REQUEST);
+		if (isEmpty(collection)) {
+			throw new EzbrevFunctionalException(message, new Exception(), message, BAD_REQUEST);
 		}
 	}
 
 	public static void hasText(String text, String message) throws EzbrevFunctionalException {
 		if (!StringUtils.hasText(text)) {
-			throw new EzbrevFunctionalException(message, new Exception(), message, HttpStatus.BAD_REQUEST);
+			throw new EzbrevFunctionalException(message, new Exception(), message, BAD_REQUEST);
 		}
 	}
 
@@ -31,7 +32,7 @@ public class EzbrevAssert {
 		try {
 			return Environment.valueOf(env.toUpperCase());
 		} catch (NullPointerException|IllegalArgumentException e) {
-			throw new EzbrevFunctionalException("env=" + env + " er ugyldig", new Exception(), env + " er en ugyldig verdi for miljø", HttpStatus.BAD_REQUEST);
+			throw new EzbrevFunctionalException("env=" + env + " er ugyldig", new Exception(), env + " er en ugyldig verdi for miljø", BAD_REQUEST);
 		}
 	}
 }

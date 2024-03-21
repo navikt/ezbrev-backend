@@ -119,9 +119,10 @@ public class DokprodConsumer {
 		MDC.put(CONSUMER_ID, "produserBrev");
 		if (brevmalIsRedigerbar(bestill.getBrevmal(), env)) {
 			ProduserRedigerbartDokumentResponse redigerbartDokumentResponse = bestillRedigertbart(env, bestill);
-			log.info(format("%s Produsert redigerbart brev i env=%s med  journalpostId=%s",
-					MDC.get(CONSUMER_ID), env, bestill.getJournalpostId()));
+			log.info(format("%s Produsert redigerbart brev i env=%s med  journalpostId=%s", MDC.get(CONSUMER_ID), env, bestill.getJournalpostId()));
+
 			metawriteConsumer.finalizeMetaforceDocument(env, redigerbartDokumentResponse.getMetaforceURI());
+
 			return JournalPostDokumentInfo.builder().journalpostId(redigerbartDokumentResponse.getJournalpostId())
 					.dokumentId(redigerbartDokumentResponse.getDokumentId()).build();
 		} else if (brevmalIsVedlegg(bestill.getBrevmal(), env)) {

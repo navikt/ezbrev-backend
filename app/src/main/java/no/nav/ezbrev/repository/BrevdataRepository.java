@@ -1,6 +1,5 @@
 package no.nav.ezbrev.repository;
 
-
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.objects.Dokumentmal;
 import org.springframework.data.repository.CrudRepository;
@@ -17,6 +16,4 @@ public interface BrevdataRepository extends CrudRepository<Brevdata, Long> {
 	Brevdata findBrevdataByBeskrivelse(String beskrivelse);
 
 	List<Brevdata> findAllByDokumentmal(Dokumentmal dokumentmal);
-
-	void deleteBrevdataByBrevdataId(Long brevdataId);
 }

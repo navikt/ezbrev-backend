@@ -10,8 +10,6 @@ public interface BrevpakkeRepository extends CrudRepository<Brevpakke, Long> {
 
 	Brevpakke findBrevpakkeByNavn(String navn);
 
-	Brevpakke findBrevpakkeByBrevpakkeId(Long id);
-
 	@Override
 	List<Brevpakke> findAll();
 
