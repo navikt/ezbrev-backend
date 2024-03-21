@@ -4,11 +4,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.dokprod.DokprodConsumer;
-import no.nav.ezbrev.consumer.multienv.Environment;
 import no.nav.ezbrev.consumer.hentdokument.HentDokumentConsumer;
+import no.nav.ezbrev.consumer.multienv.Environment;
 import no.nav.ezbrev.domain.objects.Brevdata;
 import no.nav.ezbrev.domain.to.Bestill;
 import no.nav.ezbrev.domain.to.BestillResponse;
@@ -29,8 +29,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.validation.Valid;
 import java.util.Optional;
+
+import static java.lang.String.format;
+import static no.nav.ezbrev.config.mdc.MDCConstants.MDC_REQUEST_ID;
 
 @Slf4j
 @RestController
@@ -43,8 +45,10 @@ public class SammenlignController {
 	private final BrevdataRepository brevdataRepository;
 	private final DokprodConsumer dokprodConsumer;
 
-	public SammenlignController(HentDokumentConsumer hentDokumentConsumer, SammenlignService sammenlignService,
-								BrevdataRepository brevdataRepository, DokprodConsumer dokprodConsumer) {
+	public SammenlignController(HentDokumentConsumer hentDokumentConsumer,
+								SammenlignService sammenlignService,
+								BrevdataRepository brevdataRepository,
+								DokprodConsumer dokprodConsumer) {
 		this.hentDokumentConsumer = hentDokumentConsumer;
 		this.sammenlignService = sammenlignService;
 		this.brevdataRepository = brevdataRepository;
@@ -61,15 +65,17 @@ public class SammenlignController {
 	@PostMapping(value = "/sammenlign")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "sammenlign"}, percentiles = {0.5, 0.95})
 	public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign) throws Exception{
-		log.info("EzBRev har mottat kall for å sammenligne brev");
-		MDC.put(MDCConstants.MDC_REQUEST_ID, "sammenlign");
+		MDC.put(MDC_REQUEST_ID, "sammenlign");
+		log.info("EzBrev har mottatt kall om å sammenligne brev");
+
 		Environment env = EzbrevAssert.getEnv(sammenlign.getEnv());
 		BestillResponse response;
+
 		if (sammenlign.getJournalpostId() == null || sammenlign.getDokumentInfoId() == null) {
-			String xml = sammenlign.getXmlData() != null ? sammenlign.getXmlData() :
-					brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId()).get().getXmlInnhold();
+			String xml = sammenlign.getXmlData() != null ? sammenlign.getXmlData() : brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId()).get().getXmlInnhold();
 			EzbrevAssert.notNull(xml, "Finner ikke XML.");
 			log.info("Fant brevdata! Bestiller fra dokprod");
+
 			response = dokprodConsumer.bestill(env, Bestill.builder()
 					.xml(xml)
 					.brevmal(sammenlign.getBrevmal())
@@ -78,8 +84,10 @@ public class SammenlignController {
 		} else {
 			response = hentDokumentConsumer.getDokument(sammenlign.getJournalpostId(), sammenlign.getDokumentInfoId(), env);
 		}
-		log.info(String.format("%s har sammelignet to pdf med journalpostId=%s, brevdataId=%s og dokumentInfoId=%s ", MDC.get(MDCConstants.MDC_REQUEST_ID),
-				sammenlign.getJournalpostId(), sammenlign.getBrevdataId(), sammenlign.getDokumentInfoId()));
+
+		log.info(format("%s har sammelignet to pdf med journalpostId=%s, brevdataId=%s og dokumentInfoId=%s ",
+				MDC.get(MDC_REQUEST_ID), sammenlign.getJournalpostId(), sammenlign.getBrevdataId(), sammenlign.getDokumentInfoId()));
+
 		return sammenlignService.pdfComparator(response.getDocument(), sammenlign);
 	}
 
@@ -93,20 +101,22 @@ public class SammenlignController {
 	@PostMapping(value = "/sammenlignprosent/{env}")
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "sammenlignPercentage"}, percentiles = {0.5, 0.95})
 	public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody Sammenlign sammenlign) throws Exception {
-		MDC.put(MDCConstants.MDC_REQUEST_ID, "sammenlignPercentage");
+		MDC.put(MDC_REQUEST_ID, "sammenlignPercentage");
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
+
 		Environment miljo = EzbrevAssert.getEnv(sammenlign.getEnv());
 		BestillResponse response;
+
 		if (brevdata.isPresent()) {
-			log.info(String.format("%s har mottat et kall for å sammenlign brevdokument med brevdataId=%s",
-					MDC.get(MDCConstants.MDC_REQUEST_ID), brevdata.get().getBrevdataId()));
+			log.info(format("%s har mottatt kall for å sammenligne brevdokument med brevdataId=%s",
+					MDC.get(MDC_REQUEST_ID), brevdata.get().getBrevdataId()));
 			response = dokprodConsumer.bestill(miljo, Bestill.builder()
 					.xml(brevdata.get().getXmlInnhold())
 					.brevmal(sammenlign.getBrevmal())
 					.rediger(false)
 					.build());
 		} else {
-			throw new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s", brevdata.get().getBrevdataId()));
+			throw new EzbrevFunctionalException(format("Fant ikke brevdata med brevdataId=%s", brevdata.get().getBrevdataId()));
 		}
 
 		sammenlign = Sammenlign.builder()

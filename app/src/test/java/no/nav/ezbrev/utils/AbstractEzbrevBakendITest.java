@@ -2,9 +2,9 @@ package no.nav.ezbrev.utils;
 
 
 import com.github.tomakehurst.wiremock.client.WireMock;
+import jakarta.transaction.Transactional;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.core.AutoConfigureCache;
@@ -16,18 +16,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.cache.CacheManager;
 import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import javax.inject.Inject;
-import jakarta.transaction.Transactional;
 import java.util.UUID;
 
 import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
+import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.NONE;
 
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE,
-		classes = {})
+@SpringBootTest(webEnvironment = NONE)
 @AutoConfigureWireMock(port = 0)
 @AutoConfigureDataJpa
 @AutoConfigureTestDatabase
@@ -40,12 +36,9 @@ public class AbstractEzbrevBakendITest {
 	@Autowired
 	protected TestRestTemplate testRestTemplate;
 
-
-
 	@Autowired
 	protected CacheManager cacheManager;
-	private String CALL_ID = UUID.randomUUID().toString();
-
+	private final String CALL_ID = UUID.randomUUID().toString();
 
 	@BeforeEach
 	public void setUp() {
