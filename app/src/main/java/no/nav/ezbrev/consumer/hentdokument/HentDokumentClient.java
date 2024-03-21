@@ -10,7 +10,6 @@ import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Component;
 
-
 @Slf4j
 @Component
 public class HentDokumentClient {
@@ -19,13 +18,12 @@ public class HentDokumentClient {
 
 	public HentDokumentClient(HentDokumentConsumer hentDokumentConsumer) {
 		this.hentDokumentConsumer = hentDokumentConsumer;
-
 	}
 
-	@Retryable(include = {EzbrevFunctionalException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500, multiplier = 1))
+	@Retryable(retryFor = EzbrevFunctionalException.class, backoff = @Backoff(delay = 500, multiplier = 1))
 	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "hentRedigerbartDokument"}, percentiles = {0.5, 0.95})
 	public BestillResponse hentRedigerbartDokument(JournalPostDokumentInfo journalPostDokumentInfo, Environment env) throws EzbrevFunctionalException {
-		return hentDokumentConsumer.getDokument(journalPostDokumentInfo.getJournalpostId(),
-				journalPostDokumentInfo.getDokumentId(), env);
+
+		return hentDokumentConsumer.getDokument(journalPostDokumentInfo.getJournalpostId(), journalPostDokumentInfo.getDokumentId(), env);
 	}
 }
