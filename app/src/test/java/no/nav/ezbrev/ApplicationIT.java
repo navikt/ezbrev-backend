@@ -1,28 +1,21 @@
 package no.nav.ezbrev;
 
+import jakarta.annotation.Resource;
 import no.nav.ezbrev.config.EnvironmentServiceLookupConfig;
-import no.nav.ezbrev.consumer.multienv.Environment;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureTestEntityManager;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.context.annotation.Profile;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
-import jakarta.annotation.Resource;
-import jakarta.transaction.Transactional;
 import org.springframework.test.context.ActiveProfiles;
 
+import static no.nav.ezbrev.consumer.multienv.Environment.Q1;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpStatus.OK;
 
-@SpringBootTest(classes = {Application.class, TestConfig.class}, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@AutoConfigureTestDatabase
-@AutoConfigureTestEntityManager
-@Transactional
-@ActiveProfiles("test")
+@SpringBootTest(classes = {Application.class, TestConfig.class}, webEnvironment = RANDOM_PORT)
+@ActiveProfiles("itest")
 public class ApplicationIT {
 
 	@Autowired
@@ -33,9 +26,9 @@ public class ApplicationIT {
 
 	@Test
 	public void shouldStartApp() {
-
 		ResponseEntity<String> liveness = testRestTemplate.getForEntity("/actuator/health/liveness", String.class);
-		assertThat(liveness.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+		assertThat(liveness.getStatusCode()).isEqualTo(OK);
 		assertThat(liveness.getBody()).contains("UP");
 	}
 
@@ -44,7 +37,7 @@ public class ApplicationIT {
 		assertThat(environmentServiceLookup.environments()).isNotNull();
 		assertThat(environmentServiceLookup.environments().entrySet()).hasSize(4);
 
-		var q1Config = environmentServiceLookup.environments().get(Environment.Q1.name());
+		var q1Config = environmentServiceLookup.environments().get(Q1.name());
 		assertThat(q1Config).isNotNull();
 
 		assertThat(q1Config.dokumentproduksjonUri()).isNotBlank();
