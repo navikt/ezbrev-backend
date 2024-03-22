@@ -15,7 +15,6 @@ import no.nav.ezbrev.domain.to.UpdateBrevdataFormat;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
-import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.BrevpakkeRepository;
 import no.nav.ezbrev.repository.DokumentmalRepository;
@@ -69,7 +68,6 @@ public class XMLController {
 			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content)
 	})
 	@GetMapping(value = "/getbrevdatabyid/{brevdataID}")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevdataByBrevdataId"}, percentiles = {0.5, 0.95})
 	public Brevdata getBrevdataByBrevdataId(@PathVariable("brevdataID") Long brevdataId) throws EzbrevFunctionalException {
 		MDC.put(MDC_REQUEST_ID, "getBrevdataByBrevdataId");
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
@@ -84,7 +82,6 @@ public class XMLController {
 	}
 
 	@PostMapping(value = "/{brevpakke}/getBrevdatasByDokumentmalIds")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevdatasByDokumentmals"}, percentiles = {0.5, 0.95})
 	public List<Brevdata> getBrevdatasByDokumentmals(@PathVariable("brevpakke") String brevpakkeNavn,
 													 @RequestBody Brevmals brevmals) throws EzbrevFunctionalException {
 		EzbrevAssert.notEmpty(brevmals.getBrevmalIds(), "Ingen dokumentmaler ble sendt");
@@ -111,7 +108,6 @@ public class XMLController {
 	}
 
 	@GetMapping(value = "/{brevpakke}/{mal}/brevdata")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevdataByBrevpakkeAndDokumentmal"}, percentiles = {0.5, 0.95})
 	public List<Brevdata> getBrevdataByBrevpakkeAndDokumentmal(@PathVariable("mal") String mal,
 															   @PathVariable("brevpakke") String brevpakkeNavn) throws EzbrevFunctionalException {
 		MDC.put(MDC_REQUEST_ID, "getBrevdataByBrevpakkeAndDokumentmal");
@@ -152,7 +148,6 @@ public class XMLController {
 	}
 
 	@PostMapping(value = "/postbrevdata")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "postBrevdata"}, percentiles = {0.5, 0.95})
 	public Brevdata postBrevdata(@RequestBody LagreNyBrevdataFormat lagreNyBrevdataFormat) throws Exception {
 		assertLagreNyBrevdataFormatHasNecessaryAttributes(lagreNyBrevdataFormat);
 		MDC.put(MDC_REQUEST_ID, "postBrevdata");
@@ -204,7 +199,6 @@ public class XMLController {
 
 	@PostMapping(value = "/updatebrevdata")
 	@Transactional
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "updateBrevdata"}, percentiles = {0.5, 0.95})
 	public Brevdata updateBrevdata(@RequestBody UpdateBrevdataFormat updateBrevdataFormat) throws Exception {
 		MDC.put(MDC_REQUEST_ID, "updateBrevdata");
 		EzbrevAssert.notNull(updateBrevdataFormat.getBrevdataId(), "Kan ikke oppdatatere brevdata, må ha brevdataId");

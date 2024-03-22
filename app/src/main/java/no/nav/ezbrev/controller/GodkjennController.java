@@ -15,7 +15,6 @@ import no.nav.ezbrev.domain.to.Godkjenn;
 import no.nav.ezbrev.domain.to.GodkjennResponse;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
-import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.pdf.service.PdfDokumentProdusertService;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import no.nav.ezbrev.repository.DokumentVariantRepository;
@@ -75,7 +74,6 @@ public class GodkjennController {
 			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@PostMapping(value = "/brevdata/godkjenn")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "godkjenn"}, percentiles = {0.5, 0.95})
 	public @ResponseBody GodkjennResponse godkjenn(@RequestBody Godkjenn godkjenn) throws EzbrevFunctionalException {
 		MDC.put(MDC_REQUEST_ID, "godkjenn");
 		assertGodkjenHasNecessaryAttributes(godkjenn);
@@ -110,7 +108,6 @@ public class GodkjennController {
 			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@GetMapping(value = "/brevdata/hentLastGodkjent/{brevdataId}")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "hentLastGodkjent"}, percentiles = {0.5, 0.95})
 	public BestillResponse hentLastGodkjent(@PathVariable(value = "brevdataId") Long brevdataId) throws EzbrevFunctionalException {
 		MDC.put(MDC_REQUEST_ID, "hentLastGodkjent");
 

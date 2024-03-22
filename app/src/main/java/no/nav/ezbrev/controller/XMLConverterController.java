@@ -6,7 +6,6 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
-import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.service.XMLTransformerService;
 import org.slf4j.MDC;
 import org.springframework.http.MediaType;
@@ -32,7 +31,6 @@ public class XMLConverterController {
 	}
 
 	@PostMapping(value = "/convert")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "convertXML"}, percentiles = {0.5, 0.95})
 	public Xml convertXML(@RequestBody Xml brevdata) throws EzbrevFunctionalException {
 		MDC.put(MDC_REQUEST_ID, "convertXML");
 		EzbrevAssert.notNull(brevdata, "XML cannot be empty.");

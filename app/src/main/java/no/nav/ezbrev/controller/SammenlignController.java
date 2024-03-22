@@ -17,7 +17,6 @@ import no.nav.ezbrev.domain.to.Sammenlign;
 import no.nav.ezbrev.domain.to.SammenlignReply;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
-import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.pdf.service.SammenlignService;
 import no.nav.ezbrev.repository.BrevdataRepository;
 import org.slf4j.MDC;
@@ -63,7 +62,6 @@ public class SammenlignController {
 			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@PostMapping(value = "/sammenlign")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "sammenlign"}, percentiles = {0.5, 0.95})
 	public SammenlignReply sammenlign(@Valid @RequestBody Sammenlign sammenlign) throws Exception{
 		MDC.put(MDC_REQUEST_ID, "sammenlign");
 		log.info("EzBrev har mottatt kall om å sammenligne brev");
@@ -98,7 +96,6 @@ public class SammenlignController {
 			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@PostMapping(value = "/sammenlignprosent/{env}")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "sammenlignPercentage"}, percentiles = {0.5, 0.95})
 	public RegtestTo sammenlignPercentage(@PathVariable("env") String env, @Valid @RequestBody Sammenlign sammenlign) throws Exception {
 		MDC.put(MDC_REQUEST_ID, "sammenlignPercentage");
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(sammenlign.getBrevdataId());
