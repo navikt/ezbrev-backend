@@ -13,6 +13,7 @@ import static no.nav.ezbrev.config.oidc.AzureProperties.CLIENT_REGISTRATION_SAF;
 public class MultiEnvironmentServiceLookup {
 
 	public final EnvironmentServiceLookupConfig environmentServiceLookupConfig;
+
 	public MultiEnvironmentServiceLookup(EnvironmentServiceLookupConfig client) {
 		this.environmentServiceLookupConfig = client;
 	}
@@ -57,6 +58,7 @@ public class MultiEnvironmentServiceLookup {
 	}
 
 	public enum Datasources {
-		JOARK, DOKPROD
+		JOARK,
+		DOKPROD
 	}
 }

@@ -38,11 +38,11 @@ public class XMLConverterController {
 		EzbrevAssert.notNull(brevdata, "XML cannot be empty.");
 
 		try {
-			log.info(format("%s, Konvertet brevdata til XML med brevedata=%s", MDC.get(MDC_REQUEST_ID), brevdata));
+			log.info("{} har konvertert brevdata til XML med brevdata={}", MDC.get(MDC_REQUEST_ID), brevdata);
 			return new Xml(xmlTransformerService.transformXML(brevdata.getXml()));
 		} catch (Exception e) {
-			log.warn(format("%s , Det oppstod en feil under forsøk på å konvertere XML. feilmedling=%s", MDC.get(MDC_REQUEST_ID), e.getMessage()));
-			throw new EzbrevFunctionalException(format("%s , Det oppstod en feil under forsøk på å konvertere XML. feilmedling=%s", MDC.get(MDC_REQUEST_ID), e.getMessage()), e);
+			log.warn("{} en feil har oppstått under konvertering av XML med feilmelding={}", MDC.get(MDC_REQUEST_ID), e.getMessage());
+			throw new EzbrevFunctionalException(format("%s, Det oppstod en feil under forsøk på å konvertere XML. Feilmelding=%s", MDC.get(MDC_REQUEST_ID), e.getMessage()), e);
 		}
 	}
 

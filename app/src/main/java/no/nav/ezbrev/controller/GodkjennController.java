@@ -84,19 +84,19 @@ public class GodkjennController {
 		BestillResponse response = hentDokumentConsumer.getDokument(godkjenn.getJournalpostId(), godkjenn.getDokumentInfoId(), env);
 
 		try {
-			log.info(format("%s har mottatt kall om å godkjenne brevdata med journalpostId=%s, dokumentinfoId=%s og env=%s ",
-					MDC.get(MDC_REQUEST_ID), godkjenn.getJournalpostId(), godkjenn.getDokumentInfoId(), godkjenn.getEnv()));
+			log.info("{} har mottatt kall om å godkjenne brevdata med journalpostId={}, dokumentinfoId={} og env={} ",
+					MDC.get(MDC_REQUEST_ID), godkjenn.getJournalpostId(), godkjenn.getDokumentInfoId(), godkjenn.getEnv());
 
 			List<byte[]> pages = pdfDokumentProdusertService.konverterPdfToImage(response.getDocument());
 			godkjenn.setPngPages(pages);
 			godkjenn.setPdf(response.getDocument());
 
 			godkjennService.godkjennBrevdata(godkjenn);
-			log.info(format("%s har godkjent brevdata med journalpostId=%s, dokumentinfoId=%s og env=%s ",
-					MDC.get(MDC_REQUEST_ID), godkjenn.getJournalpostId(), godkjenn.getDokumentInfoId(), godkjenn.getEnv()));
+			log.info("{} har godkjent brevdata med journalpostId={}, dokumentinfoId={} og env={}",
+					MDC.get(MDC_REQUEST_ID), godkjenn.getJournalpostId(), godkjenn.getDokumentInfoId(), godkjenn.getEnv());
 
 		} catch (EzbrevFunctionalException e) {
-			log.warn(format("%s Kann ikke godkjenn brevdata med feilmelding=%s", MDC.get(MDC_REQUEST_ID), e.getMessage()));
+			log.warn("{} Kan ikke godkjenne brevdata med feilmelding={}", MDC.get(MDC_REQUEST_ID), e.getMessage());
 			throw new EzbrevFunctionalException(format("%s Kann ikke godkjenn brevdata med feilmelding=%s", MDC.get(MDC_REQUEST_ID), e.getMessage()), HttpStatus.BAD_REQUEST);
 		}
 
@@ -115,7 +115,7 @@ public class GodkjennController {
 		MDC.put(MDC_REQUEST_ID, "hentLastGodkjent");
 
 		Optional<Brevdata> brevdata = brevdataRepository.findBrevdataByBrevdataId(brevdataId);
-		Dokumentvariant dokumentvariant = brevdata.map(brev -> dokumentVariantRepository.findDokumentvariantByBrevdata(brev))
+		Dokumentvariant dokumentvariant = brevdata.map(dokumentVariantRepository::findDokumentvariantByBrevdata)
 				.orElseThrow(() -> new EzbrevFunctionalException(format("Fant ingen dokumentvariant med brevdataId=%s", brevdataId)));
 
 		List<FilInfo> filInfos = filinfoRepository.findAllByDokumentvariant(dokumentvariant);
@@ -125,7 +125,7 @@ public class GodkjennController {
 				.filter(filInfo -> filInfo.getFiltypeKode() == PDF)
 				.map(FilInfo::getFil)
 				.toList();
-		log.info(format("%s har hentet godkjent PDF-dokument med brevdataId=%s", MDC.get(MDC_REQUEST_ID), brevdataId));
+		log.info("{} har hentet godkjent PDF-dokument med brevdataId={}", MDC.get(MDC_REQUEST_ID), brevdataId);
 
 		return BestillResponse.builder()
 				.document(files.get(0))

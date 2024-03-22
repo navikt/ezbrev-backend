@@ -1,4 +1,4 @@
-package no.nav.ezbrev.consumer.dokkat;
+package no.nav.ezbrev.consumer.dokmet;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.dokmet.api.tkat020.DistribusjonInfoTo;
@@ -23,14 +23,15 @@ import static no.nav.ezbrev.config.cache.CacheConstants.TKAT020_CACHE;
 
 @Slf4j
 @Component
-public class DokumentkatalogAdminRestConsumer {
+public class DokumenttypeinfoConsumer {
 
 	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
 
 	private final RestTemplate restTemplate;
 	private final MultiEnvironmentServiceLookup multiEnvironmentServiceLookup;
 
-	public DokumentkatalogAdminRestConsumer(RestTemplate restTemplate, MultiEnvironmentServiceLookup multiEnvironmentServiceLookup) {
+	public DokumenttypeinfoConsumer(RestTemplate restTemplate,
+									MultiEnvironmentServiceLookup multiEnvironmentServiceLookup) {
 		this.restTemplate = restTemplate;
 		this.multiEnvironmentServiceLookup = multiEnvironmentServiceLookup;
 	}

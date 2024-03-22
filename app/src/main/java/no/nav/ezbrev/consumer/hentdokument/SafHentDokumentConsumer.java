@@ -18,18 +18,25 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import static java.lang.String.format;
 import static no.nav.ezbrev.config.oidc.AzureProperties.getOAuth2AuthorizeRequestForAzure;
 import static no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup.getRegistrationIdForEnv;
+import static org.springframework.http.HttpStatus.BAD_GATEWAY;
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.http.HttpStatus.FORBIDDEN;
 
 @Component
 @Slf4j
 public class SafHentDokumentConsumer implements HentDokumentConsumer {
+
 	private final MultiEnvironmentServiceLookup multiEnvironmentServiceLookup;
 	private final ReactiveOAuth2AuthorizedClientManager reactiveOAuth2AuthorizedClientManager;
 	private final WebClient webClient;
 	private final EnumMap<Environment, Boolean> safFailed = new EnumMap<>(Environment.class);
 
-	public SafHentDokumentConsumer(MultiEnvironmentServiceLookup multiEnvironmentServiceLookup, ReactiveOAuth2AuthorizedClientManager oAuth2AuthorizedClientManager, WebClient webClient) {
+	public SafHentDokumentConsumer(MultiEnvironmentServiceLookup multiEnvironmentServiceLookup,
+								   ReactiveOAuth2AuthorizedClientManager oAuth2AuthorizedClientManager,
+								   WebClient webClient) {
 		this.multiEnvironmentServiceLookup = multiEnvironmentServiceLookup;
 		this.reactiveOAuth2AuthorizedClientManager = oAuth2AuthorizedClientManager;
 		this.webClient = webClient;
@@ -50,12 +57,13 @@ public class SafHentDokumentConsumer implements HentDokumentConsumer {
 					.attributes(getOAuth2AuthorizedClient(environment))
 					.retrieve()
 					.bodyToMono(byte[].class)
-					.doOnError(handleError(journalpostId, dokumentInfoId, variantFormat, environment))
+					.doOnError(handleError(journalpostId, dokumentInfoId))
 					.block();
-			this.safFailed.put(environment, false);
+			safFailed.put(environment, false);
+
 			return mapResponse(dokument, journalpostId, dokumentInfoId);
 		} catch (SafException e) {
-			this.safFailed.put(environment, true);
+			safFailed.put(environment, true);
 			throw new EzbrevFunctionalException(e.getMessage(), e.getCause(), e.getHttpStatus());
 		}
 	}
@@ -68,27 +76,22 @@ public class SafHentDokumentConsumer implements HentDokumentConsumer {
 				.build();
 	}
 
-	private Consumer<Throwable> handleError(String journalpostId, String dokumentInfoId, String variantFormat, Environment environment) {
+	private Consumer<Throwable> handleError(String journalpostId, String dokumentInfoId) {
 		return error -> {
 			if (error instanceof WebClientResponseException errorResponse && errorResponse.getStatusCode().value() == 404) {
 				log.warn("Fant ikke dokumentet med journalId={}, dokumentId={} og feilmelding={}", journalpostId, dokumentInfoId, error.getMessage());
-				throw new SafException(String.format(
+				throw new SafException(format(
 						"Fant ikke dokumentet med journalId=%s og dokumentId=%s. Kan skyldes at brevet ikke er godkjent for redigering",
 						journalpostId, dokumentInfoId),
-						errorResponse, HttpStatus.BAD_REQUEST);
+						errorResponse, BAD_REQUEST);
 			} else if (error instanceof WebClientResponseException errorResponse && errorResponse.getStatusCode().value() == 403) {
 				log.warn("Kunne ikke hente dokument med journalpostId={},dokumentId={} og feilmelding={}", journalpostId, dokumentInfoId, errorResponse.getMessage());
-				throw new SafException(String.format(
-						"Kunne ikke hente dokumenter med journalId=%s og dokumentId=%s på grunn av sikkerhetsbegrensning. Feilmelding=%s",
-						errorResponse.getMessage(), journalpostId, dokumentInfoId),
-						errorResponse, HttpStatus.FORBIDDEN);
+				throw new SafException(format("Kunne ikke hente dokumenter med journalId=%s og dokumentId=%s på grunn av sikkerhetsbegrensning. Feilmelding=%s",
+						errorResponse.getMessage(), journalpostId, dokumentInfoId), errorResponse, FORBIDDEN);
 			} else {
 				log.error("Kall mot saf feilet teknisk ved henting av dokument med journalpostId={}, dokumentInfoId={}, feilmelding={}", journalpostId, dokumentInfoId, error.getMessage());
-				throw new SafException(String.format(
-						"Kall mot saf feilet teknisk ved henting av dokument med journalpostId=%s, dokumentInfoId=%s, feilmelding=%s",
-						journalpostId, dokumentInfoId,
-						error.getMessage()),
-						error, HttpStatus.BAD_GATEWAY);
+				throw new SafException(format("Kall mot saf feilet teknisk ved henting av dokument med journalpostId=%s, dokumentInfoId=%s, feilmelding=%s",
+						journalpostId, dokumentInfoId, error.getMessage()), error, BAD_GATEWAY);
 			}
 		};
 	}
@@ -100,7 +103,7 @@ public class SafHentDokumentConsumer implements HentDokumentConsumer {
 	}
 
 	public void lastSafStatusForEnv(Environment environment) throws EzbrevFunctionalException {
-		if (this.safFailed.getOrDefault(environment, false)) {
+		if (safFailed.getOrDefault(environment, false)) {
 			throw new EzbrevFunctionalException("previous call to saf failed");
 		}
 	}

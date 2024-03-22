@@ -2,7 +2,6 @@ package no.nav.ezbrev.consumer.metaforce;
 
 import jakarta.xml.ws.BindingProvider;
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.consumer.AbstractWebserviceClient;
 import no.nav.ezbrev.consumer.multienv.Environment;
 import org.apache.cxf.endpoint.Client;
@@ -15,7 +14,6 @@ import se.metaforce.services.MetaWriteInteractOnlineProcess;
 import java.io.IOException;
 
 import static jakarta.xml.ws.BindingProvider.ENDPOINT_ADDRESS_PROPERTY;
-import static java.lang.String.format;
 import static no.nav.ezbrev.config.mdc.MDCConstants.CONSUMER_ID;
 
 @Slf4j
@@ -32,7 +30,7 @@ public class MetawriteClient extends AbstractWebserviceClient<IMetaWriteService>
 
 		Client client = ClientProxy.getClient(port);
 		client.getInInterceptors().add(new MetaforceErrorInterceptor());
-		log.info(format("%s har hentet client port=%s ", MDC.get(CONSUMER_ID), port));
+		log.info("{} har hentet client port={} ", MDC.get(CONSUMER_ID), port);
 
 		return port;
 	}

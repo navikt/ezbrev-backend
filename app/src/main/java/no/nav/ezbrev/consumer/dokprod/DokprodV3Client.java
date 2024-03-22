@@ -1,7 +1,6 @@
 package no.nav.ezbrev.consumer.dokprod;
 
 import lombok.extern.slf4j.Slf4j;
-import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.config.sts.STSConfig;
 import no.nav.ezbrev.consumer.AbstractWebserviceClient;
 import no.nav.ezbrev.consumer.multienv.Environment;
@@ -13,6 +12,8 @@ import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.xml.namespace.QName;
+
+import static no.nav.ezbrev.config.mdc.MDCConstants.CONSUMER_ID;
 
 @Slf4j
 public class DokprodV3Client extends AbstractWebserviceClient<DokumentproduksjonV3> {
@@ -42,16 +43,15 @@ public class DokprodV3Client extends AbstractWebserviceClient<Dokumentproduksjon
 	}
 
 	protected String getWebservice(Environment env) {
-		MDC.put(MDCConstants.CONSUMER_ID, "getWebservice");
+		MDC.put(CONSUMER_ID, "getWebservice");
+
 		try {
-			log.info("{} har mottatt kall til å hente DOKPROD webservice  med env={}",
-					MDC.get(MDCConstants.CONSUMER_ID), env);
+			log.info("{} har mottatt kall om å hente Dokprod-webservice med env={}", MDC.get(CONSUMER_ID), env);
+
 			return multiEnvironmentServiceLookup.getDokprodWebservice(env);
 		} catch (IllegalStateException e) {
-			log.warn("{} Fant ingen webservice for env: {}",
-					MDC.get(MDCConstants.CONSUMER_ID), env);
-			throw new IllegalStateException(String.format("%s Fant ingen webservice for env:%s",
-					MDC.get(MDCConstants.CONSUMER_ID), env));
+			log.warn("{} Fant ingen webservice for env: {}", MDC.get(CONSUMER_ID), env);
+			throw new IllegalStateException(String.format("%s Fant ingen webservice for env:%s", MDC.get(CONSUMER_ID), env));
 		}
 	}
 }
