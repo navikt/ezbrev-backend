@@ -15,7 +15,6 @@ import no.nav.ezbrev.domain.to.InfoFrontend;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
-import no.nav.ezbrev.monitor.Monitor;
 import org.slf4j.MDC;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.util.Assert;
@@ -62,7 +61,6 @@ public class EnvController {
 	}
 
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}/{env}")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getDokumenttypeInfo"}, percentiles = {0.5, 0.95})
 	public DokumenttypeInfoToInternal getDokumenttypeInfo(@PathVariable String dokumenttypeid,
 														  @PathVariable String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		MDC.put(MDC_REQUEST_ID, "getDokumenttypeInfo");
@@ -77,7 +75,6 @@ public class EnvController {
 			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content )
 	})
 	@GetMapping(value = "/env")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getEnvs"}, percentiles = {0.5, 0.95})
 	public List<String> getEnvs() {
 		MDC.put(MDC_REQUEST_ID, "getEnvs");
 	    log.info("{} har mottatt kall om tilgjengelige miljøer={}", MDC.get(MDC_REQUEST_ID), Environment.environmentsForDisplay);
@@ -92,7 +89,6 @@ public class EnvController {
 	})
 	@GetMapping(value = "brevmaler/{env}")
 	@Cacheable(BREVMALER_CACHENAME)
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevmaler"}, percentiles = {0.5, 0.95})
 	public List<InfoFrontend> getBrevmaler(@PathVariable("env") String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 
 		if (MDC.get(MDC_REQUEST_ID) == null) {
@@ -136,7 +132,6 @@ public class EnvController {
 			@ApiResponse(responseCode = "500", description = "Teknisk feil, miljø eller brevpakke finnes ikke", content = @Content )
 	})
 	@GetMapping(value = "/brevpakkeversjon/{brevpakke}/{env}")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getBrevpakkeVersion"}, percentiles = {0.5, 0.95})
 	public BrevpakkeVersion getBrevpakkeVersion(@PathVariable("brevpakke") String brevpakke,
 												@PathVariable("env") String env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		MDC.put(MDC_REQUEST_ID, "getBrevpakkeVersion");

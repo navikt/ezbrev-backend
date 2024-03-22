@@ -9,7 +9,6 @@ import no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup;
 import no.nav.ezbrev.domain.to.DokumenttypeInfoToInternal;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
-import no.nav.ezbrev.monitor.Monitor;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
@@ -45,7 +44,6 @@ public class DokumenttypeinfoConsumer {
 	 */
 	@Cacheable(value = TKAT020_CACHE)
 	@Retryable(retryFor = EzbrevTechnicalException.class, backoff = @Backoff(delay = 200, multiplier = 2), exceptionExpression = EXCEPTION_EXPRESSION_STRING)
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "getDokumenttypeInfo"}, percentiles = {0.5, 0.95})
 	public DokumenttypeInfoToInternal getDokumenttypeInfo(final String dokumenttypeId, Environment env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		try {
 			String dokumenttypeInfoUrl = multiEnvironmentServiceLookup.getDokmetRest(env);

@@ -4,7 +4,6 @@ import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.domain.kode.Brevsystem;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
-import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.sql.BestillingXmlService;
 import no.nav.ezbrev.sql.support.BestillingXmlDelegatorService;
 import no.nav.ezbrev.sql.to.XmlResult;
@@ -31,7 +30,6 @@ public class XMLInspeksjonController {
 	}
 
 	@GetMapping(value = "/{env}/{brevsystem}/jpid/{journalpostId}")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "xmlForJpid"}, percentiles = {0.5, 0.95})
 	public XmlResult xmlForJpid(@PathVariable("env") String env,
 								@PathVariable("journalpostId") Long journalpostId,
 								@PathVariable("brevsystem") Brevsystem brevsystem) throws EzbrevTechnicalException {
@@ -48,7 +46,6 @@ public class XMLInspeksjonController {
 	}
 
 	@GetMapping(value = "/{env}/{brevsystem}/dokid/{dokumentInfoId}")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "xmlForDokId"}, percentiles = {0.5, 0.95})
 	public XmlResult xmlForDokId(@PathVariable("env") String env,
 								 @PathVariable("dokumentInfoId") Long dokumentInfoId,
 								 @PathVariable("brevsystem") Brevsystem brevsystem) throws EzbrevTechnicalException {
@@ -66,7 +63,6 @@ public class XMLInspeksjonController {
 	}
 
 	@GetMapping(value = "/{env}/{brevsystem}/hurtigmottaker/{mottakerId}")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "xmlForMottakerIdHurtig"}, percentiles = {0.5, 0.95})
 	public XmlResult xmlForMottakerIdHurtig(@PathVariable("env") String env,
 											@PathVariable("mottakerId") String mottakerId,
 											@PathVariable("brevsystem") Brevsystem brevsystem) throws EzbrevTechnicalException {
@@ -93,7 +89,6 @@ public class XMLInspeksjonController {
 	}
 
 	@GetMapping(value = "/{env}/{brevsystem}/mottaker/{mottakerId}")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "xmlForMottakerIdHurtig"}, percentiles = {0.5, 0.95})
 	public XmlResult xmlForMottakerId(@PathVariable("env") String env,
 									  @PathVariable("mottakerId") String mottakerId,
 									  @PathVariable("brevsystem") Brevsystem brevsystem) throws EzbrevTechnicalException {

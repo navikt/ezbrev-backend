@@ -16,7 +16,6 @@ import no.nav.ezbrev.domain.to.JournalPostDokumentInfo;
 import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
-import no.nav.ezbrev.monitor.Monitor;
 import no.nav.ezbrev.pdf.service.MaskPageService;
 import no.nav.ezbrev.pdf.service.PdfDokumentProdusertService;
 import no.nav.ezbrev.repository.BrevdataRepository;
@@ -73,7 +72,6 @@ public class BestillController {
 	}
 
 	@GetMapping(value = "/brev/{env}/{journalpostId}/{dokumentId}")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "hentBrukerIdent"}, percentiles = {0.5, 0.95})
 	public BestillResponse hentBrev(@PathVariable("env") String env,
 									@PathVariable("journalpostId") String journalpostId,
 									@PathVariable("dokumentId") String dokumentId) throws EzbrevFunctionalException {
@@ -95,7 +93,6 @@ public class BestillController {
 			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content)
 	})
 	@PostMapping(value = "/bestill/{env}")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "bestill"}, percentiles = {0.5, 0.95})
 	public @ResponseBody BestillResponse bestill(@PathVariable("env") String env, @RequestBody Bestill bestill) throws Exception {
 		MDC.put(MDC_REQUEST_ID, "bestill");
 		EzbrevAssert.hasText(bestill.getBrevmal(), "mangler brevmal");
@@ -155,7 +152,6 @@ public class BestillController {
 			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content)
 	})
 	@PostMapping(value = "/bestill/{env}/{brevdataId}")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "bestillBrevdata"}, percentiles = {0.5, 0.95})
 	public BestillResponse bestillBrevdata(@PathVariable("env") String env,
 										   @PathVariable("brevdataId") Long brevdataId,
 										   @RequestBody Bestill bestill) throws Exception {
@@ -221,7 +217,6 @@ public class BestillController {
 			@ApiResponse(responseCode = "500", description = "Teknisk feil", content = @Content)
 	})
 	@GetMapping(value = "/bestill/masked/{brevdataId}/{page}/{env}")
-	@Monitor(value = "ezbrev_request", extraTags = {"process_code", "maskedPage"}, percentiles = {0.5, 0.95})
 	public byte[] maskedPage(@PathVariable("brevdataId") Long brevdataId,
 							 @PathVariable("page") Integer page,
 							 @PathVariable("env") String env) throws Exception {
