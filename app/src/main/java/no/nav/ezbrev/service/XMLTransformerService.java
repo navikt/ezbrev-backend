@@ -25,7 +25,7 @@ public class XMLTransformerService {
 	private static final XMLOutputFactory XML_OUTPUT_FACTORY = new WstxOutputFactory();
 	private static final XMLEventFactory XML_EVENT_FACTORY = new WstxEventFactory();
 
-	public XMLTransformerService() {
+	static {
 		XML_INPUT_FACTORY.setProperty(SUPPORT_DTD, false);
 	}
 
