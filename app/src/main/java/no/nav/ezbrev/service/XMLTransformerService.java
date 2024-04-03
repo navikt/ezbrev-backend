@@ -5,13 +5,18 @@ import com.ctc.wstx.stax.WstxInputFactory;
 import com.ctc.wstx.stax.WstxOutputFactory;
 
 import javax.xml.namespace.QName;
-import javax.xml.stream.*;
+import javax.xml.stream.XMLEventFactory;
+import javax.xml.stream.XMLEventReader;
+import javax.xml.stream.XMLEventWriter;
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLOutputFactory;
 import javax.xml.stream.events.StartElement;
 import javax.xml.stream.events.XMLEvent;
 import java.io.ByteArrayInputStream;
 import java.io.StringWriter;
-import java.nio.charset.StandardCharsets;
-import java.util.Collections;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.util.Collections.emptyIterator;
 
 public class XMLTransformerService {
 
@@ -21,10 +26,10 @@ public class XMLTransformerService {
 
 	public String transformXML(String brevdata) {
 
-		try (ByteArrayInputStream inputStream = new ByteArrayInputStream(brevdata.getBytes(StandardCharsets.UTF_8));
+		try (ByteArrayInputStream inputStream = new ByteArrayInputStream(brevdata.getBytes(UTF_8));
 			 StringWriter stringWriter = new StringWriter()){
 
-			XMLEventReader reader = XML_INPUT_FACTORY.createXMLEventReader(inputStream, StandardCharsets.UTF_8.displayName());
+			XMLEventReader reader = XML_INPUT_FACTORY.createXMLEventReader(inputStream, UTF_8.displayName());
 			XMLEventWriter writer = XML_OUTPUT_FACTORY.createXMLEventWriter(stringWriter);
 
 			while (reader.hasNext()) {
@@ -35,13 +40,12 @@ public class XMLTransformerService {
 				}
 				if (event.isStartElement()) {
 					StartElement s = event.asStartElement();
-					event = XML_EVENT_FACTORY.createStartElement(new QName(s.getName().getLocalPart()),
-							Collections.emptyIterator(),
-							Collections.emptyIterator());
+					event = XML_EVENT_FACTORY.createStartElement(new QName(s.getName().getLocalPart()), emptyIterator(), emptyIterator());
 				}
 				writer.add(event);
 			}
 			writer.flush();
+
 			return stringWriter.toString();
 		} catch (Exception e) {
 			throw new IllegalArgumentException("Could not convert xml", e);
