@@ -67,6 +67,8 @@ public class DokprodConsumer {
 	private static final String LANDKODE = "NO";
 	private static final String POSTNUMMER = "0123";
 
+	private static final DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
+
 	private final DokprodV3Client dokprodV3Client;
 	private final MetawriteConsumer metawriteConsumer;
 	private final DokumenttypeinfoConsumer dokumentkatalogAdmin;
@@ -75,11 +77,13 @@ public class DokprodConsumer {
 	public DokprodConsumer(DokprodV3Client dokprodV3Client,
 						   MetawriteConsumer metawriteConsumer,
 						   DokumenttypeinfoConsumer dokumentkatalogAdmin,
-						   HentDokumentClient hentConsumerUtil) {
+						   HentDokumentClient hentConsumerUtil) throws ParserConfigurationException {
 		this.dokprodV3Client = dokprodV3Client;
 		this.metawriteConsumer = metawriteConsumer;
 		this.dokumentkatalogAdmin = dokumentkatalogAdmin;
 		this.hentConsumerUtil = hentConsumerUtil;
+
+		documentBuilderFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
 	}
 
 	public BestillResponse bestill(Environment env, Bestill bestill) throws Exception {
@@ -241,13 +245,13 @@ public class DokprodConsumer {
 	}
 
 	public Element createDomElement(String fletteDataXml) throws Exception {
-		DocumentBuilder documentBuilder;
 		Document parse;
 		MDC.put(CONSUMER_ID, "createDomElement");
 
 		try {
-			documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-			parse = documentBuilder.parse(new InputSource(new StringReader(fletteDataXml)));
+			DocumentBuilder builder = documentBuilderFactory.newDocumentBuilder();
+
+			parse = builder.parse(new InputSource(new StringReader(fletteDataXml)));
 		} catch (SAXParseException e) {
 			log.warn("{} kunne ikke parse XML. Feil i linje={} og kolonne={}. Feilmelding={}", MDC.get(CONSUMER_ID), e.getLineNumber(), e.getColumnNumber(), e.getMessage());
 

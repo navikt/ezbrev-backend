@@ -17,6 +17,7 @@ import java.io.StringWriter;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Collections.emptyIterator;
+import static javax.xml.stream.XMLInputFactory.SUPPORT_DTD;
 
 public class XMLTransformerService {
 
@@ -24,12 +25,16 @@ public class XMLTransformerService {
 	private static final XMLOutputFactory XML_OUTPUT_FACTORY = new WstxOutputFactory();
 	private static final XMLEventFactory XML_EVENT_FACTORY = new WstxEventFactory();
 
-	public String transformXML(String brevdata) {
+	public XMLTransformerService() {
+		XML_INPUT_FACTORY.setProperty(SUPPORT_DTD, false);
+	}
 
+	public String transformXML(String brevdata) {
 		try (ByteArrayInputStream inputStream = new ByteArrayInputStream(brevdata.getBytes(UTF_8));
 			 StringWriter stringWriter = new StringWriter()){
 
 			XMLEventReader reader = XML_INPUT_FACTORY.createXMLEventReader(inputStream, UTF_8.displayName());
+
 			XMLEventWriter writer = XML_OUTPUT_FACTORY.createXMLEventWriter(stringWriter);
 
 			while (reader.hasNext()) {
