@@ -8,7 +8,6 @@ import no.nav.ezbrev.exception.EzbrevAssert;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.service.XMLTransformerService;
 import org.slf4j.MDC;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,10 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import static java.lang.String.format;
 import static no.nav.ezbrev.config.mdc.MDCConstants.MDC_REQUEST_ID;
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 @Slf4j
 @RestController
-@RequestMapping(value = "/rest/xmlconverter", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
+@RequestMapping(value = "/rest/xmlconverter", produces = APPLICATION_JSON_VALUE)
 @CrossOrigin(origins = {"http://localhost:3000", "http://localhost:8081", "https://ezbrev-frontend.dev.intern.nav.no", "https://ezbrev-frontend-q4.dev.intern.nav.no", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class XMLConverterController {
 
@@ -35,8 +35,8 @@ public class XMLConverterController {
 		MDC.put(MDC_REQUEST_ID, "convertXML");
 		EzbrevAssert.notNull(brevdata, "XML cannot be empty.");
 
+		log.info("{} skal konvertere brevdata til XML med brevdata={}", MDC.get(MDC_REQUEST_ID), brevdata);
 		try {
-			log.info("{} har konvertert brevdata til XML med brevdata={}", MDC.get(MDC_REQUEST_ID), brevdata);
 			return new Xml(xmlTransformerService.transformXML(brevdata.getXml()));
 		} catch (Exception e) {
 			log.warn("{} en feil har oppstått under konvertering av XML med feilmelding={}", MDC.get(MDC_REQUEST_ID), e.getMessage());
