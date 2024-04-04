@@ -32,7 +32,7 @@ public class XMLTransformerService {
 		XML_INPUT_FACTORY.setProperty(SUPPORT_DTD, false);
 	}
 
-	public String transformXML(String brevdata) throws WstxParsingException {
+	public static String transformXML(String brevdata) {
 		try (ByteArrayInputStream inputStream = new ByteArrayInputStream(brevdata.getBytes(UTF_8));
 			 StringWriter stringWriter = new StringWriter()){
 
@@ -55,10 +55,10 @@ public class XMLTransformerService {
 			writer.flush();
 
 			return stringWriter.toString();
-		} catch (WstxParsingException e) {
-			log.warn("Possible XXE-attempt with error message=" + e.getMessage(), e);
-			throw e;
 		} catch (Exception e) {
+			if (e.getCause() instanceof WstxParsingException)
+				log.warn("Possible XXE-attempt with error message=" + e.getMessage(), e);
+
 			throw new IllegalArgumentException("Could not convert xml with error message=" + e.getMessage(), e);
 		}
 	}

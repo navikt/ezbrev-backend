@@ -74,16 +74,22 @@ public class DokprodConsumer {
 	private final DokumenttypeinfoConsumer dokumentkatalogAdmin;
 	private final HentDokumentClient hentConsumerUtil;
 
+	static {
+		try {
+			documentBuilderFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+		} catch (ParserConfigurationException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
 	public DokprodConsumer(DokprodV3Client dokprodV3Client,
 						   MetawriteConsumer metawriteConsumer,
 						   DokumenttypeinfoConsumer dokumentkatalogAdmin,
-						   HentDokumentClient hentConsumerUtil) throws ParserConfigurationException {
+						   HentDokumentClient hentConsumerUtil) {
 		this.dokprodV3Client = dokprodV3Client;
 		this.metawriteConsumer = metawriteConsumer;
 		this.dokumentkatalogAdmin = dokumentkatalogAdmin;
 		this.hentConsumerUtil = hentConsumerUtil;
-
-		documentBuilderFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
 	}
 
 	public BestillResponse bestill(Environment env, Bestill bestill) throws Exception {
@@ -244,7 +250,7 @@ public class DokprodConsumer {
 				.build();
 	}
 
-	public Element createDomElement(String fletteDataXml) throws Exception {
+	public static Element createDomElement(String fletteDataXml) throws Exception {
 		Document parse;
 		MDC.put(CONSUMER_ID, "createDomElement");
 
