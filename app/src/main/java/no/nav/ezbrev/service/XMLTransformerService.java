@@ -1,8 +1,10 @@
 package no.nav.ezbrev.service;
 
+import com.ctc.wstx.exc.WstxParsingException;
 import com.ctc.wstx.stax.WstxEventFactory;
 import com.ctc.wstx.stax.WstxInputFactory;
 import com.ctc.wstx.stax.WstxOutputFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLEventFactory;
@@ -19,6 +21,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Collections.emptyIterator;
 import static javax.xml.stream.XMLInputFactory.SUPPORT_DTD;
 
+@Slf4j
 public class XMLTransformerService {
 
 	private static final XMLInputFactory XML_INPUT_FACTORY = new WstxInputFactory();
@@ -29,7 +32,7 @@ public class XMLTransformerService {
 		XML_INPUT_FACTORY.setProperty(SUPPORT_DTD, false);
 	}
 
-	public String transformXML(String brevdata) {
+	public String transformXML(String brevdata) throws WstxParsingException {
 		try (ByteArrayInputStream inputStream = new ByteArrayInputStream(brevdata.getBytes(UTF_8));
 			 StringWriter stringWriter = new StringWriter()){
 
@@ -52,8 +55,11 @@ public class XMLTransformerService {
 			writer.flush();
 
 			return stringWriter.toString();
+		} catch (WstxParsingException e) {
+			log.warn("Possible XXE-attempt with error message=" + e.getMessage(), e);
+			throw e;
 		} catch (Exception e) {
-			throw new IllegalArgumentException("Could not convert xml", e);
+			throw new IllegalArgumentException("Could not convert xml with error message=" + e.getMessage(), e);
 		}
 	}
 

@@ -1,0 +1,6 @@
+{
+  "brevmal": "000089",
+  "xml": "<?xml  version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE foo [\n\t\t<!ELEMENT foo ANY >\n\t\t<!ENTITY xxe SYSTEM  \"file:///dev/random\" >]>\n<foo>&xxe;</foo>",
+  "rediger": false,
+  "utledRegisterInfo": false
+}
