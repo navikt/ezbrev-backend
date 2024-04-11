@@ -66,9 +66,12 @@ public class DokprodConsumer {
 	private static final String POSTSTED = "Oslo";
 	private static final String LANDKODE = "NO";
 	private static final String POSTNUMMER = "0123";
+	// aktørid 2025967572518 har arkivsak 11
+	private static final String DOLLY_BRUKER_FNR = "18518243817";
+	// Denne arkivsaken er manuelt opprettet i joark.sak tabellene i miljøet og koblet til DOLLY_BRUKER
+	private static final String ARKIVSAK = "11";
 
 	private static final DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
-
 	private final DokprodV3Client dokprodV3Client;
 	private final MetawriteConsumer metawriteConsumer;
 	private final DokumenttypeinfoConsumer dokumentkatalogAdmin;
@@ -297,8 +300,8 @@ public class DokprodConsumer {
 		info.setMottaker(aktoer);
 		info.setBruker(aktoer);
 		info.setAdresse(createNorskPostaddresse());
-		info.setJournalsakId("1");
-		info.setJournalfoerendeEnhet("enhet");
+		info.setJournalsakId(ARKIVSAK);
+		info.setJournalfoerendeEnhet("9999");
 		info.setSaksbehandlernavn("Saksbehandler");
 
 		return info;
@@ -333,7 +336,7 @@ public class DokprodConsumer {
 	private static Person createPerson(String name) {
 		Person person = new Person();
 		person.setNavn(name);
-		person.setIdent("12345678905");
+		person.setIdent(DOLLY_BRUKER_FNR);
 		return person;
 	}
 
