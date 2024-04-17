@@ -1,6 +1,6 @@
 {
   "SECURITYTOKENSERVICE_URL": "https://sts-q4.preprod.local/SecurityTokenServiceProvider/",
-  "EZBREV_DS_URL": "jdbc:oracle:thin:@a01dbfl042.adeo.no:1521/nsb_q4",
+  "EZBREV_DS_URL": "jdbc:oracle:thin:@dmv09-scan.adeo.no:1521/nsb_q4_ha",
   "SRVEZBREV": "/serviceuser/data/dev/srvezbrev",
   "EZBREVDS": "/oracle/data/dev/creds/nsb_q4-user",
   "APP_NAME": "ezbrev-backend-q4",
@@ -25,8 +25,8 @@
       "METAFORCE_URI": "https://app-q0.adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService",
       "SAF_URI": "https://saf-q0.dev.intern.nav.no/rest/",
       "SAF_OAUTH_SCOPE": "api://dev-fss.teamdokumenthandtering.saf-q0/.default",
-      "DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl032.adeo.no:1521/dokprod_q0",
-      "JOARKDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl032.adeo.no:1521/joark_q0",
+      "DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@dmv12-scan.adeo.no:1521/dokprod_q0_ha",
+      "JOARKDS_JDBCURL": "jdbc:oracle:thin:@dmv12-scan.adeo.no:1521/joark_q0_ha",
       "JOARKDS_CREDENTIALS": "/oracle/data/dev/creds/joark_q0-user",
       "DOKPRODDS_CREDENTIALS": "/oracle/data/dev/creds/dokprod_q0-user"
     },
@@ -37,8 +37,8 @@
       "METAFORCE_URI": "https://app-q1.adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService",
       "SAF_URI": "https://saf-q1.dev.intern.nav.no/rest/",
       "SAF_OAUTH_SCOPE": "api://dev-fss.teamdokumenthandtering.saf-q1/.default",
-      "DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl033.adeo.no:1521/dokprod_q1",
-      "JOARKDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl032.adeo.no:1521/joark_q1",
+      "DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@dmv09-scan.adeo.no:1521/dokprod_q1_ha",
+      "JOARKDS_JDBCURL": "jdbc:oracle:thin:@dmv12-scan.adeo.no:1521/joark_q1_ha",
       "JOARKDS_CREDENTIALS": "/oracle/data/dev/creds/joark_q1-user",
       "DOKPRODDS_CREDENTIALS": "/oracle/data/dev/creds/dokprod_q1-user"
     },
@@ -49,8 +49,8 @@
       "METAFORCE_URI": "https://app-q2.adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService",
       "SAF_URI": "https://saf-q2.dev.intern.nav.no/rest/",
       "SAF_OAUTH_SCOPE": "api://dev-fss.teamdokumenthandtering.saf/.default",
-      "DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl042.adeo.no:1521/dokprod_q2",
-      "JOARKDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl033.adeo.no:1521/joark_q2",
+      "DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@dmv09-scan.adeo.no:1521/dokprod_q2_ha",
+      "JOARKDS_JDBCURL": "jdbc:oracle:thin:@dmv09-scan.adeo.no:1521/joark_q2_ha",
       "JOARKDS_CREDENTIALS": "/oracle/data/dev/creds/joark_q2-user",
       "DOKPRODDS_CREDENTIALS": "/oracle/data/dev/creds/dokprod_q2-user"
     },
@@ -61,8 +61,8 @@
       "METAFORCE_URI": "https://app-q4.adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService",
       "SAF_URI": "https://saf-q4.dev.intern.nav.no/rest/",
       "SAF_OAUTH_SCOPE": "api://dev-fss.teamdokumenthandtering.saf-q4/.default",
-      "DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl042.adeo.no:1521/dokprod_q4",
-      "JOARKDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl033.adeo.no:1521/joark_q4",
+      "DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@dmv09-scan.adeo.no:1521/dokprod_q4_ha",
+      "JOARKDS_JDBCURL": "jdbc:oracle:thin:@dmv09-scan.adeo.no:1521/joark_q4_ha",
       "JOARKDS_CREDENTIALS": "/oracle/data/dev/creds/joark_q4-user",
       "DOKPRODDS_CREDENTIALS": "/oracle/data/dev/creds/dokprod_q4-user"
     },
@@ -73,8 +73,8 @@
       "METAFORCE_URI": "https://app-q5.adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService",
       "SAF_URI": "https://saf-q5.dev.intern.nav.no/rest/",
       "SAF_OAUTH_SCOPE": "api://dev-fss.teamdokumenthandtering.saf-q5/.default",
-      "DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl032.adeo.no:1521/dokprod_q5",
-      "JOARKDS_JDBCURL": "jdbc:oracle:thin:@a01dbfl032.adeo.no:1521/joark_q5",
+      "DOKPRODDS_JDBCURL": "jdbc:oracle:thin:@dmv12-scan.adeo.no:1521/dokprod_q5_ha",
+      "JOARKDS_JDBCURL": "jdbc:oracle:thin:@dmv12-scan.adeo.no:1521/joark_q5_ha",
       "JOARKDS_CREDENTIALS": "/oracle/data/dev/creds/joark_q5-user",
       "DOKPRODDS_CREDENTIALS": "/oracle/data/dev/creds/dokprod_q5-user"
     }
