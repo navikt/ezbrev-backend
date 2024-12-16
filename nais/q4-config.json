@@ -1,6 +1,6 @@
 {
   "SECURITYTOKENSERVICE_URL": "https://sts-q4.preprod.local/SecurityTokenServiceProvider/",
-  "EZBREV_DS_URL": "jdbc:oracle:thin:@dmv09-scan.adeo.no:1521/nsb_q4_ha",
+  "EZBREV_DS_URL": "jdbc:oracle:thin:@dmv06-scan.adeo.no:1521/nsb_q4_ha",
   "SRVEZBREV": "/serviceuser/data/dev/srvezbrev",
   "EZBREVDS": "/oracle/data/dev/creds/nsb_q4-user",
   "APP_NAME": "ezbrev-backend-q4",
