@@ -32,7 +32,7 @@
 		<logstash-encoder.version>7.4</logstash-encoder.version>
 
 		<dokmet-api>23-5fe145a</dokmet-api>
-		<dok-legacy-tjenestespesifikasjoner.version>35-6ab698b-RC1</dok-legacy-tjenestespesifikasjoner.version>
+		<dok-legacy-tjenestespesifikasjoner.version>35-6ab698b</dok-legacy-tjenestespesifikasjoner.version>
 
 		<!-- Test -->
 		<spring-cloud-contract-wiremock.version>4.1.1</spring-cloud-contract-wiremock.version>
