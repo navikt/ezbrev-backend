@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import no.nav.ezbrev.domain.auxillary.AbstractDomainObject;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
-import org.hibernate.annotations.BatchSize;
-
 
 @Getter
 @Setter
@@ -42,16 +40,19 @@ public class FilInfo extends AbstractDomainObject {
 	@SequenceGenerator(name = FIL_INFO_SEQ, sequenceName = FIL_INFO_SEQ, allocationSize = 1)
 	@Column(name = "fil_info_id")
 	private Long filInfoId;
+
 	@JsonIgnore
 	@ManyToOne
-	@BatchSize(size = 10)
 	@JoinColumn(name = "dokumentvariant_id", nullable = false)
 	private Dokumentvariant dokumentvariant;
+
 	@Enumerated(EnumType.STRING)
 	@Column(name = "filtype_kode", nullable = false)
 	private FiltypeKode filtypeKode;
+
 	@Column(name = "filnavn")
 	private String filnavn;
+
 	@Lob
 	@Column(name = "fil", nullable = false)
 	private byte[] fil;
