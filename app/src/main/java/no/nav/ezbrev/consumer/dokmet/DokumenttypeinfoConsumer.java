@@ -18,7 +18,7 @@ import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import static java.lang.String.format;
-import static no.nav.ezbrev.config.cache.CacheConstants.TKAT020_CACHE;
+import static no.nav.ezbrev.config.cache.CacheConfig.TKAT020_CACHE;
 
 @Slf4j
 @Component
