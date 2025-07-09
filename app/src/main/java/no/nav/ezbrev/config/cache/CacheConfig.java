@@ -11,14 +11,13 @@ import org.springframework.context.annotation.Primary;
 
 import java.util.Arrays;
 
-import static java.util.concurrent.TimeUnit.DAYS;
 import static java.util.concurrent.TimeUnit.MINUTES;
-import static no.nav.ezbrev.config.cache.CacheConstants.TKAT020_CACHE;
 
 @EnableCaching
 @Configuration
 public class CacheConfig {
 
+	public static final String TKAT020_CACHE = "TKAT020_CACHE";
 	public static final String BREVMALER_CACHENAME = "brevmaler";
 
 	@Bean
@@ -27,7 +26,7 @@ public class CacheConfig {
 		SimpleCacheManager cacheManager = new SimpleCacheManager();
 		cacheManager.setCaches(Arrays.asList(
 				new CaffeineCache(TKAT020_CACHE, Caffeine.newBuilder()
-						.expireAfterWrite(2, DAYS)
+						.expireAfterWrite(10, MINUTES)
 						.recordStats()
 						.build()),
 				new CaffeineCache(BREVMALER_CACHENAME, Caffeine.newBuilder()
