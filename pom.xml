@@ -28,7 +28,7 @@
 		<commons-io.version>2.19.0</commons-io.version>
 		<commons-lang3.version>3.17.0</commons-lang3.version>
 		<diffutils.version>1.3.0</diffutils.version>
-		<springdoc-openapi-starter-webmvc-ui.version>2.8.9</springdoc-openapi-starter-webmvc-ui.version>
+		<springdoc-openapi-starter-webmvc-ui.version>2.8.13</springdoc-openapi-starter-webmvc-ui.version>
 		<logstash-encoder.version>8.1</logstash-encoder.version>
 
 		<dokmet-api.version>2025.06.30-07.30-22496f8</dokmet-api.version>
