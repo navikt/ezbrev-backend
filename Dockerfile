@@ -6,8 +6,8 @@ COPY export-vault-secrets.sh /init-scripts/10-export-vault-secrets.sh
 USER root
 
 RUN apt-get autoclean
-RUN apt-get install ghostscript -y
-RUN apt-get install imagemagick -y
+RUN apt-get update && apt-get install ghostscript -y --fix-missing
+RUN apt-get install imagemagick -y --fix-missing
 
 RUN apt-get clean
 
