@@ -5,11 +5,11 @@ COPY export-vault-secrets.sh /init-scripts/10-export-vault-secrets.sh
 
 USER root
 
-RUN apt-get autoclean
-RUN apt-get update && apt-get install ghostscript -y --fix-missing
-RUN apt-get install imagemagick -y --fix-missing
-
-RUN apt-get clean
+RUN apt-get update && apt-get install -y --fix-missing \
+    ghostscript \
+    imagemagick \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir /tmp/shell_workdir
 
