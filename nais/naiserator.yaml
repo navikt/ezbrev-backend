@@ -5,12 +5,20 @@ metadata:
   namespace: teamdokumenthandtering
   labels:
     team: teamdokumenthandtering
+  annotations:
+    nais.io/read-only-file-system: "false"
 spec:
+  envFrom:
+    - secret: ezbrev-backend-q4
   env:
+    - name: JAVA_TRUSTSTORE_OPTIONS
+      value: "-Djavax.net.ssl.trustStore=$(NAV_TRUSTSTORE_PATH)
+              -Djavax.net.ssl.trustStorePassword=$(NAV_TRUSTSTORE_PASSWORD)"
+    - name: JDK_JAVA_OPTIONS
+      value: "-XX:MaxRAMPercentage=75
+              $(JAVA_PROXY_OPTIONS) $(JAVA_TRUSTSTORE_OPTIONS)"
     - name: DOKUMENTTYPEINFO_V4_URL
       value: "{{DOKUMENTTYPEINFO_V4_URL}}"
-    - name: SPRING_DATASOURCE_URL
-      value: {{ EZBREV_DS_URL }}
     - name: SECURITYTOKENSERVICE_URL
       value: {{ SECURITYTOKENSERVICE_URL }}
     {{#each ENVIRONMENT_CONFIGS}}
@@ -24,10 +32,6 @@ spec:
       value: {{ SAF_URI }}
     - name: ENVIRONMENTS_{{ENVIRONMENT}}_SAF_OAUTH_SCOPE
       value: {{ SAF_OAUTH_SCOPE }}
-    - name: ENVIRONMENTS_{{ENVIRONMENT}}_DOKPRODDS_JDBCURL
-      value: {{ DOKPRODDS_JDBCURL }}
-    - name: ENVIRONMENTS_{{ENVIRONMENT}}_JOARKDS_JDBCURL
-      value: {{ JOARKDS_JDBCURL }}
     {{/each}}
   image: {{ image }}
   ingresses:
@@ -57,7 +61,7 @@ spec:
   resources:
     limits:
       cpu: 3000m
-      memory: 1536Mi
+      memory: 3072Mi
     requests:
       cpu: 60m
       memory: 1024Mi
@@ -72,16 +76,3 @@ spec:
   azure:
     application:
       enabled: true
-  vault:
-    enabled: true
-    paths:
-      - kvPath: {{ SRVEZBREV }}
-        mountPath: "/secrets/serviceuser/srvezbrev"
-      - kvPath: {{ EZBREVDS }}
-        mountPath: /var/run/secrets/nais.io/EzbrevDS
-    {{#each ENVIRONMENT_CONFIGS}}
-      - kvPath: {{ JOARKDS_CREDENTIALS }}
-        mountPath: "/secrets/environments/{{ENVIRONMENT}}/joarkDS"
-      - kvPath: {{ DOKPRODDS_CREDENTIALS }}
-        mountPath: "/secrets/environments/{{ENVIRONMENT}}/dokprodDS"
-    {{/each}}

@@ -1,19 +1,13 @@
-FROM ghcr.io/navikt/baseimages/temurin:21
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-25-dev AS builder
+WORKDIR /build
+COPY app/target/app.jar app.jar
+RUN java -Djarmode=tools -jar app.jar extract --launcher --layers --destination extracted
 
-COPY app/target/app.jar /app/app.jar
-COPY export-vault-secrets.sh /init-scripts/10-export-vault-secrets.sh
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21
+COPY --from=builder --chown=1069:1069 /build/extracted/snapshot-dependencies/ ./
+COPY --from=builder --chown=1069:1069 /build/extracted/spring-boot-loader/ ./
+COPY --from=builder --chown=1069:1069 /build/extracted/dependencies/ ./
+COPY --from=builder --chown=1069:1069 /build/extracted/application/ ./
 
-USER root
-
-RUN apt-get update && apt-get install -y --fix-missing \
-    ghostscript \
-    imagemagick \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
-
-RUN mkdir /tmp/shell_workdir
-
-USER apprunner
-
-ENV JAVA_OPTS="-Djava.security.egd=file:/dev/./urandom \
-               -Dspring.profiles.active=nais"
+ENV TZ="Europe/Oslo"
+CMD ["-Dspring.profiles.active=nais", "-server", "-cp", ".", "org.springframework.boot.loader.launch.JarLauncher"]
