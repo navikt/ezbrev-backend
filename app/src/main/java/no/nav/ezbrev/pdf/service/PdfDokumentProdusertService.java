@@ -5,6 +5,7 @@ import de.redsix.pdfcompare.CompareResult;
 import de.redsix.pdfcompare.PdfComparator;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
+import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
@@ -59,7 +60,7 @@ public class PdfDokumentProdusertService {
 
 	public List<byte[]> konverterPdfToImage(byte[] inputPdf) throws EzbrevFunctionalException {
 		List<byte[]> listImages = new ArrayList<>();
-		try (PDDocument pdfDokument = PDDocument.load(inputPdf)) {
+		try (PDDocument pdfDokument = Loader.loadPDF(inputPdf)) {
 			PDFRenderer pdfRenderer = new PDFRenderer(pdfDokument);
 			for (int page = 0; page < pdfDokument.getNumberOfPages(); ++page) {
 				ByteArrayOutputStream byteArrayBrevOutPut = new ByteArrayOutputStream();

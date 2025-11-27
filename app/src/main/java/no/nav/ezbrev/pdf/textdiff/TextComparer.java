@@ -5,6 +5,7 @@ import difflib.DiffUtils;
 import difflib.Patch;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.pdf.to.Diff;
+import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.apache.pdfbox.text.PDFTextStripperByArea;
@@ -24,7 +25,7 @@ public class TextComparer {
 	private static final Pattern SEPARATOR_PATTERN = Pattern.compile("\\r?\\n");
 
 	private String extract(byte[] bytes) throws EzbrevFunctionalException {
-		try (PDDocument pdDocument = PDDocument.load(bytes)) {
+		try (PDDocument pdDocument = Loader.loadPDF(bytes)) {
 
 			PDFTextStripperByArea stripper = new PDFTextStripperByArea();
 			stripper.setSortByPosition(true);

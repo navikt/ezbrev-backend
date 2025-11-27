@@ -23,7 +23,7 @@
 		<java.version>21</java.version>
 
 		<cxf-bom.version>4.1.4</cxf-bom.version>
-		<pdfbox.version>2.0.34</pdfbox.version>
+		<pdfbox.version>3.0.3</pdfbox.version>
 		<pdfcompare.version>1.2.7</pdfcompare.version>
 		<commons-io.version>2.21.0</commons-io.version>
 		<commons-lang3.version>3.20.0</commons-lang3.version>
