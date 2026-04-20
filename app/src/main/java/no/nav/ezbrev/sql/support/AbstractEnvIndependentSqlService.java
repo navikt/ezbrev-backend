@@ -49,7 +49,7 @@ public abstract class AbstractEnvIndependentSqlService {
 		if (maps.isEmpty()) {
 			return new XmlResult();
 		}
-		String mottakerId = (String) maps.get(0).get(mottakerColumn());
+		String mottakerId = (String) maps.getFirst().get(mottakerColumn());
 		LoadingCache<Long, XmlResult.Journalpost> jps = CacheBuilder.newBuilder()
 				.build(new CacheLoader<Long, XmlResult.Journalpost>() {
 					@Override
@@ -67,14 +67,14 @@ public abstract class AbstractEnvIndependentSqlService {
 								.xml(getBlobAsString(row, xmlColumn()))
 								.build());
 			} catch (ExecutionException e) {
-				log.error("Feilet under mapping " + e.getMessage());
+				log.error("Feilet under mapping {}", e.getMessage());
 				throw new RuntimeException(e);
 			}
 
 		});
 		List<XmlResult.Journalpost> journalposts = Lists.newArrayList(jps.asMap().values());
 		journalposts.forEach(journalpost -> sort(journalpost.getDokuments()));
-		journalposts.forEach(journalpost -> log.info(""+journalpost.getJournalpostId()));
+		journalposts.forEach(journalpost -> log.info("{}", journalpost.getJournalpostId()));
 		sort(journalposts);
 		return XmlResult.builder()
 				.mottakerId(mottakerId)
@@ -105,7 +105,7 @@ public abstract class AbstractEnvIndependentSqlService {
 		try {
 			return templateCache.get(env);
 		} catch (ExecutionException e) {
-			log.error("Fant ikke jdbcTemplate for env=%s", env);
+			log.error("Fant ikke jdbcTemplate for env={}", env);
 			throw new RuntimeException(e);
 		}
 	}

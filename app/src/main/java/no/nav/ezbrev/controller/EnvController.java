@@ -146,7 +146,7 @@ public class EnvController {
 			Assert.isTrue(versions.size() == 1, "Fant ikke brevpakkeversjon");
 			veraFailed.put(miljo, false);
 
-			return BrevpakkeVersion.builder().version(versions.get(0).getVersion()).build();
+			return BrevpakkeVersion.builder().version(versions.getFirst().getVersion()).build();
 		} catch (HttpClientErrorException e) {
 			veraFailed.put(miljo, true);
 			log.error("{} request to vera/brevpakkeversjon failed: returning shim version \"latest\"", MDC.get(MDC_REQUEST_ID), e);

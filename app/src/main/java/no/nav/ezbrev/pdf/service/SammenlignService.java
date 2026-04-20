@@ -64,18 +64,17 @@ public class SammenlignService {
 	public SammenlignReply pdfComparator(byte[] dokument, Sammenlign request) throws Exception {
 		GodkjentPdf godkjentPdf = getPdf(request.getBrevdataId());
 		if (godkjentPdf == null) {
-			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen", request.getJournalpostId(),
-					request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId().toString()));
+			throw new EzbrevTechnicalException("Fant ingen godkjent PDF med journalpostId=%s, dokumentInfoId=%s, brevmal=%s og brevdataId=%s i Joark databasen".formatted(request.getJournalpostId(),
+					request.getDokumentInfoId(), request.getBrevmal(), request.getBrevdataId()));
 		}
 
 		byte[] referanseDokument = hentReferanseDokument(request.getBrevdataId());
 		if (referanseDokument == null) {
-			throw new EzbrevTechnicalException(String.format("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s", request.getBrevmal(), request.getBrevdataId().toString()));
+			throw new EzbrevTechnicalException("Fant ingen godkjent PNG for brevmal=%s og brevdataId=%s".formatted(request.getBrevmal(), request.getBrevdataId()));
 		}
 		Set<Mask> masks = brevdataRepository.findBrevdataByBrevdataId(request.getBrevdataId())
 				.map(brevdata -> maskRepository.findAllByDokumentmal(brevdata.getDokumentmal()))
-				.orElseThrow(() -> new EzbrevFunctionalException(String.
-						format("Fant ikke brev med brevdataId=%s", request.getBrevdataId())));
+				.orElseThrow(() -> new EzbrevFunctionalException("Fant ikke brev med brevdataId=%s".formatted(request.getBrevdataId())));
 
 		ComparePdfResult pdfDiff = pdfDokumentProdusertService.comparePdf(referanseDokument, dokument);
 		List<byte[]> listProcessed = maskPageService.mask(pdfDiff.getPngDiffImages(), masks);
@@ -124,12 +123,12 @@ public class SammenlignService {
 
 		if (pdf.size() == 1) {
 			return GodkjentPdf.builder()
-					.pdf(pdf.get(0))
-					.godkjentAv(filinfoRepository.findOpprettetAv(filInfos.get(0).getFilInfoId()))
-					.godkjentDato(filinfoRepository.findOpprettetDato(filInfos.get(0).getFilInfoId()).toString())
+					.pdf(pdf.getFirst())
+					.godkjentAv(filinfoRepository.findOpprettetAv(filInfos.getFirst().getFilInfoId()))
+					.godkjentDato(filinfoRepository.findOpprettetDato(filInfos.getFirst().getFilInfoId()).toString())
 					.build();
 		} else {
-			throw new EzbrevTechnicalException(String.format("Finner ikke godkjent PDF med brevdataId=%s", brevdataId));
+			throw new EzbrevTechnicalException("Finner ikke godkjent PDF med brevdataId=%s".formatted(brevdataId));
 		}
 	}
 }

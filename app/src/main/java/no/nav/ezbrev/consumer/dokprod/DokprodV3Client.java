@@ -51,7 +51,7 @@ public class DokprodV3Client extends AbstractWebserviceClient<Dokumentproduksjon
 			return multiEnvironmentServiceLookup.getDokprodWebservice(env);
 		} catch (IllegalStateException e) {
 			log.warn("{} Fant ingen webservice for env: {}", MDC.get(CONSUMER_ID), env);
-			throw new IllegalStateException(String.format("%s Fant ingen webservice for env:%s", MDC.get(CONSUMER_ID), env));
+			throw new IllegalStateException("%s Fant ingen webservice for env:%s".formatted(MDC.get(CONSUMER_ID), env));
 		}
 	}
 }

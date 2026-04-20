@@ -56,7 +56,7 @@ public class SelftestController {
 	public SelftestResponse selftest() {
 		SelftestResponse response = performSelftest(null);
 		if (response.isError()) {
-			log.warn(String.format("Selftest server feilet applicationNavn=%s feilmelding=%s. ", response.getApplication(), HttpServletResponse.SC_INTERNAL_SERVER_ERROR));
+			log.warn("Selftest server feilet applicationNavn={} feilmelding={}", response.getApplication(), HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
 		}
 		return response;
 	}

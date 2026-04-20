@@ -46,7 +46,7 @@ public class GodkjennService {
 			dokumentVariantRepository.save(dokumentvariantNew);
 			return dokumentvariantNew;
 		}).orElseThrow(() ->
-				new EzbrevFunctionalException(String.format("Fant ikke brevdata med brevdataId=%s", optionalBrevdata.get().getBrevdataId())));
+				new EzbrevFunctionalException("Fant ikke brevdata med brevdataId=%s".formatted(optionalBrevdata.get().getBrevdataId())));
 
 		savePdf(godkjenn, dokumentvariant);
 	}

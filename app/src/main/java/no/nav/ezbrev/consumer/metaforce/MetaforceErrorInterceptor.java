@@ -31,11 +31,11 @@ public class MetaforceErrorInterceptor extends AbstractPhaseInterceptor<Message>
 	@Override
 	public void handleMessage(Message message) {
 		List content = message.getContent(List.class);
-		Object response = content.get(0);
+		Object response = content.getFirst();
 
 		try {
-			if (response instanceof MWGetInfoAndFontsResponse) {
-				response = ((MWGetInfoAndFontsResponse) response).getMWGetInfoAndFontsResult();
+			if (response instanceof MWGetInfoAndFontsResponse mwResponse) {
+				response = mwResponse.getMWGetInfoAndFontsResult();
 			}
 
 			Method isOKMethod = ReflectionUtils.findMethod(response.getClass(), "isIsOK");
@@ -50,8 +50,8 @@ public class MetaforceErrorInterceptor extends AbstractPhaseInterceptor<Message>
 
 			throw new MetaforceException(operation, "(" + service + "): " + error);
 		} catch (IllegalAccessException | InvocationTargetException e) {
-			log.warn(String.format("Feilet med feilmelding:%s", e.getMessage()));
-			throw new RuntimeException(String.format("Feilet med feilmelding:%s", e.getMessage()));
+			log.warn("Feilet med feilmelding:{}", e.getMessage());
+			throw new RuntimeException("Feilet med feilmelding:%s".formatted(e.getMessage()));
 		}
 	}
 }

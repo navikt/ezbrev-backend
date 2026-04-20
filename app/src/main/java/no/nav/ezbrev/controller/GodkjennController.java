@@ -125,7 +125,7 @@ public class GodkjennController {
 		log.info("{} har hentet godkjent PDF-dokument med brevdataId={}", MDC.get(MDC_REQUEST_ID), brevdataId);
 
 		return BestillResponse.builder()
-				.document(files.get(0))
+				.document(files.getFirst())
 				.build();
 	}
 

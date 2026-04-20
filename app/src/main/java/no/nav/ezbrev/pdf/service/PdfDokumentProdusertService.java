@@ -53,8 +53,8 @@ public class PdfDokumentProdusertService {
 			}
 
 		} catch (EzbrevFunctionalException e) {
-			log.warn(String.format("Fant ikke aktual dokument  med feilmelding=%s", e.getMessage()));
-			throw new EzbrevFunctionalException(String.format("Fant ikke dokument med feilmelding=%s", e.getMessage()), e);
+			log.warn("Sammenligning av dokumenter feilet med feilmelding={}", e.getMessage());
+			throw new EzbrevFunctionalException("Sammenligning av dokumenter feilet med feilmelding=%s".formatted(e.getMessage()), e);
 		}
 	}
 
@@ -72,7 +72,7 @@ public class PdfDokumentProdusertService {
 			return listImages;
 
 		} catch (IOException e) {
-			throw new EzbrevFunctionalException(String.format("Fant ikke pdf dokument med  feilmelding=%s ", e.getMessage()), e);
+			throw new EzbrevFunctionalException("Fant ikke pdf dokument med feilmelding=%s".formatted(e.getMessage()), e);
 		}
 	}
 

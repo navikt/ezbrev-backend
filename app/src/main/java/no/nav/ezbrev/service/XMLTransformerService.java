@@ -57,9 +57,9 @@ public class XMLTransformerService {
 			return stringWriter.toString();
 		} catch (Exception e) {
 			if (e.getCause() instanceof WstxParsingException)
-				log.warn("Possible XXE-attempt with error message=" + e.getMessage(), e);
+				log.warn("Possible XXE-attempt with error message={}", e.getMessage(), e);
 
-			throw new IllegalArgumentException("Could not convert xml with error message=" + e.getMessage(), e);
+			throw new IllegalArgumentException("Could not convert xml with error message=%s".formatted(e.getMessage()), e);
 		}
 	}
 
