@@ -7,16 +7,16 @@
 			<signerendeSaksbehandlerNavn>Sagne Sakbehandler</signerendeSaksbehandlerNavn>
 		</signerendeSaksbehandler>
 		<sakspart>
-			<sakspartId>12345678902</sakspartId>
+			<sakspartId>11111111111</sakspartId>
 			<sakspartTypeKode>PERSON</sakspartTypeKode>
-			<sakspartNavn>Testine Testesen</sakspartNavn>
+			<sakspartNavn>Test Testesen</sakspartNavn>
 		</sakspart>
 		<mottaker>
-			<mottakerId>12345678902</mottakerId>
+			<mottakerId>11111111111</mottakerId>
 			<mottakerTypeKode>PERSON</mottakerTypeKode>
-			<mottakerNavn>Testine Testesen</mottakerNavn>
+			<mottakerNavn>Test Testesen</mottakerNavn>
 			<mottakerAdresse>
-				<adresselinje1>Testveien 42</adresselinje1>
+				<adresselinje1>Testgata 1</adresselinje1>
 				<adresselinje2>Oslo</adresselinje2>
 				<adresselinje3>Sandvika</adresselinje3>
 				<postNr>1337</postNr>
