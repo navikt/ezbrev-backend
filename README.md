@@ -1,10 +1,26 @@
 # ezbrev-backend
 
-EzBrev is a service that allows inspection of Brevmaler. This is the backend
-of that service. The frontend can be found at
-<https://github.com/navikt/ezbrev-frontend>.
+EzBrev er en tjeneste for å teste Brevmaler. Dette er backend-applikasjonen. Frontent finnes på [ezbrev-frontend](https://github.com/navikt/ezbrev-frontend)
 
-The application can be found at <https://ezbrev-frontend.dev.intern.nav.no/>
+## Komme i gang
 
-This project is currently not deployed to any production environment, and is intended for internal use only.
+Kjør tester og bygg appen
 
+```
+mvn clean verify
+```
+
+---
+
+## Henvendelser
+
+Lag en issue i repository.
+
+## Hva er grunnen til at dette repoet ikke er Public?
+
+1. Appen er brukt til intern testing i Nav og er sannsynligvis lite interessant for publikum
+2. Appen er under aktiv avvikling og skal skrus av/slettes i 2026
+
+### For Nav-ansatte
+
+Spørsmål om appen kan stilles på [#team_dokumentløsninger](https://nav-it.slack.com/archives/C6W9E5GPJ)

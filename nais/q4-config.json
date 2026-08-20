@@ -2,7 +2,7 @@
   "SECURITYTOKENSERVICE_URL": "https://sts-q4.preprod.local/SecurityTokenServiceProvider/",
   "APP_NAME": "ezbrev-backend-q4",
   "MIN_REPLICAS": 1,
-  "MAX_REPLICAS": 2,
+  "MAX_REPLICAS": 1,
   "INGRESSES": [
     "https://ezbrev-backend-q4.dev.intern.nav.no",
     "https://ezbrev-backend.dev.intern.nav.no"
