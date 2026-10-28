@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Import;
 @SpringBootApplication(exclude = { UserDetailsServiceAutoConfiguration.class })
 public class Application {
 
-	public static void main(String[] args) {
+	static void main(String[] args) {
 		SpringApplication.run(Application.class, args);
 	}
 

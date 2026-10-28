@@ -4,7 +4,6 @@ import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.exception.MetaforceException;
 import org.apache.cxf.message.Message;
 import org.apache.cxf.phase.AbstractPhaseInterceptor;
-import org.apache.cxf.phase.Phase;
 import org.springframework.util.ReflectionUtils;
 import se.metaforce.services.MWGetInfoAndFontsResponse;
 

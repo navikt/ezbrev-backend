@@ -17,7 +17,7 @@ public class EzbrevDsSelfTest extends AbstractSelftest {
 	}
 
 	@Override
-	protected void doCheck() throws Exception {
+	protected void doCheck() {
 		repository.getAll();
 	}
 }

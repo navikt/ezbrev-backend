@@ -51,9 +51,9 @@ public abstract class AbstractEnvIndependentSqlService {
 		}
 		String mottakerId = (String) maps.getFirst().get(mottakerColumn());
 		LoadingCache<Long, XmlResult.Journalpost> jps = CacheBuilder.newBuilder()
-				.build(new CacheLoader<Long, XmlResult.Journalpost>() {
+				.build(new CacheLoader<>() {
 					@Override
-					public XmlResult.Journalpost load(Long key) throws Exception {
+					public XmlResult.Journalpost load(Long key) {
 						return XmlResult.Journalpost.builder().journalpostId(key).build();
 					}
 				});
