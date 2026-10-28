@@ -123,7 +123,7 @@ public class SelftestController {
 		}.check());
 		response.addCheck(new AbstractSelftest("dokprod oracle database", env) {
 			@Override
-			protected void doCheck() throws Exception {
+			protected void doCheck() {
 				dokprodSqlService.ping(env);
 			}
 		}.check());

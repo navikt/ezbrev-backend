@@ -59,19 +59,19 @@ public class DokumenttypeinfoConsumer {
 		}
 	}
 
-	private DokumenttypeInfoToInternal mapResponse(final DokumenttypeInfoTo response) {
-		final DokumentProduksjonsInfoTo produksjonsInfoToV4 = response.getDokumentProduksjonsInfo();
-		final DistribusjonInfoTo distribusjonInfoTo = produksjonsInfoToV4.getDistribusjonInfo();
+	private DokumenttypeInfoToInternal mapResponse(DokumenttypeInfoTo response) {
+		DokumentProduksjonsInfoTo dokumentProduksjonsInfoTo = response.getDokumentProduksjonsInfo();
+		DistribusjonInfoTo distribusjonInfoTo = dokumentProduksjonsInfoTo.getDistribusjonInfo();
 
 		return DokumenttypeInfoToInternal.builder()
 				.dokumenttypeId(response.getDokumenttypeId())
 				.dokumentTittel(response.getDokumentTittel())
-				.vedlegg(produksjonsInfoToV4.getVedlegg())
+				.vedlegg(dokumentProduksjonsInfoTo.getVedlegg())
 				.arkivSystem(response.getArkivSystem())
-				.ikkeRedigerbarMalId(produksjonsInfoToV4.getIkkeRedigerbarMalId())
-				.redigerbarMalId(produksjonsInfoToV4.getRedigerbarMalId())
-				.malLogikkFil(produksjonsInfoToV4.getMalLogikkFil())
-				.malXsdReferanse(produksjonsInfoToV4.getMalXsdReferanse())
+				.ikkeRedigerbarMalId(dokumentProduksjonsInfoTo.getIkkeRedigerbarMalId())
+				.redigerbarMalId(dokumentProduksjonsInfoTo.getRedigerbarMalId())
+				.malLogikkFil(dokumentProduksjonsInfoTo.getMalLogikkFil())
+				.malXsdReferanse(dokumentProduksjonsInfoTo.getMalXsdReferanse())
 				.dokumentKategori(response.getDokumentKategori())
 				.sensitivt(response.getSensitivt())
 				.predefinertDistKanal(distribusjonInfoTo.getPredefinertDistKanal())

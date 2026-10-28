@@ -6,8 +6,8 @@ import org.springframework.util.StopWatch;
 
 public abstract class AbstractSelftest {
 
-	private String name;
-	private String description;
+	private final String name;
+	private final String description;
 
 	public AbstractSelftest(String name, Environment env) {
 		this(name, env.name());

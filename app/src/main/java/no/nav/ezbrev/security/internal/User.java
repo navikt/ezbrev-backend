@@ -3,8 +3,8 @@ package no.nav.ezbrev.security.internal;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Setter
@@ -18,7 +18,7 @@ public class User {
 	public User(String displayName, String username) {
 		this.displayName = displayName;
 		this.username = username;
-		this.roles = new HashSet<>(Arrays.asList("0000-GA-Fjernarbeidspinne"));
+		this.roles = new HashSet<>(List.of("0000-GA-Fjernarbeidspinne"));
 	}
 
 	public static User getUser() {

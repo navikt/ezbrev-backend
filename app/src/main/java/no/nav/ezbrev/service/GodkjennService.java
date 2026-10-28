@@ -1,6 +1,5 @@
 package no.nav.ezbrev.service;
 
-
 import lombok.extern.slf4j.Slf4j;
 import no.nav.ezbrev.config.mdc.MDCConstants;
 import no.nav.ezbrev.domain.kode.FiltypeKode;
@@ -18,7 +17,6 @@ import org.springframework.stereotype.Component;
 import jakarta.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.Optional;
-
 
 @Component
 @Transactional
@@ -51,7 +49,6 @@ public class GodkjennService {
 		savePdf(godkjenn, dokumentvariant);
 	}
 
-
 	private Dokumentvariant createDokumentvariant(Godkjenn godkjenn, Brevdata brevdata, Dokumentvariant dokumentvariant) {
 
 		return Dokumentvariant.builder()
@@ -64,9 +61,7 @@ public class GodkjennService {
 				.brevdata(brevdata)
 				.erRedigert(false)
 				.build();
-
 	}
-
 
 	private void savePdf(Godkjenn godkjenn, Dokumentvariant dokumentvariant) {
 		filinfoRepository.save(FilInfo.builder()
@@ -76,6 +71,5 @@ public class GodkjennService {
 				.filnavn("page_pdf")
 				.build());
 	}
-
 
 }
