@@ -16,14 +16,6 @@
   ],
   "ENVIRONMENT_CONFIGS": [
     {
-      "ENVIRONMENT": "Q0",
-      "DOKUMENTTYPEINFO_URI": "https://dokmet.dev.intern.nav.no/rest/dokumenttypeinfo/",
-      "DOKUMENTPRODUKSJON_URI": "https://dokprod-q0.dev.intern.nav.no/dokprod/ws/dokumentproduksjon/v3",
-      "METAFORCE_URI": "https://app-q0.adeo.no/metaforce/Metaforce.Interact.GS_Webservice/Metaforce.Interact.Webservice.svc/ws2007HttpBindingGeneralService",
-      "SAF_URI": "https://saf-q0.dev.intern.nav.no/rest/",
-      "SAF_OAUTH_SCOPE": "api://dev-fss.teamdokumenthandtering.saf-q0/.default"
-    },
-    {
       "ENVIRONMENT": "Q1",
       "DOKUMENTTYPEINFO_URI": "https://dokmet-q1.dev.intern.nav.no/rest/dokumenttypeinfo/",
       "DOKUMENTPRODUKSJON_URI": "https://dokprod-q1.dev.intern.nav.no/dokprod/ws/dokumentproduksjon/v3",
