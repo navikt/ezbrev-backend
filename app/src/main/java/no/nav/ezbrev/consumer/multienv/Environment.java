@@ -4,7 +4,6 @@ import java.util.Arrays;
 import java.util.List;
 
 public enum Environment {
-	Q0,
 	Q1,
 	Q2,
 	Q4,
