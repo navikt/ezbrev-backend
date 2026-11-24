@@ -34,9 +34,6 @@
 		<dokmet-api.version>2026.10.22-12.30-1c4da37</dokmet-api.version>
 		<dok-legacy-tjenestespesifikasjoner.version>45-26485e1</dok-legacy-tjenestespesifikasjoner.version>
 
-		<!-- Test -->
-		<spring-cloud-contract-wiremock.version>4.3.4</spring-cloud-contract-wiremock.version>
-
 		<!-- Plugins -->
 		<maven-toolchains-plugin.version>3.3.0</maven-toolchains-plugin.version>
 	</properties>
@@ -115,14 +112,6 @@
 				<groupId>net.logstash.logback</groupId>
 				<artifactId>logstash-logback-encoder</artifactId>
 				<version>${logstash-encoder.version}</version>
-			</dependency>
-
-			<!-- Test dependencies -->
-			<dependency>
-				<groupId>org.springframework.cloud</groupId>
-				<artifactId>spring-cloud-contract-wiremock</artifactId>
-				<version>${spring-cloud-contract-wiremock.version}</version>
-				<scope>test</scope>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
