@@ -16,22 +16,21 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
 
+import static java.time.temporal.ChronoUnit.MINUTES;
 import static java.util.Collections.sort;
 
 @Slf4j
 public abstract class AbstractEnvIndependentSqlService {
 
-
 	private final LoadingCache<Environment, JdbcTemplate> templateCache;
 
 	public AbstractEnvIndependentSqlService(MultiEnvironmentServiceLookup multiEnvironmentServiceLookup) {
-		templateCache = CacheBuilder.newBuilder()
-				.expireAfterWrite(60, TimeUnit.MINUTES)
+		templateCache = CacheBuilder.newBuilder().expireAfterWrite(Duration.of(60, MINUTES))
 				.build(new CacheLoader<>() {
 					@Override
 					public JdbcTemplate load(Environment key) throws Exception {

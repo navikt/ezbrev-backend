@@ -37,6 +37,7 @@ import java.util.UUID;
 import static java.lang.String.format;
 import static no.nav.ezbrev.config.mdc.MDCConstants.MDC_CALL_ID;
 import static no.nav.ezbrev.config.mdc.MDCConstants.MDC_REQUEST_ID;
+import static no.nav.ezbrev.consumer.dokprod.DokprodConsumer.createDomElement;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.CONFLICT;
 
@@ -166,7 +167,7 @@ public class XMLController {
 		}
 
 		try {
-			dokprodConsumer.createDomElement(lagreNyBrevdataFormat.getXml());
+			createDomElement(lagreNyBrevdataFormat.getXml());
 		} catch (IllegalStateException e) {
 			log.warn("{} feilet: Ugydig XML med feilmelding={}", MDC.get(MDC_REQUEST_ID), e.getMessage());
 			throw new EzbrevFunctionalException(format("%s feilet: Ugydig XML med feilmelding=%s", MDC.get(MDC_REQUEST_ID), e.getMessage()), e, BAD_REQUEST);
@@ -208,7 +209,7 @@ public class XMLController {
 		EzbrevAssert.notNull(brevdata, format("Finner ikke eksisterende brevdata med brevdataID =%s ", updateBrevdataFormat.getBrevdataId()));
 
 		try {
-			dokprodConsumer.createDomElement(updateBrevdataFormat.getXml());
+			createDomElement(updateBrevdataFormat.getXml());
 		} catch (IllegalStateException e) {
 			log.warn("{} Ugyldig XML med feilmelding={} ", MDC.get(MDC_REQUEST_ID), e.getMessage());
 			throw new EzbrevFunctionalException(format("%s Ugyldig XML med feilmelding=%s ", MDC.get(MDC_REQUEST_ID), e.getMessage()), e, BAD_REQUEST);

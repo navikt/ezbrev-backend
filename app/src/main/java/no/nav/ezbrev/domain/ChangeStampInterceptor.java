@@ -3,30 +3,24 @@ package no.nav.ezbrev.domain;
 
 import no.nav.ezbrev.domain.auxillary.AbstractDomainObject;
 import no.nav.ezbrev.domain.auxillary.ChangeStamp;
-import org.hibernate.EmptyInterceptor;
+import org.hibernate.Interceptor;
 import org.hibernate.type.Type;
 import org.slf4j.MDC;
-
-import java.io.Serializable;
 
 import static no.nav.ezbrev.domain.Constants.USER_ID;
 
 /**
  * Interceptor that handles domain objects' changestamp.
  */
-public class ChangeStampInterceptor extends EmptyInterceptor {
-
-	private static final long serialVersionUID = 973776995128953194L;
+public class ChangeStampInterceptor implements Interceptor {
 
 	@Override
-	public boolean onFlushDirty(final Object entity, final Serializable id, final Object[] currentState,
-								final Object[] previousState, final String[] propertyNames, final Type[] types) {
+	public boolean onFlushDirty(Object entity, Object id, Object[] currentState, Object[] previousState, String[] propertyNames, Type[] types) {
 		return updateChangeStamp(entity, currentState, types);
 	}
 
 	@Override
-	public boolean onSave(final Object entity, final Serializable id, final Object[] state, final String[] propertyNames,
-						  final Type[] types) {
+	public boolean onPersist(Object entity, Object id, Object[] state, String[] propertyNames, Type[] types) {
 		return createChangeStamp(entity, state, types);
 	}
 

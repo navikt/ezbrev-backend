@@ -7,17 +7,17 @@ import no.nav.ezbrev.consumer.multienv.Environment;
 import no.nav.ezbrev.consumer.multienv.MultiEnvironmentServiceLookup;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import static java.util.concurrent.TimeUnit.MINUTES;
+import java.time.Duration;
+
+import static java.time.temporal.ChronoUnit.MINUTES;
 
 public abstract class AbstractWebserviceClient<T> {
-
-	protected static final int TIMEOUT_MINUTES = 10;
 
 	@Autowired
 	protected MultiEnvironmentServiceLookup multiEnvironmentServiceLookup;
 
-	private LoadingCache<Environment, T> clients = CacheBuilder.newBuilder()
-			.expireAfterWrite(TIMEOUT_MINUTES, MINUTES)
+	private final LoadingCache<Environment, T> clients = CacheBuilder.newBuilder()
+			.expireAfterWrite(Duration.of(10, MINUTES))
 			.build(new CacheLoader<>() {
 				@Override
 				public T load(Environment env) throws Exception {
