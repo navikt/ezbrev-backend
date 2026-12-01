@@ -1,10 +1,5 @@
 package no.nav.ezbrev.domain.auxillary;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import java.io.Serializable;
@@ -18,16 +13,12 @@ public class ChangeStamp implements Serializable {
 	@Column(name = "opprettet_av", nullable = false, updatable = false)
 	private String opprettetAv;
 
-	@JsonSerialize(using = LocalDateTimeSerializer.class)
-	@JsonDeserialize(using = LocalDateTimeDeserializer.class)
 	@Column(name = "opprettet_dato", nullable = false, updatable = false, columnDefinition = "TIMESTAMP")
 	private LocalDateTime opprettetDato;
 
 	@Column(name = "endret_av")
 	private String endretAv;
 
-	@JsonSerialize(using = LocalDateTimeSerializer.class)
-	@JsonDeserialize(using = LocalDateTimeDeserializer.class)
 	@Column(name = "endret_dato", columnDefinition = "TIMESTAMP")
 	private LocalDateTime endretDato;
 

@@ -10,8 +10,7 @@ import no.nav.ezbrev.domain.to.DokumenttypeInfoToInternal;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
 import no.nav.ezbrev.exception.EzbrevTechnicalException;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.retry.annotation.Backoff;
-import org.springframework.retry.annotation.Retryable;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
@@ -24,8 +23,6 @@ import static no.nav.ezbrev.config.cache.CacheConfig.TKAT020_CACHE;
 @Component
 public class DokumenttypeinfoConsumer {
 
-	private static final String EXCEPTION_EXPRESSION_STRING = "#{!httpStatus.equals(HttpStatus.NOT_FOUND)}";
-
 	private final RestTemplate restTemplate;
 	private final MultiEnvironmentServiceLookup multiEnvironmentServiceLookup;
 
@@ -35,15 +32,8 @@ public class DokumenttypeinfoConsumer {
 		this.multiEnvironmentServiceLookup = multiEnvironmentServiceLookup;
 	}
 
-	/**
-	 * Bør bare brukes i asynk prosesser
-	 * retries: 2s, 10s, 50s, 4.2min, 20.8min, sum = max ventetid = 26min. maxAttempts inkluderer første forsøk
-	 *
-	 * @param dokumenttypeId
-	 * @return DokumenttypeInfoTo
-	 */
 	@Cacheable(value = TKAT020_CACHE)
-	@Retryable(retryFor = EzbrevTechnicalException.class, backoff = @Backoff(delay = 200, multiplier = 2), exceptionExpression = EXCEPTION_EXPRESSION_STRING)
+	@Retryable(includes = EzbrevTechnicalException.class)
 	public DokumenttypeInfoToInternal getDokumenttypeInfo(final String dokumenttypeId, Environment env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		try {
 			String dokumenttypeInfoUrl = multiEnvironmentServiceLookup.getDokmetRest(env);

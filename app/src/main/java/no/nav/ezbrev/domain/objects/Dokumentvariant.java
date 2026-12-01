@@ -2,17 +2,6 @@ package no.nav.ezbrev.domain.objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import no.nav.ezbrev.domain.auxillary.AbstractDomainObject;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -23,6 +12,13 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import no.nav.ezbrev.domain.auxillary.AbstractDomainObject;
+
 import java.time.LocalDateTime;
 
 @Setter
@@ -58,8 +54,6 @@ public class Dokumentvariant extends AbstractDomainObject {
 	@Column(name = "beskrivelse")
 	private String beskrivelse;
 
-	@JsonSerialize(using = LocalDateTimeSerializer.class)
-	@JsonDeserialize(using = LocalDateTimeDeserializer.class)
 	@Column(name = "godkjent_dato", nullable = false, columnDefinition = "TIMESTAMP")
 	private LocalDateTime godkjentDato;
 
@@ -69,7 +63,6 @@ public class Dokumentvariant extends AbstractDomainObject {
 	@Column(name = "godkjent_miljoe", nullable = false)
 	private String godkjentMiljoe;
 
-	@Builder.Default
 	@Column(name = "er_redigert", nullable = false)
-	private Boolean erRedigert = false;
+	private boolean erRedigert;
 }
