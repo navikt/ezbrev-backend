@@ -14,30 +14,38 @@ import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import static java.lang.String.format;
 import static no.nav.ezbrev.config.cache.CacheConfig.TKAT020_CACHE;
+import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 @Slf4j
 @Component
 public class DokumenttypeinfoConsumer {
 
-	private final RestTemplate restTemplate;
+	private final RestClient restClient;
 	private final MultiEnvironmentServiceLookup multiEnvironmentServiceLookup;
 
-	public DokumenttypeinfoConsumer(RestTemplate restTemplate,
-									MultiEnvironmentServiceLookup multiEnvironmentServiceLookup) {
-		this.restTemplate = restTemplate;
+	public DokumenttypeinfoConsumer(RestClient restClient,
+	                                MultiEnvironmentServiceLookup multiEnvironmentServiceLookup) {
+		this.restClient = restClient.mutate()
+				.defaultHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)
+				.build();
 		this.multiEnvironmentServiceLookup = multiEnvironmentServiceLookup;
 	}
 
 	@Cacheable(value = TKAT020_CACHE)
 	@Retryable(includes = EzbrevTechnicalException.class)
-	public DokumenttypeInfoToInternal getDokumenttypeInfo(final String dokumenttypeId, Environment env) throws EzbrevTechnicalException, EzbrevFunctionalException {
+	public DokumenttypeInfoToInternal getDokumenttypeInfo(String dokumenttypeId, Environment env) throws EzbrevTechnicalException, EzbrevFunctionalException {
 		try {
 			String dokumenttypeInfoUrl = multiEnvironmentServiceLookup.getDokmetRest(env);
-			DokumenttypeInfoTo response = restTemplate.getForObject(dokumenttypeInfoUrl + "/" + dokumenttypeId, DokumenttypeInfoTo.class);
+
+			DokumenttypeInfoTo response = restClient.get()
+					.uri(dokumenttypeInfoUrl + "/" + dokumenttypeId)
+					.retrieve()
+					.body(DokumenttypeInfoTo.class);
 
 			return mapResponse(response);
 		} catch (HttpClientErrorException e) {

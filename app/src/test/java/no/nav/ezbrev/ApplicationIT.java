@@ -4,34 +4,35 @@ import jakarta.annotation.Resource;
 import no.nav.ezbrev.config.EnvironmentServiceLookupConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 import static no.nav.ezbrev.consumer.multienv.Environment.Q1;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
-import static org.springframework.http.HttpStatus.OK;
 
 @SpringBootTest(classes = {Application.class, TestConfig.class}, webEnvironment = RANDOM_PORT)
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 @ActiveProfiles("itest")
 public class ApplicationIT {
 
 	@Autowired
-	private TestRestTemplate testRestTemplate;
+	private RestTestClient restTestClient;
 
 	@Resource
 	EnvironmentServiceLookupConfig environmentServiceLookup;
 
 	@Test
 	public void shouldStartApp() {
-		ResponseEntity<String> liveness = testRestTemplate.getForEntity("/actuator/health/liveness", String.class);
-
-		assertThat(liveness.getStatusCode()).isEqualTo(OK);
-		assertThat(liveness.getBody()).contains("UP");
+		// Respons skal være lik {"status":"UP"}
+		restTestClient.get()
+				.uri("/actuator/health/liveness")
+				.exchange()
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.status").isEqualTo("UP");
 	}
 
 	@Test
