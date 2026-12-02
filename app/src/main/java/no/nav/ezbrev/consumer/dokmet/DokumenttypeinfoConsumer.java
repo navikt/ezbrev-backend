@@ -18,8 +18,6 @@ import org.springframework.web.client.RestClient;
 
 import static java.lang.String.format;
 import static no.nav.ezbrev.config.cache.CacheConfig.TKAT020_CACHE;
-import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
-import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 @Slf4j
 @Component
@@ -30,9 +28,7 @@ public class DokumenttypeinfoConsumer {
 
 	public DokumenttypeinfoConsumer(RestClient restClient,
 	                                MultiEnvironmentServiceLookup multiEnvironmentServiceLookup) {
-		this.restClient = restClient.mutate()
-				.defaultHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)
-				.build();
+		this.restClient = restClient;
 		this.multiEnvironmentServiceLookup = multiEnvironmentServiceLookup;
 	}
 

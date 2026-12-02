@@ -37,8 +37,6 @@ import static java.util.Objects.requireNonNull;
 import static no.nav.ezbrev.config.cache.CacheConfig.BREVMALER_CACHENAME;
 import static no.nav.ezbrev.config.mdc.MDCConstants.MDC_REQUEST_ID;
 import static org.apache.commons.lang3.StringUtils.isNumeric;
-import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
-import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 @Slf4j
 @RestController
@@ -59,9 +57,7 @@ public class EnvController {
 						 MultiEnvironmentServiceLookup multiEnvironmentServiceLookup) {
 		this.dokumentkatalogAdmin = dokumentkatalogAdmin;
 		this.multiEnvironmentServiceLookup = multiEnvironmentServiceLookup;
-		this.restClient = restClient.mutate()
-				.defaultHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)
-				.build();
+		this.restClient = restClient;
 	}
 
 	@GetMapping(value = "/dokumenttypeinfo/{dokumenttypeid}/{env}")
