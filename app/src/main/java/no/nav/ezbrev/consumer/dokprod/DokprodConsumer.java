@@ -66,10 +66,12 @@ public class DokprodConsumer {
 	private static final String POSTSTED = "Oslo";
 	private static final String LANDKODE = "NO";
 	private static final String POSTNUMMER = "0123";
-	// aktørid 2025967572518 har arkivsak 11
-	private static final String DOLLY_BRUKER_FNR = "18518243817";
+
+	// Hardkodede verdier for fnr og arkivsak tatt fra et eksempel i databasen
+	// aktørid 2811504466967 har arkivsak 190068639
+	private static final String DOLLY_BRUKER_FNR = "29477048089";
 	// Denne arkivsaken er manuelt opprettet i joark.sak tabellene i miljøet og koblet til DOLLY_BRUKER
-	private static final String ARKIVSAK = "11";
+	private static final String ARKIVSAK = "190068639";
 
 	private static final DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
 	private final DokprodV3Client dokprodV3Client;

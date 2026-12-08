@@ -22,7 +22,6 @@ import no.nav.ezbrev.repository.FilinfoRepository;
 import no.nav.ezbrev.service.GodkjennService;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
-import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,6 +37,8 @@ import java.util.Optional;
 import static java.lang.String.format;
 import static no.nav.ezbrev.config.mdc.MDCConstants.MDC_REQUEST_ID;
 import static no.nav.ezbrev.domain.kode.FiltypeKode.PDF;
+import static org.springframework.util.Assert.hasText;
+import static org.springframework.util.Assert.notNull;
 
 @Slf4j
 @RestController
@@ -130,10 +131,10 @@ public class GodkjennController {
 	}
 
 	private void assertGodkjenHasNecessaryAttributes(@RequestBody Godkjenn godkjenn) {
-		Assert.notNull(godkjenn.getBrevdataId(), "Kan ikke godkjenne brevdata. Mangler brevdataId");
-		Assert.hasText(godkjenn.getEnv(), "Kan ikke godkjenne brevdata. Mangler miljø");
-		Assert.hasText(godkjenn.getBeskrivelse(), "Kan ikke godkjenne brevdata. Mangler beskrivelse");
-		Assert.hasText(godkjenn.getJournalpostId(), "Kan ikke godkjenne brevdata. Mangler journalpostId");
-		Assert.hasText(godkjenn.getDokumentInfoId(), "Kan ikke godkjenne brevdata. Mangler dokumentInfoId");
+		notNull(godkjenn.getBrevdataId(), "Kan ikke godkjenne brevdata. Mangler brevdataId");
+		hasText(godkjenn.getEnv(), "Kan ikke godkjenne brevdata. Mangler miljø");
+		hasText(godkjenn.getBeskrivelse(), "Kan ikke godkjenne brevdata. Mangler beskrivelse");
+		hasText(godkjenn.getJournalpostId(), "Kan ikke godkjenne brevdata. Mangler journalpostId");
+		hasText(godkjenn.getDokumentInfoId(), "Kan ikke godkjenne brevdata. Mangler dokumentInfoId");
 	}
 }
