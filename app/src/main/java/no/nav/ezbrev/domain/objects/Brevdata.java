@@ -19,6 +19,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
+import java.io.Serial;
+
 @Getter
 @Setter
 @Builder
@@ -29,6 +31,7 @@ import jakarta.persistence.Table;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Brevdata extends AbstractDomainObject {
 
+	@Serial
 	private static final long serialVersionUID = 132489364878443L;
 
 	private static final String BREVDATA_SEQ = "BREVDATA_SEQ";

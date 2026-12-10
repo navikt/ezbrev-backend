@@ -5,8 +5,7 @@ import no.nav.ezbrev.consumer.multienv.Environment;
 import no.nav.ezbrev.domain.to.BestillResponse;
 import no.nav.ezbrev.domain.to.JournalPostDokumentInfo;
 import no.nav.ezbrev.exception.EzbrevFunctionalException;
-import org.springframework.retry.annotation.Backoff;
-import org.springframework.retry.annotation.Retryable;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Component;
 
 @Slf4j
@@ -19,7 +18,7 @@ public class HentDokumentClient {
 		this.hentDokumentConsumer = hentDokumentConsumer;
 	}
 
-	@Retryable(retryFor = EzbrevFunctionalException.class, backoff = @Backoff(delay = 500, multiplier = 1))
+	@Retryable(includes = EzbrevFunctionalException.class)
 	public BestillResponse hentRedigerbartDokument(JournalPostDokumentInfo journalPostDokumentInfo, Environment env) throws EzbrevFunctionalException {
 
 		return hentDokumentConsumer.getDokument(journalPostDokumentInfo.getJournalpostId(), journalPostDokumentInfo.getDokumentId(), env);

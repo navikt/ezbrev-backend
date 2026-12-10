@@ -6,8 +6,7 @@ import no.nav.ezbrev.config.oidc.AzureProperties;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.EnableAspectJAutoProxy;
-import org.springframework.retry.annotation.EnableRetry;
+import org.springframework.resilience.annotation.EnableResilientMethods;
 
 @EnableConfigurationProperties({
 		ServiceuserAlias.class,
@@ -17,7 +16,6 @@ import org.springframework.retry.annotation.EnableRetry;
 
 @Configuration
 @EnableAutoConfiguration
-@EnableAspectJAutoProxy
-@EnableRetry
+@EnableResilientMethods
 public class ApplicationConfig {
 }

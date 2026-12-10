@@ -12,12 +12,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class DokumentProduksjonsInfo {
-    private String malLogikkFil;
-    private boolean vedlegg;
-    private String redigerbarMalId;
-    private String malXsdReferanse;
+	private String malLogikkFil;
+	private boolean vedlegg;
+	private String redigerbarMalId;
+	private String malXsdReferanse;
 
-    public boolean isRedigerbar(){
-        return redigerbarMalId!=null;
-    }
+	public boolean isRedigerbar() {
+		return redigerbarMalId != null;
+	}
 }
