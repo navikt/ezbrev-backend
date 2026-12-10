@@ -31,6 +31,10 @@
 		<springdoc-openapi-starter-webmvc-ui.version>3.2.1</springdoc-openapi-starter-webmvc-ui.version>
 		<logstash-logback-encoder.version>9.0</logstash-logback-encoder.version>
 
+		<!-- CVE-2026-8763: Versjon <= 1.84 av bcprov-jdk18on har en sårbarhet som vi får inn transitivt via pdfbox-tools. -->
+		<!-- Fjern overstyringen når pdfbox-tools er oppdatert med nyere versjon av bcprov-jdk18on. -->
+		<bouncycastle-bom.version>1.87</bouncycastle-bom.version>
+
 		<dokmet-api.version>2026.10.22-12.30-1c4da37</dokmet-api.version>
 		<dok-legacy-tjenestespesifikasjoner.version>45-26485e1</dok-legacy-tjenestespesifikasjoner.version>
 
@@ -44,6 +48,13 @@
 				<groupId>org.apache.cxf</groupId>
 				<artifactId>cxf-bom</artifactId>
 				<version>${cxf-bom.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.bouncycastle</groupId>
+				<artifactId>bc-jdk18on-bom</artifactId>
+				<version>${bouncycastle-bom.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
